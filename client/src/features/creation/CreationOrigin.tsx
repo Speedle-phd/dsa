@@ -1,4 +1,5 @@
 import { Package } from 'lucide-react'
+import { entryDisplayName } from '@/features/heroes/entryNames'
 import { getAttributeAbbreviation } from '@/features/heroes/talentCatalog'
 import { useLanguageStore } from '@/locales/languageStore'
 import { t } from '@/locales/translation'
@@ -51,7 +52,7 @@ export function SpeciesStep({ data, reference, update }: StepProps) {
                {getAttributeAbbreviation(key, language)}</button>)}
          </div>
          {chosen.recommended.length > 0 && <p className='probe-segmented-note'>
-            {t('Strongly recommended (choose them or agree with the GM):', language)} <span lang='de'>{chosen.recommended.join(', ')}</span></p>}
+            {t('Strongly recommended (choose them or agree with the GM):', language)} <span>{chosen.recommended.map((name) => entryDisplayName(name, language)).join(', ')}</span></p>}
       </fieldset>}
    </section>
 }

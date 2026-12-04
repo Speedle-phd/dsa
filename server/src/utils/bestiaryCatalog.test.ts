@@ -10,7 +10,7 @@ const creature = (key: string) => bestiary.find((entry) => entry.key === key)!
 
 describe('Bestiarium catalog (S. 356–362)', () => {
    it('lists the ten creatures of the core rules', () => {
-      expect(bestiary.map((entry) => entry.key)).toEqual(['Gotongi', 'Heshthot', 'Irrhalk', 'Feuergeist', 'Feuerdschinn', 'Hund', 'Pferd', 'Katze', 'Kröte', 'Rabe'])
+      expect(bestiary.filter((entry) => !entry.book).map((entry) => entry.key)).toEqual(['Gotongi', 'Heshthot', 'Irrhalk', 'Feuergeist', 'Feuerdschinn', 'Hund', 'Pferd', 'Katze', 'Kröte', 'Rabe'])
    })
    it('takes the animal stat blocks from the companion species', () => {
       for (const species of companionSpecies) {

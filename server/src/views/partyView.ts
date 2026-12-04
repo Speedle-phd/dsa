@@ -1,4 +1,5 @@
 import type { IPartyDocument } from '@/models/party.model'
+import { normalizeLocation } from '@/utils/herbs/location'
 import { partyRole, rosterDetail, type RosterDetail } from '@/utils/partyRules'
 import type { PublicStats } from '@/types/apiContracts'
 import { toRuleShape } from '@/utils/partyAccess'
@@ -22,6 +23,8 @@ export type PartyHeroView = HeroBasics & {
    fatePoints?: Bar
    dodge?: number
    apAvailable?: number
+   // GM and owner only: brewing without ingredient cost
+   freeBrewing?: boolean
 }
 
 const bar = (value?: { current?: number; max?: number }) =>
@@ -46,6 +49,7 @@ export function partyHeroView(detail: RosterDetail, basics: HeroBasics, stats: P
          fatePoints: bar(stats.fatePoints),
          dodge: stats.dodge?.max,
          apAvailable: (stats.experience?.total ?? 0) - (stats.experience?.spent ?? 0),
+         freeBrewing: stats.freeBrewing ?? false,
       })
    }
    return view
@@ -69,6 +73,11 @@ export function partyView(party: IPartyDocument, viewerId: string, heroes: HeroL
       // Book rules in effect and the in-game date (everyone sees them; only the GM changes them)
       rules: normalizeBookRules(storedBookRules(party.rules)),
       calendarDay: party.calendarDay ?? null,
+      // The current location: the setting (a Belebte Landschaft) is GM material
+      location: (() => {
+         const location = normalizeLocation(party.location)
+         return isGm ? location : { ...location, setting: null }
+      })(),
       members: visibleMembers.map((member) => {
          const hero = heroes.get(member.charId)
          const basics = hero?.basics ?? { name: '?', species: '', profession: '' }

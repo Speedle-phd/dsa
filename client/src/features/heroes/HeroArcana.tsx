@@ -24,6 +24,7 @@ import { castingLabel, distributionLabel, groupByDistribution, rangeLabel, spell
 import { getStatsForHero, purchaseAdditionalVitalResources, type Stats } from './statsApi'
 import { StatsEditor } from './StatsEditor'
 import { getAttributeAbbreviation, type TalentAttribute } from './talentCatalog'
+import { useBookContext } from '@/features/books/bookApi'
 
 const attributes: TalentAttribute[] = ['courage', 'wisdom', 'intuition', 'charisma', 'fingerDexterity', 'dexterity', 'constitution', 'strength']
 const amountSchema = z.coerce.number().int().positive()
@@ -85,6 +86,8 @@ function ArcanaEditor({ dialog, stats, reference, pending, onSave, onClose }: {
 }) {
    const language = useLanguageStore((state) => state.language)
    const { spendAP } = useAdvancementMode(stats.charId)
+   // Spells of Archiv der Kräuter only with the book switched on (AdK S. 250–251)
+   const adk = useBookContext(stats._id).data?.rules.adk ?? false
    const [key, setKey] = useState('')
    const [value, setValue] = useState('0')
    const [notes, setNotes] = useState(dialog.kind === 'notes' ? stats.spells.find((entry) => entry.key === dialog.key)?.notes ?? '' : '')
@@ -141,7 +144,7 @@ function ArcanaEditor({ dialog, stats, reference, pending, onSave, onClose }: {
                <select value={key} onChange={(event) => setKey(event.target.value)} disabled={pending} required autoFocus>
                   <option value=''>{t('Choose a catalog entry', language)}</option>
                   {dialog.kind !== 'trick' ? (dialog.kind === 'curse' ? ['Hexenfluch'] : dialog.kind === 'song' ? ['Elfenlied'] : ['Zauberspruch', 'Ritual']).flatMap((kind) =>
-                     groupByDistribution(reference.spells.filter((entry) => entry.kind === kind &&
+                     groupByDistribution(reference.spells.filter((entry) => entry.kind === kind && (adk || !entry.book) &&
                         !stats.spells.some((owned) => owned.key === entry.key)), (entry) => entry)
                         .map((group) => <optgroup key={`${kind}-${group.key}`} label={`${t(kind, language)} · ${t('Verbreitung', language)}: ${distributionLabel(group.distribution, language)}`}>
                            {group.entries.map((entry) => <option key={entry.key} value={entry.key}>

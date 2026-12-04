@@ -10,6 +10,7 @@ import { calcPain } from '@/utils/baseAttributes'
 import { applyEntryValues, conditionalResistances, entryStatuses, entryValueSources } from '@/utils/entryDerivedValues'
 import { combatTechniqueMaximum, talentMaximum } from '@/utils/skillMaximum'
 import { activeTriggers, triggerOptions } from '@/utils/entryTriggers'
+import type { AddictionRecord } from '@/utils/herbs/drugs'
 import type {
    PublicStats,
    StatsListResponse,
@@ -149,6 +150,7 @@ export function toPublicStats(stats: any): PublicStats {
             return effect ? [[`${category}:${canonicalEntryName(category, key)}`, effect]] : []
          }))),
       combatConditions: stats.combatConditions ?? {},
+      addictions: ((stats.addictions ?? []) as AddictionRecord[]).map((entry) => ({ drug: entry.drug, doses: [...(entry.doses ?? [])], addicted: entry.addicted ?? false, nextDoseBy: entry.nextDoseBy ?? null, checkPending: entry.checkPending ?? false })),
       statuses,
       permanentStatuses,
       triggerOptions: triggerOptions(stats),
@@ -191,7 +193,10 @@ export function toPublicStats(stats: any): PublicStats {
          guildSpell: stats.magicSettings?.guildSpell ?? null,
          staffItem: stats.magicSettings?.staffItem ?? null, staffActive: stats.magicSettings?.staffActive ?? null,
          staffInHand: stats.magicSettings?.staffInHand ?? true, flyingDevice: stats.magicSettings?.flyingDevice ?? null,
+         staffWood: stats.magicSettings?.staffWood ?? null, flyingDeviceWood: stats.magicSettings?.flyingDeviceWood ?? null,
+         flyingDeviceInHand: stats.magicSettings?.flyingDeviceInHand ?? false,
       },
+      freeBrewing: stats.freeBrewing ?? false,
       isSorcerer: stats.isSorcerer ?? false,
       isConsecratedPerson: stats.isConsecratedPerson ?? false,
       createdAt: new Date(stats.createdAt).toISOString(),

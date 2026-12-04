@@ -33,8 +33,12 @@ export function HerbSearchDialog({ stats, initialPlant, onClose }: { stats: Stat
    const [step, setStep] = useState<Step>('setup')
    const [kind, setKind] = useState<SearchKind>(initialPlant ? 'specific' : 'general')
    const initialHerb = reference?.herbs.find((herb) => herb.key === initialPlant)
-   // A specific search starts where the plant is most common (AdK S. 261); on a tie, in the easiest landscape (AdK S. 277)
+   // The current location's landscape comes first (user decision, Nov 2026: the GM's location prefills the search), for a
+   // specific plant only if it grows there. Otherwise a specific search starts where the plant is most common (AdK S. 261);
+   // on a tie, in the easiest landscape (AdK S. 277).
    const [landscapeIndex, setLandscapeIndex] = useState(() => {
+      const here = reference?.search.landscapes.indexOf(context?.location.landscape ?? '') ?? -1
+      if (here >= 0 && (!initialHerb || initialHerb.distribution?.[here] != null)) return here
       const values = initialHerb?.distribution ?? []
       const modifier = (index: number) => reference?.search.landscapeModifiers[reference.search.landscapes[index]] ?? 0
       return values.reduce<number>((best, value, index) => {
@@ -43,6 +47,12 @@ export function HerbSearchDialog({ stats, initialPlant, onClose }: { stats: Stat
       }, 0)
    })
    const [weather, setWeather] = useState<SearchWeather>('clear')
+   // Fokusregel II (AdK S. 278–281): region and subregion of the landscape, prefilled from the location when it is the same landscape
+   const [area, setArea] = useState(() => {
+      const location = context?.location
+      const sameLandscape = location?.landscape && reference?.search.landscapes[landscapeIndex] === location.landscape
+      return { region: sameLandscape ? location.searchRegion ?? '' : '', subregion: sameLandscape ? location.searchSubregion ?? '' : '' }
+   })
    const [plant, setPlant] = useState(initialPlant ?? '')
    const [use, setUse] = useState<QualityUse>('yield')
    const [hoursTaken, setHoursTaken] = useState<number | null>(null)
@@ -69,8 +79,13 @@ export function HerbSearchDialog({ stats, initialPlant, onClose }: { stats: Stat
    const growing = reference.herbs.filter((herb) => herb.search !== null && herb.distribution?.[landscapeIndex] != null)
       .sort((a, b) => a.key.localeCompare(b.key, 'de'))
    const herb = kind === 'specific' ? growing.find((entry) => entry.key === plant) ?? null : null
+   // source: AdK S. 279 (the region's or, more detailed, the subregion's modifier replaces the landscape's)
+   const regionTable = context.rules.herbSearchRegions ? search.regions.find((table) => table.landscape === landscape) : undefined
+   const chosenRegion = regionTable?.regions.find((entry) => entry.name === area.region)
+   const chosenSubregion = chosenRegion?.subregions.find((entry) => entry.name === area.subregion)
+   const place = chosenSubregion ?? chosenRegion
    const sources = [
-      { label: landscape, value: search.landscapeModifiers[landscape] ?? 0 },
+      place ? { label: place.name, value: place.modifier } : { label: landscape, value: search.landscapeModifiers[landscape] ?? 0 },
       ...(search.weatherModifiers[weather] ? [{ label: t(weathers.find(([key]) => key === weather)?.[1] ?? '', language), value: search.weatherModifiers[weather] }] : []),
       kind === 'general' ? { label: t('General herb search', language), value: search.generalSearchModifier }
          : { label: `${t('Search difficulty', language)}: ${herb?.key ?? '—'}`, value: herb?.search ?? 0 },
@@ -80,6 +95,7 @@ export function HerbSearchDialog({ stats, initialPlant, onClose }: { stats: Stat
    const found = searchYield(kind, quality, use, herb?.applications)
    const inParty = context.source === 'party'
    const base: Omit<HerbSearchInput, 'sensesSuccess'> = { kind, landscape, weather, ...(herb ? { plant: herb.key } : {}),
+      ...(chosenRegion ? { region: chosenRegion.name } : {}), ...(chosenSubregion ? { subregion: chosenSubregion.name } : {}),
       plantCheck: plantCheck ?? { success: false, quality: 0 }, use, ...(plan.taken < plan.hours ? { hoursTaken: plan.taken } : {}) }
 
    function afterSenses() {
@@ -121,9 +137,19 @@ export function HerbSearchDialog({ stats, initialPlant, onClose }: { stats: Stat
          </div>
          <div className='herb-search-fields'>
             <label className='field-group'><span>{t('Landscape', language)}</span>
-               <select value={landscapeIndex} onChange={(event) => setLandscapeIndex(Number(event.target.value))}>
+               <select value={landscapeIndex} onChange={(event) => { setLandscapeIndex(Number(event.target.value)); setArea({ region: '', subregion: '' }) }}>
                   {search.landscapes.map((entry, index) => <option key={entry} value={index}>{entry} ({signed(search.landscapeModifiers[entry] ?? 0)})</option>)}
                </select></label>
+            {regionTable && <label className='field-group'><span>{t('Region (Fokusregel II)', language)}</span>
+               <select value={area.region} onChange={(event) => setArea({ region: event.target.value, subregion: '' })}>
+                  <option value=''>{t('Whole landscape', language)}</option>
+                  {regionTable.regions.map((entry) => <option key={entry.name} value={entry.name}>{entry.name} ({signed(entry.modifier)})</option>)}
+               </select></label>}
+            {chosenRegion && chosenRegion.subregions.length > 0 && <label className='field-group'><span>{t('Subregion', language)}</span>
+               <select value={area.subregion} onChange={(event) => setArea({ ...area, subregion: event.target.value })}>
+                  <option value=''>{t('Whole region', language)}</option>
+                  {chosenRegion.subregions.map((entry) => <option key={entry.name} value={entry.name}>{entry.name} ({signed(entry.modifier)})</option>)}
+               </select></label>}
             <label className='field-group'><span>{t('Weather', language)}</span>
                <select value={weather} onChange={(event) => setWeather(event.target.value as SearchWeather)}>
                   {weathers.map(([key, label]) => <option key={key} value={key}>{t(label, language)} ({signed(search.weatherModifiers[key])})</option>)}

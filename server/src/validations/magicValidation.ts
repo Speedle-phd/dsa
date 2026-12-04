@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { woodKeys } from '@/utils/herbs/woodCatalog'
 
 export const spellChangeSchema = z.object({
    key: z.string().trim().min(1).max(200),
@@ -18,6 +19,10 @@ export const magicSettingsSchema = z.object({
    staffActive: z.string().trim().min(1).max(80).nullable().optional(),
    staffInHand: z.boolean().optional(),
    flyingDevice: z.string().trim().min(1).max(200).nullable().optional(),
+   // the wood of the linked item (AdK S. 307–310), sent together with staffItem / flyingDevice
+   staffWood: z.enum(woodKeys).nullable().optional(),
+   flyingDeviceWood: z.enum(woodKeys).nullable().optional(),
+   flyingDeviceInHand: z.boolean().optional(),
 })
 // source: DSA5 Regelwerk, S. 262, 352 (record permanently spent AsP, or buy them back for 2 AP each)
 export const permanentManaSchema = z.object({

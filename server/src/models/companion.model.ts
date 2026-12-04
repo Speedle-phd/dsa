@@ -47,6 +47,12 @@ const companionSchema = new Schema<ICompanionDocument>(
       experience: { total: { type: Number, default: 0, min: 0 }, spent: { type: Number, default: 0, min: 0 } },
       loyalty: { type: Number, default: null },
       notes: { type: String, default: '', maxlength: 4000 },
+      apShare: { type: new Schema({ since: { type: Number, default: 0 }, granted: { type: Number, default: 0 } }, { _id: false }), default: null },
+      homunculus: {
+         type: new Schema({ quality: { type: Number, min: 1, max: 6, required: true }, lastBathDay: { type: Number, default: null },
+            rebellious: { type: Boolean, default: false } }, { _id: false }),
+         default: null,
+      },
    },
    { timestamps: true },
 )

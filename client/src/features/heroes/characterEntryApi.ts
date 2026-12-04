@@ -15,7 +15,8 @@ export type EntrySelection = {
 }
 export type EntryPurchase = EntrySelection & { key: string; ap: number }
 export type EntryMode = 'purchase' | 'record' | 'creation'
-export type EntrySuggestion = { value: string; level?: number; label?: string }
+// potency: the Stufe of a poison or disease (Immunität gegen …); book: an example from an optional book
+export type EntrySuggestion = { value: string; level?: number; label?: string; potency?: number; book?: 'AdK' }
 export type EntryReference = {
    entries: Array<{
       key: string
@@ -31,6 +32,8 @@ export type EntryReference = {
       book?: 'AdK'
       // Special abilities: Overview (general, fate, karma) or the Arcana sections
       group?: EntryGroup
+      // What the GM has to confirm for this entry
+      approval?: { de: string; en: string }
       effect: EntryEffect
    }>
    talents: string[]

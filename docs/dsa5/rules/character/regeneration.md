@@ -25,7 +25,7 @@ source: DSA5 Regelwerk, S. 339–340; S. 252, 256; S. 169, 176–177
 
 Advantages/disadvantages: Verbesserte Regeneration (LE/AE/KE) I–III +1 per level (S. 169); Schlechte Regeneration (LE/AE/KE) I–III −1 per level, minimum 0 (S. 176–177).
 
-Optional rule "Weniger Regeneration" (S. 340): LeP regenerate 1W3 and lose all LeP bonus points.
+Optional rule "Weniger Regeneration" (S. 340): LeP regenerate 1W3 and lose all LeP bonus points. GM switch per party since Dec 2026 (a solo hero in the settings; see HANDOFF → "Game world"), rule `reducedRegeneration`; the server applies the switch, not the request.
 
 ## Decisions (user-approved, the book is silent or contradictory)
 

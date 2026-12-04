@@ -29,6 +29,43 @@ describe('Spezies (S. 40, 87–94)', () => {
       const ledger = creationLedger(draft({ species: 'Elf', speciesChoice: 'wisdom' }))
       expect(ledger.apTotal - ledger.spent).toBe(1082)
    })
+   it('Zwerg: the strongly recommended entries clear their warnings once chosen (S. 94, 167)', () => {
+      const recommended = (data: CreationDraftData) => creationLedger(data).warnings.filter((issue) => issue.key.startsWith('recommended:')).map((issue) => issue.key)
+      const dwarf = { species: 'Zwerg', speciesChoice: 'charisma' } as const
+      expect(recommended(draft(dwarf))).toEqual(['recommended:Dunkelsicht I', 'recommended:Immunität gegen Gift (Tulmadron)', 'recommended:Unfähig (schwimmen)'])
+      expect(recommended(draft({ ...dwarf, entries: [
+         { category: 'advantages', catalogKey: 'Dunkelsicht', level: 1, detail: '', application: '' },
+         { category: 'advantages', catalogKey: 'Immunität gegen Gift', level: 1, detail: 'Tulmadron', application: '', potency: 4 },
+         { category: 'disadvantages', catalogKey: 'Unfähig', level: 1, detail: 'schwimmen', application: '' },
+      ] }))).toEqual([])
+   })
+   it('Zwerg: each recommended entry can be added as it is, and needs no GM approval (S. 94, 164, 167)', () => {
+      const dwarf = { species: 'Zwerg', speciesChoice: 'charisma' } as const
+      const rows = creationLedger(draft(dwarf)).recommended
+      expect(rows.map((row) => row.chosen)).toEqual([false, false, false])
+      const entries = rows.map((row) => row.selection!)
+      expect(entries).toMatchObject([
+         { category: 'advantages', catalogKey: 'Dunkelsicht', level: 1 },
+         { category: 'advantages', catalogKey: 'Immunität gegen Gift', detail: 'Tulmadron' },
+         { category: 'disadvantages', catalogKey: 'Unfähig', detail: 'schwimmen' },
+      ])
+      const ledger = creationLedger(draft({ ...dwarf, entries }))
+      expect(ledger.recommended.every((row) => row.chosen)).toBe(true)
+      expect(ledger.entries.map((row) => row.ap)).toEqual([10, 2, -2])
+      // Dunkelsicht asks for an automatic or recommended choice; Immunität for the verified poison and Stufe
+      expect(ledger.warnings.map((issue) => issue.key)).toEqual([])
+      // Dunkelsicht II is not what the book recommends, so it still needs the GM
+      const second = creationLedger(draft({ ...dwarf, entries: [{ ...entries[0], level: 2 }] }))
+      expect(second.warnings.map((issue) => issue.key)).toContain('entry:Dunkelsicht II')
+      // …but it includes the recommended Dunkelsicht I (app choice)
+      expect(second.recommended[0].chosen).toBe(true)
+      expect(second.warnings.map((issue) => issue.key)).not.toContain('recommended:Dunkelsicht I')
+   })
+   it('Elf: Unfähig (Zechen) is recognised by its talent key (S. 91)', () => {
+      const ledger = creationLedger(draft({ species: 'Elf', speciesChoice: 'wisdom',
+         entries: [{ category: 'disadvantages', catalogKey: 'Unfähig', level: 1, detail: 'zechen', application: '' }] }))
+      expect(ledger.warnings.map((issue) => issue.key)).not.toContain('recommended:Unfähig (zechen)')
+   })
    it('modifiers change only the maximum: elf IN 15, KL 12 with the −2 on KL (S. 88, 91)', () => {
       const ledger = creationLedger(draft({ species: 'Elf', speciesChoice: 'wisdom' }))
       expect(ledger.caps.attributes).toMatchObject({ intuition: 15, dexterity: 15, wisdom: 12, strength: 14 })
@@ -74,6 +111,35 @@ describe('Kulturen (S. 41–42, 95–126)', () => {
       const unusual = draft({ species: 'Zwerg', speciesChoice: 'charisma', culture: 'Andergast', language: 'Garethi' })
       expect(issues(unusual)).toContain('approval:culture:Andergast')
       expect(issues({ ...unusual, approvals: ['culture:Andergast'] })).not.toContain('approval:culture:Andergast')
+   })
+})
+
+describe('GM approval at the finish (user decision, Nov 2026; AP account S. 38, 56)', () => {
+   // A Mensch from Andergast with KL 15 (above the Erfahren maximum 14, S. 39) and an unapproved unusual species choice
+   const ruleBreaker = (change: Partial<CreationDraftData> = {}) => draft({
+      species: 'Zwerg', speciesChoice: 'charisma', culture: 'Andergast', language: 'Garethi', name: 'Brogar',
+      attributes: { ...emptyDraft().attributes, wisdom: 15 }, ...change,
+   })
+   it('without it, every violation blocks', () => {
+      const ledger = creationLedger(ruleBreaker())
+      expect(ledger.blocking).toEqual(ledger.violations)
+      expect(ledger.waived).toEqual([])
+   })
+   it('with it, rule points are waived; the AP account still blocks', () => {
+      const ledger = creationLedger(ruleBreaker({ gmApproved: true }))
+      const waived = ledger.waived.map((issue) => issue.key)
+      expect(waived).toEqual(expect.arrayContaining(['attribute:wisdom', 'approval:culture:Andergast']))
+      expect(ledger.blocking.map((issue) => issue.key)).toEqual(['balance'])
+      expect(ledger.waived.find((issue) => issue.key === 'approval:culture:Andergast')?.message).toBe('Unusual choice: {name}')
+   })
+   it('with it, species, culture and name stay required', () => {
+      const ledger = creationLedger(draft({ gmApproved: true }))
+      expect(ledger.blocking.map((issue) => issue.key)).toEqual(expect.arrayContaining(['species', 'culture', 'name']))
+   })
+   it('with it, entries unknown to the catalog stay blocking', () => {
+      const ledger = creationLedger(ruleBreaker({ gmApproved: true,
+         entries: [{ category: 'advantages', catalogKey: 'Erfundener Vorteil', level: 1, detail: '', application: '' }] }))
+      expect(ledger.blocking.map((issue) => issue.message)).toContain('Unknown entry: {name}.')
    })
 })
 

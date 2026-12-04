@@ -18,6 +18,7 @@ export type EquipmentPurchaseEntry = {
    description: string
    quality?: number
    herb?: HerbItemState
+   wood?: string
 }
 
 export type EquipmentPurchaseInput = {
@@ -31,6 +32,8 @@ export type EquipmentPurchaseInput = {
    quality?: number
    // A plant item (AdK): raw, preserved or a product, with its in-game days
    herb?: HerbItemState
+   // Magic wood of a tradition artefact (AdK S. 307–310)
+   wood?: string
    // Equipment package (S. 364–365): paid once at the package price, each piece is added on its own (× amount)
    contents?: Array<{ item: string; category: string; unitWeight: number; amount: number; description?: string }>
 }
@@ -139,9 +142,9 @@ export function purchaseEquipment(
    }
 
    const pieces = purchase.contents?.length
-      ? purchase.contents.map((piece) => ({ ...piece, amount: piece.amount * purchase.amount, quality: undefined, herb: undefined }))
+      ? purchase.contents.map((piece) => ({ ...piece, amount: piece.amount * purchase.amount, quality: undefined, herb: undefined, wood: undefined }))
       : [{ item: purchase.item, category: purchase.category, unitWeight: purchase.unitWeight, amount: purchase.amount,
-         description: purchase.description, quality: purchase.quality, herb: purchase.herb }]
+         description: purchase.description, quality: purchase.quality, herb: purchase.herb, wood: purchase.wood }]
    if (pieces.some((piece) => !Number.isSafeInteger(piece.amount) || piece.amount < 1 || !Number.isFinite(piece.unitWeight) || piece.unitWeight < 0)) {
       return { ok: false, reason: 'invalid-purchase' }
    }
@@ -155,7 +158,8 @@ export function purchaseEquipment(
             entry.category === piece.category &&
             entry.carriedOn === purchase.carriedOn &&
             entry.quality === piece.quality &&
-            sameHerbState(entry.herb, piece.herb),
+            sameHerbState(entry.herb, piece.herb) &&
+            (entry.wood ?? null) === (piece.wood ?? null),
       )
 
       if (existingIndex >= 0) {
@@ -174,6 +178,7 @@ export function purchaseEquipment(
             description: piece.description?.trim() ?? '',
             ...(piece.quality ? { quality: piece.quality } : {}),
             ...(piece.herb ? { herb: piece.herb } : {}),
+            ...(piece.wood ? { wood: piece.wood } : {}),
          })
       }
    }

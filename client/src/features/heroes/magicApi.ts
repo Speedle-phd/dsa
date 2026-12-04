@@ -11,6 +11,8 @@ import type { TalentAttribute, TalentStfClass } from './talentCatalog'
 
 export type MagicSpell = {
    key: string
+   // AdK = Archiv der Kräuter (PANDAEMONIUM): offered only with the book switched on
+   book?: 'AdK'
    kind: 'Zauberspruch' | 'Ritual' | 'Hexenfluch' | 'Elfenlied'
    probe: [TalentAttribute, TalentAttribute, TalentAttribute]
    resistance: 'SK' | 'ZK' | null
@@ -42,7 +44,8 @@ export type MagicAction =
    | { action: 'magic-trick' | 'remove-spell' | 'remove-magic-trick'; key: string; spendAP: boolean }
    | { action: 'spell-notes'; key: string; notes: string }
    | { action: 'magic-settings'; artifacts?: string; artifactItems?: string[]; guildSpell?: string | null
-      staffItem?: string | null; staffActive?: string | null; staffInHand?: boolean; flyingDevice?: string | null }
+      staffItem?: string | null; staffActive?: string | null; staffInHand?: boolean; flyingDevice?: string | null
+      staffWood?: string | null; flyingDeviceWood?: string | null; flyingDeviceInHand?: boolean }
    | { action: 'permanent-mana'; mode: 'lose' | 'buy-back' | 'correct'; amount: number; spendAP: boolean }
    | { action: 'adjust-mana'; direction: 'spend' | 'recover'; amount: number }
 

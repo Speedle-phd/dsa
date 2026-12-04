@@ -181,3 +181,17 @@ describe('plant items (AdK)', () => {
       expect(other.ok && other.equipment.map((entry) => entry.herb?.obtainedDay)).toEqual([100, 103])
    })
 })
+
+describe('wooden tradition artefacts (AdK S. 307–310)', () => {
+   const purse = { dukaten: 100, silbertaler: 0, heller: 0, kreuzer: 0 }
+   const buy = (equipment: EquipmentPurchaseEntry[], wood?: string) => purchaseEquipment(purse, equipment, {
+      item: 'Magierstab, mittel', category: 'Melee_Weapons', unitWeight: 0.75, amount: 1, carriedOn: 'Other', unitPriceSilbertaler: 60, wood })
+   it('a staff of another wood (or none) is its own stack; the same wood merges', () => {
+      const first = buy([], 'Blutulme')
+      if (!first.ok) throw new Error('purchase failed')
+      const plain = buy(first.equipment)
+      const same = buy(first.equipment, 'Blutulme')
+      expect(plain.ok && plain.equipment.map((entry) => entry.wood ?? null)).toEqual(['Blutulme', null])
+      expect(same.ok && same.equipment).toEqual([expect.objectContaining({ amount: 2, wood: 'Blutulme' })])
+   })
+})

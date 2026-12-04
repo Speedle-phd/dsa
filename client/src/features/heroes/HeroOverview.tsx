@@ -24,6 +24,7 @@ import {
    type Stats,
 } from './statsApi'
 import { t, translateRuleLabel } from '@/locales/translation'
+import { issueText } from '@/features/creation/creationLabels'
 import { useLanguageStore } from '@/locales/languageStore'
 import { getErrorMessage } from '@/utils/errorHandling'
 import { toast } from 'sonner'
@@ -40,6 +41,7 @@ import { AdvancementValue } from './AdvancementControls'
 import { nextStepCost, useAdvancementMode } from './advancement'
 import { purchaseAdditionalVitalResources, type VitalResourcesType } from './statsApi'
 import { getAttributeAbbreviation } from './talentCatalog'
+import { DiseasePanel } from '@/features/diseases/DiseasePanel'
 
 type HeroOverviewProps = { hero: Hero }
 
@@ -281,6 +283,12 @@ export function HeroOverview({ hero }: HeroOverviewProps) {
                <h3>{t('Biography', language)}</h3>
                <p className='prose-copy'>{hero.biography || t('Not recorded', language)}</p>
             </div>
+            {/* User decision (Nov 2026): a hero created with "GM approved" keeps the waived rule points on record */}
+            {hero.creationApproval && <div>
+               <h3>{t('Created with GM approval', language)}</h3>
+               <ul className='prose-copy'>{hero.creationApproval.points.map((point, index) =>
+                  <li key={index}>{issueText({ section: 'finish', key: '', ...point }, language)}</li>)}</ul>
+            </div>}
          </section>
          {editing && (
             <HeroEditor hero={hero} sections={editing} isSaving={save.isPending}
@@ -423,6 +431,7 @@ function StatsOverview({
                </p>
             })}
          </section>
+         <DiseasePanel stats={stats} />
          <section className='overview-section'>
             <header className='section-heading'>
                <Star size={19} /><h2>{t('Fate points', language)}</h2>

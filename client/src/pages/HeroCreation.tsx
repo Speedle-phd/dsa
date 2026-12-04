@@ -47,9 +47,11 @@ export function HeroCreation() {
    const props: StepProps = { data: current.data, ledger, reference: reference.data, update }
    const stateOf = (section: CreationSection) => {
       // Open GM approvals are warnings ("?"), rule violations are errors ("!"); the finish checks count only once you get there.
-      if (ledger.violations.some((issue) => issue.section === section && !issue.key.startsWith('approval:') &&
+      // Points waived with "GM approved" on the Finish step are warnings too.
+      if (ledger.blocking.some((issue) => issue.section === section && !issue.key.startsWith('approval:') &&
          !(section === 'finish' && index < creationSections.indexOf('finish')))) return 'error'
-      if (ledger.warnings.some((warning) => warning.section === section && !warning.approved)) return 'warning'
+      if (ledger.warnings.some((warning) => warning.section === section && !warning.approved) ||
+         ledger.waived.some((issue) => issue.section === section)) return 'warning'
       return creationSections.indexOf(section) < index ? 'done' : 'todo'
    }
    const balanceClass = ledger.balance < 0 ? ' is-negative' : ledger.balance > 10 ? ' is-high' : ' is-ok'

@@ -1,4 +1,5 @@
 import { calcExperience, incrementFatePoints, spendFatePoint } from '@/utils/baseAttributes'
+import { bookContext } from '@/utils/bookContext'
 import { calcRegeneration, regenerationResources, type RegenerationOutcome, type RegenerationResource } from '@/utils/regeneration'
 import { regenerationSchema } from '@/validations/statsValidation'
 import type { Request, Response } from 'express'
@@ -37,6 +38,7 @@ import { equippedArmor, normalizeArmorEquipment } from '@/utils/armorEquipment'
 import { applyResourceMaxima } from '@/utils/energyRules'
 import { levelUpAttributeSchema, levelUpTalentSchema, vitalResourcesTypeSchema } from '@/validations/statsValidation'
 import { talentMaximum } from '@/utils/skillMaximum'
+import { syncFamiliarAp } from './companionController'
 
 // source: DSA5 Regelwerk, S. 28–29, 56 (recalculate bases after permanent changes)
 // Heroes saved before KaP was tracked have no current value; treat it as full.
@@ -324,9 +326,12 @@ export async function updateStats(req: Request, res: Response) {
    mergedStat.equipment = normalizeArmorEquipment(mergedStat.equipment, stat.toObject().equipment,
       payload.equipment === undefined ? stat.wornArmor : null)
    mergedStat.wornArmor = equippedArmor(mergedStat.equipment)
+   const gatheredBefore = stat.experience.gathered ?? 0
    Object.assign(stat, mergedStat)
 
    await saveStats(stat)
+   // Familiars get ¼ of the witch's adventure AP (S. 279)
+   await syncFamiliarAp(stat._id, stat.userId, gatheredBefore, stat.experience.gathered ?? 0)
 
    res.status(200).json(buildStatResponse(stat))
 }
@@ -636,12 +641,15 @@ export async function updateExperience(req: Request, res: Response) {
    const { gathered, level } = payload as { gathered: number; level: string }
 
    const { totalExperience, experienceGained } = calcExperience(stat, gathered)
+   const gatheredBefore = stat.experience.gathered ?? 0
    stat.experience.total = totalExperience
    stat.experience.gathered = experienceGained
 
    stat.level = getLevelForExp(stat.experience.total - (stat.experience.disadvantageCredit ?? 0))
 
    await saveStats(stat)
+   // Familiars get ¼ of the witch's adventure AP (S. 279)
+   await syncFamiliarAp(stat._id, stat.userId, gatheredBefore, stat.experience.gathered ?? 0)
 
    res.status(200).json(buildStatResponse(stat))
 }
@@ -709,7 +717,9 @@ export async function regenerateController(req: Request, res: Response) {
    const stat = await findStatsForUser(req.params.id, req.user._id)
    const { rolls, ...requested } = regenerationSchema.parse(req.body)
    // source: DSA5 Regelwerk, S. 36 (status Vergiftet/Krank: no normal regeneration)
-   const situation = { ...requested, poisonedOrSick: requested.poisonedOrSick ||
+   // The optional rule "Weniger Regeneration" (S. 340) is the GM's switch (user decision, Nov 2026), not the request's
+   const { rules } = await bookContext(stat)
+   const situation = { ...requested, reducedHealth: rules.reducedRegeneration, poisonedOrSick: requested.poisonedOrSick ||
       (stat.statuses ?? []).some((status) => status === 'Vergiftet' || status === 'Krank') }
    const entries = { advantages: stat.advantages ?? [], disadvantages: stat.disadvantages ?? [] }
    const regeneration: Partial<Record<RegenerationResource, RegenerationOutcome & { gained: number }>> = {}

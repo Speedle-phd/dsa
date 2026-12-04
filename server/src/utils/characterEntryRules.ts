@@ -3,12 +3,16 @@ import {
    type CatalogEntry, type EntryCategory, type EntryCredit, type EntryMode, type EntryPurchase, type EntryRequirement, type EntrySelection,
 } from "./characterEntryCatalog"
 import { talentCatalog } from "./talentCatalog"
+import { staffCapacityFor, staffVolumeWithWood, woodEffect } from "./herbs/woodRules"
 import { combatTechniques } from "./combatRules"
 import { BadRequestError } from "./appError"
+import { immunityPotency } from "./entrySuggestions"
 import { magicSpells, magicTraditions, type OwnedSpell, type OwnedTrick } from "./magicCatalog"
 import { meetsPropertyKnowledge } from "./magicRules"
 
 export type EntryState = Record<EntryCategory, string[]> & {
+   // the wood of the bound staff (AdK S. 309–310)
+   magicSettings?: { guildSpell: string | null; staffWood?: string | null }
    courage: number
    intuition: number
    fingerDexterity: number
@@ -157,11 +161,13 @@ export function quoteEntry(state: EntryState, selection: EntrySelection, mode: E
    if (entry.factor && technique) ap = ({ b: 1, c: 2, d: 3 }[technique.stfClass]) * entry.factor
    if (entry.key === "Herausragende Kampftechnik" && technique) ap = ({ b: 2, c: 3 }[technique.stfClass]) * 4
    if (entry.parameter === "immunity") {
-      if (!Number.isInteger(selection.potency) || !selection.potency || selection.potency < 1 || selection.potency > 100) {
+      // A poison or disease the app knows brings its Stufe from the book; others need it typed
+      const potency = selection.potency ?? immunityPotency(entry.key, detail)
+      if (!Number.isInteger(potency) || !potency || potency < 1 || potency > 100) {
          throw new BadRequestError("Provide the verified poison/disease level (1–100).")
       }
       // source: DSA5 Regelwerk, S. 17, 167 (normal rounding of half the source level)
-      ap = Math.round(selection.potency / 2)
+      ap = Math.round(potency / 2)
    } else if (selection.potency !== undefined) throw new BadRequestError("Only immunities have a source level.")
    const entryRules = entryRequirements(entry, selection)
    const requirements = entryRules.map(requirementLabel)
@@ -182,10 +188,15 @@ export function quoteEntry(state: EntryState, selection: EntrySelection, mode: E
    }
    if (entry.creationOnly) problems.push("Creation-only: record the existing entry instead of purchasing it during play.")
    if (entry.recordOnly) problems.push("Record only: permanent AsP costs must be settled separately with your GM.")
-   // source: DSA5 Regelwerk, S. 276 (a staff holds 18 volume points)
+   // source: DSA5 Regelwerk, S. 276 (a staff holds 18 volume points); Archiv der Kräuter, S. 309–310 (the staff's wood changes
+   // the capacity and the volume of the SF; Dryadenholz cannot carry Ewige Flamme or Flammenschwert)
    if (entry.key in staffVolumes) {
-      const used = staffVolumeUsed(state.generalSpecialAbilities)
-      if (used + staffVolumes[entry.key] > staffCapacity) problems.push(`Staff volume: ${used} + ${staffVolumes[entry.key]} exceeds ${staffCapacity} (S. 276).`)
+      const wood = state.magicSettings?.staffWood ?? null
+      const used = staffVolumeWithWood(state.generalSpecialAbilities, staffVolumes, wood)
+      const added = staffVolumeWithWood([key], staffVolumes, wood)
+      const capacity = staffCapacityFor(staffCapacity, wood)
+      if (used + added > capacity) problems.push(`Staff volume: ${used} + ${added} exceeds ${capacity} (${wood ? `${wood}, AdK S. 309–310` : 'S. 276'}).`)
+      if (woodEffect(wood, 'staff').blockedSpells?.includes(entry.key)) problems.push(`A staff of ${wood} cannot carry ${entry.key} (AdK S. 309).`)
    }
    if (entry.key.startsWith("Tradition (") && entry.key.endsWith("kirche)") &&
       state.generalSpecialAbilities.some((key) => key.startsWith("Tradition (") && key.endsWith("kirche)"))) problems.push("Only one divine tradition is allowed.")
@@ -340,9 +351,3 @@ export function assertEntryListsPreserved(state: EntryState, updates: Partial<Re
    }
 }
 
-export function staffVolumeUsed(abilities: readonly string[]) {
-   return abilities.reduce((sum, name) => {
-      const item = selectionFromEntry("generalSpecialAbilities", name)
-      return sum + (item ? staffVolumes[item.catalogKey] ?? 0 : 0)
-   }, 0)
-}

@@ -1,7 +1,19 @@
 import { aventurianStore, type AventurianStoreItem } from '@/utils/aventurian_store'
 import type { Stats } from './statsApi'
 
-export const combatStoreItems = Object.values(aventurianStore).flat().filter((item) => item.weapon || item.armor)
+// source: Archiv der Kräuter, S. 311 (Fluggeräte für Hexen); no prices (S. 308), so they are not sold in the store but come from
+// crafting or a commission (Alchemy → Woods). The Hexenbesen is an improvised weapon (i), the app only shows that rule (S. 312).
+export const woodenArtefactWeapons: AventurianStoreItem[] = [
+   { name: 'Hexenbesen', kind: 'weapon', weight: 0.75, price: { silbertaler: 0 }, sourcePage: 311, sourceBook: 'AdK',
+      weapon: { combatTechnique: 'Stangenwaffen', damage: '1W6+2', leadingAttribute: 'KK', threshold: 15, attackModifier: -1, parryModifier: -3,
+         reach: 'medium', length: 150, canParry: true } },
+   { name: 'Wanderstab (2H)', kind: 'weapon', weight: 0.75, price: { silbertaler: 0 }, sourcePage: 311, sourceBook: 'AdK',
+      weapon: { combatTechnique: 'Stangenwaffen', damage: '1W6+1', leadingAttribute: 'GE/KK', threshold: 15, attackModifier: 0, parryModifier: 2,
+         reach: 'long', length: 150, canParry: true } },
+]
+export const improvisedWeapons = ['Hexenbesen']
+
+export const combatStoreItems = [...Object.values(aventurianStore).flat().filter((item) => item.weapon || item.armor), ...woodenArtefactWeapons]
 
 export type StoreWeapon = NonNullable<AventurianStoreItem['weapon']>
 

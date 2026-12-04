@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { useArtefactWoods } from '@/features/herbs/artefactWoods'
 import { useLanguageStore } from '@/locales/languageStore'
 import { translateRuleLabel } from '@/locales/translation'
 import { effectBonus, useActiveEffects } from './activeEffectsApi'
@@ -53,6 +54,7 @@ export function useCheckState(stats: Stats, kind: CheckProfile['kind'], checkKey
    })
    const setContext = useCheckContext((state) => state.set)
    const running = useActiveEffects(stats)
+   const artefacts = useArtefactWoods(stats)
    const effects = matchingEffects(stats, kind, checkKey)
    const activeEffects = effects.filter((effect) => effect.automatic || context.effects.includes(effect.id))
    const options: Array<'burden' | 'movement' | 'pleasing' | 'preserveAction' | 'preserveActionCheck'> = []
@@ -105,6 +107,13 @@ export function useCheckState(stats: Stats, kind: CheckProfile['kind'], checkKey
       const offset = Math.max(0, Math.min(suppressed.value, painPenalty) - limit)
       if (offset) fightSources.push({ label: suppressed.label, value: offset, page: suppressed.page })
    }
+   // source: Archiv der Kräuter, S. 301 (Berauscht I–III: Zechen −1 per level)
+   const intoxication = stats.combatConditions.Berauscht ?? 0
+   if (kind === 'talent' && checkKey === 'zechen' && intoxication > 0 && !ignoreConditions) fightSources.push({ label: 'Berauscht', value: -Math.min(3, intoxication), page: 301 })
+   // source: Archiv der Kräuter, S. 309 (a held flying device of Blutulme: Fliegen +1)
+   const flyingDevice = artefacts.flying
+   const flyingBonus = kind === 'talent' && checkKey === 'fliegen' && flyingDevice.held ? flyingDevice.effect.flyingCheck ?? 0 : 0
+   if (flyingBonus) fightSources.push({ label: `${flyingDevice.wood?.key ?? ''} (AdK S. 309)`, value: flyingBonus, page: 0 })
    // source: DSA5 Regelwerk, S. 216 (Eiserner Wille: all other checks −level while focusing; Selbstbeherrschung keeps the focus)
    const focus = effectBonus(running, 'ironWill')
    if (focus && !(kind === 'talent' && checkKey === 'selbstbeherrschung')) fightSources.push({ label: focus.label, value: -focus.value, page: focus.page })

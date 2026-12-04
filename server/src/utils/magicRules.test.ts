@@ -17,15 +17,26 @@ function spell(key: string) {
    return entry
 }
 
+describe('PANDAEMONIUM (AdK S. 250–251)', () => {
+   it('is the only AdK spell: MU/CH/KK, D, 16 AsP not modifiable, 8 actions, zone, Dämonisch, Borbaradianer and Hexen', () => {
+      const added = magicSpells.filter((entry) => entry.book === 'AdK')
+      expect(added.map((entry) => entry.key)).toEqual(['Pandaemonium'])
+      expect(added[0]).toMatchObject({ probe: ['courage', 'charisma', 'strength'], resistance: null, stfClass: 'd', cost: '16', castingTime: '8',
+         range: '16', duration: 'QS × 3 KR', target: 'Zone', property: 'Dämonisch', traditions: ['Borbaradianer', 'Hexen'], costModifiable: false, page: 251 })
+   })
+})
+
 describe('Zauber & Rituale catalog (S. 286–304, 413)', () => {
    it('includes all core spells, rituals and tricks without duplicate keys', () => {
-      expect(magicSpells.filter((entry) => entry.kind === 'Zauberspruch')).toHaveLength(45)
+      expect(magicSpells.filter((entry) => entry.kind === 'Zauberspruch' && !entry.book)).toHaveLength(45)
       expect(magicSpells.filter((entry) => entry.kind === 'Ritual')).toHaveLength(6)
       expect(magicSpells.filter((entry) => entry.kind === 'Hexenfluch')).toHaveLength(10)
       expect(magicSpells.filter((entry) => entry.kind === 'Elfenlied')).toHaveLength(6)
       expect(magicTricks).toHaveLength(12)
-      expect(new Set(magicSpells.map((entry) => entry.key)).size).toBe(67)
-      for (const entry of magicSpells) {
+      // 67 core entries plus PANDAEMONIUM (AdK); unique keys
+      expect(new Set(magicSpells.map((entry) => entry.key)).size).toBe(magicSpells.length)
+      expect(magicSpells.filter((entry) => !entry.book)).toHaveLength(67)
+      for (const entry of magicSpells.filter((spell) => !spell.book)) {
          expect(entry.probe).toHaveLength(3)
          expect(entry.probe.every(Boolean)).toBe(true)
          expect(entry.page).toBeGreaterThanOrEqual(entry.kind === 'Hexenfluch' ? 282 : entry.kind === 'Elfenlied' ? 283 : 287)

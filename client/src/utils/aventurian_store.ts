@@ -20,7 +20,7 @@ export type AventurianStoreItem = {
    priceVaries?: { min?: number; max?: number }
    priceUnit?: 'per week' | 'per volume'
    magical?: boolean
-   alchemy?: { laboratory: string; brewingDifficulty: number; ingredientCostPerLevel: number; levels: LocalizedText[] }
+   alchemy?: { laboratory: string; brewingDifficulty: number; ingredientCostPerLevel: number; levels: LocalizedText[]; typicalIngredients?: string[] }
    poison?: { level: number; type: string; resistance: 'ZK' | 'SK'; onset: string; duration: string; effect: [LocalizedText, LocalizedText] }
    herb?: { search: number; identify: number; applications: string; effect: LocalizedText; rawPrice: number }
    book?: { script: string }
@@ -1268,10 +1268,29 @@ for (const item of [...aventurianStore.Melee_Weapons, ...aventurianStore.Shields
 const qualityVariants = (perQuality: number) => [1, 2, 3, 4, 5, 6].map((quality) => ({
    id: `QS ${quality}`, label: `QS ${quality}`, silbertaler: perQuality * quality, quality,
 }))
+// source: DSA5 Regelwerk, S. 272–274 ("Typische Ingredienzien"; mirrored in server/src/utils/alchemy.ts elixirRecipes).
+// "Heilkräuter wie Einbeeren oder Wirselkraut" and "Storchen- oder Ibiseier" are split into single entries (app choice).
+const typicalIngredients: Record<string, string[]> = {
+   Antidot: ['Alicorn', 'Belmartblätter', 'geharzter Wein', 'Giftzahn einer Sandviper', 'Menchalsaft', 'Schwarzer Lotus', 'Storcheneier', 'Ibiseier',
+      'Tulmadron', 'Turmalin', 'Zinnober'],
+   Heiltrank: ['Achat', 'Eidechsenschwänze', 'Goldstaub', 'Hämatit', 'Einbeeren', 'Wirselkraut', 'Malachit', 'Morgentau', 'Storcheneier', 'Ibiseier'],
+   Liebestrunk: ['Alraunen', 'Amethyst', 'Biberklötze', 'Erdbeeren', 'Granat', 'Hahnenkämme', 'Kekeyatonba', 'Ilmenblatt', 'Pollen des Schleichenden Todes',
+      'Premer Feuer', 'Rosenöl', 'Rosenquarz', 'Samthauch', 'Tabaschir', 'Walpenisknochen'],
+   Unsichtbarkeitselixier: ['Alraunen', 'Blut eines Unsichtbaren', 'Chamäleonschuppen', 'Coelestin', 'Diamant', 'Geisterflug', 'Kristallglas', 'Meteoreisen',
+      'rauchendes Braunöl', 'Späne eines misslungenen Magierstabes', 'Spinnennetze', 'Wasser aus Nebeltau', 'Wermut'],
+   Verwandlungselixier: ['Achat', 'Alkohol', 'Blüten des Morgendornstrauches', 'Ei oder Embryo des jeweiligen Tieres', 'Herzblut von Werkreaturen', 'Kairanrohr',
+      'Lapislazuli', 'Mäusemilch', 'Neunaugenblut', 'Quecksilber', 'Smaragd'],
+   Waffenbalsam: ['Asche von Greifenfedern', 'Bärenfett', 'Brabaker Vitriol', 'Horuschenkerne', 'Silberstaub', 'Smaragd', 'Schuppen eines Höhlendrachen', 'Topas',
+      'Wasser aus einem fließenden Gewässer'],
+   Willenstrunk: ['Amethyst', 'Bosparanienholz', 'Diamant', 'Kokosnuss', 'Feuerschlick', 'Granit', 'Greifenfedern', 'Haare aus einem Zwergenbart', 'Magnetit',
+      'Quecksilber', 'Thonnys', 'Unauer Salzlake'],
+   Zaubertrank: ['Alicorn', 'Alraunen', 'Diamantstaub', 'Blut magischer Wesen', 'Drachentränen', 'Kairanrohr', 'Karfunkel', 'Meteoreisen', 'Mindoriumpulver',
+      'Orichalcum', 'Schnee vom 1. Hesinde', 'Thonnys', 'Topas'],
+}
 const elixir = (name: string, perQuality: number, laboratory: string, brewingDifficulty: number,
    ingredientCostPerLevel: number, levels: LocalizedText[], description: string): AventurianStoreItem => ({
    name, kind: 'elixir', weight: 0, price: { silbertaler: perQuality }, sourcePage: 379, description,
-   variants: qualityVariants(perQuality), alchemy: { laboratory, brewingDifficulty, ingredientCostPerLevel, levels },
+   variants: qualityVariants(perQuality), alchemy: { laboratory, brewingDifficulty, ingredientCostPerLevel, levels, typicalIngredients: typicalIngredients[name] ?? [] },
 })
 const transformDe = ['10 Minuten', '5 Minuten', '2 Minuten', '1 Minute', '30 Sekunden', '15 Sekunden']
 const transformEn = ['10 minutes', '5 minutes', '2 minutes', '1 minute', '30 seconds', '15 seconds']
@@ -1348,7 +1367,7 @@ const herb = (name: string, rawPrice: number, silbertaler: number, search: numbe
    herb: { search, identify, applications, effect, rawPrice },
 })
 aventurianStore.Healing_Herbs = [
-   herb('Alraune', 3, 5, -3, -2, '1/1/1/1/1/1', { de: 'Vor allem alchimistische Zutat (z. B. AsP-Aufladung beim Brauen).', en: 'Mainly an alchemical ingredient (e.g. charging AsP while brewing).' }),
+   herb('Alraune', 3, 5, -3, -2, '1/1/1/1/1/1', { de: 'Vor allem alchimistische Zutat: trägt beim Brauen die AsP-Aufladung (+1 auf die Probe je 4 AsP, max. +2, S. 271), verbessert das Elixier aber nicht.', en: 'Mainly an alchemical ingredient: carries the AsP charge when brewing (+1 on the check per 4 AsP, max +2, p. 271), but does not improve the elixir.' }),
    herb('Axordabaum', 16, 80, -3, 0, '1/1/1/1/2/2', { de: 'Gegenmittel gegen Zorganpocken (Xordaiabsud).', en: 'Cure for Zorganpocken (Xordai decoction).' }),
    herb('Donf', 2, 4, 0, 3, '1/1/2/2/3/3', { de: 'Gegenmittel gegen Sumpffieber (Dauer −2 Tage).', en: 'Cure for Sumpffieber (duration −2 days).' }),
    herb('Egelschreck', 4, 12, 0, 0, '4/4/5/5/5/6', { de: 'Vertreibt Parasiten, stillt kleine Blutungen.', en: 'Repels parasites, stops small bleedings.' }),

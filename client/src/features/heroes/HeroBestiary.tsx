@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { BookOpen, Check, Dices, Flame, Info, PawPrint, Plus, Skull, Sparkles, Sunrise, X } from 'lucide-react'
+import { BookOpen, Check, Dices, Flame, Flower2, Ghost, Info, PawPrint, Plus, Skull, Sparkles, Sunrise, TreePine, X } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { throwD20s } from '@/components/diceEngine'
@@ -17,19 +17,25 @@ import { getMagicReference, type MagicReference } from './magicApi'
 import type { ProbeResultState } from './ProbeDialog'
 import { SpellProbeDialog } from './SpellProbeDialog'
 import { getStatsForHero, type Stats } from './statsApi'
+import { useBookContext } from '@/features/books/bookApi'
 import { attributeLabels, getAttributeAbbreviation, talentCatalog, type TalentAttribute } from './talentCatalog'
 import { TalentProbeDialog } from './TalentProbeDialog'
 
 const attributes: TalentAttribute[] = ['courage', 'wisdom', 'intuition', 'charisma', 'fingerDexterity', 'dexterity', 'constitution', 'strength']
 const kinds: Array<{ key: CreatureKind | 'all'; label: string }> = [
    { key: 'all', label: 'All' }, { key: 'animal', label: 'Animals' }, { key: 'demon', label: 'Demons' }, { key: 'elemental', label: 'Elementals' },
+   { key: 'plant', label: 'Plants' }, { key: 'supernatural', label: 'Supernatural beings' }, { key: 'fairy', label: 'Fey' },
 ]
-const kindIcon = { animal: PawPrint, demon: Skull, elemental: Flame } as const
+const kindIcon = { animal: PawPrint, demon: Skull, elemental: Flame, plant: TreePine, supernatural: Ghost, fairy: Flower2 } as const
+// Kinds with general rules (RW S. 355, 358; AdK S. 255)
+const ruledKinds = ['demon', 'elemental', 'fairy'] as const
+const isRuledKind = (kind: CreatureKind): kind is (typeof ruledKinds)[number] => (ruledKinds as readonly string[]).includes(kind)
+const ruleNotes = { demon: 'General demon rules apply (see below).', elemental: 'General elemental rules apply (see below).', fairy: 'The rules of fey apply (see below).' } as const
 const signed = (value: number) => value > 0 ? `+${value}` : value < 0 ? `−${-value}` : '±0'
 
-function Source({ page }: { page: number | string }) {
+function Source({ page, book }: { page: number | string; book?: 'AdK' }) {
    const language = useLanguageStore((state) => state.language)
-   return <Tooltip content={`${t('DSA5 Rulebook', language)}, ${t('S.', language)} ${page}`} clickToToggle className='tooltip-icon-wrapper' lang={language}>
+   return <Tooltip content={`${book ? 'Archiv der Kräuter' : t('DSA5 Rulebook', language)}, ${t('S.', language)} ${page}`} clickToToggle className='tooltip-icon-wrapper' lang={language}>
       <Info size={15} aria-label={t('Rule source', language)} />
    </Tooltip>
 }
@@ -263,7 +269,7 @@ function CreatureCard({ stats, creature, reference, magic, onKnowledge, onSummon
          <span className='companion-avatar' aria-hidden='true'><Icon size={20} /></span>
          <div className='companion-title'>
             <h3 lang='de'>{creature.key}</h3>
-            <small><span lang='de'>{creature.typus}</span> · {t('Size', language)} <span lang='de'>{creature.size}</span> <Source page={creature.page} /></small>
+            <small><span lang='de'>{creature.typus}</span> · {t('Size', language)} <span lang='de'>{creature.size}</span>{creature.book && ' · AdK'} <Source page={creature.page} book={creature.book} /></small>
          </div>
          <div className='spell-card-actions'>
             {creature.companionSpecies && <button className='icon-button' type='button' disabled={addCompanion.isPending}
@@ -274,7 +280,7 @@ function CreatureCard({ stats, creature, reference, magic, onKnowledge, onSummon
       <div className='bestiary-actions'>
          <div>
             <strong>{t('Knowledge', language)}</strong>
-            <small>{talentLabel(creature.knowledge.talent, language)} (<span lang='de'>{creature.knowledge.application}</span>)</small>
+            <small>{talentLabel(creature.knowledge.talent, language)}{creature.knowledge.application && <> (<span lang='de'>{creature.knowledge.application}</span>)</>}</small>
          </div>
          <button className='quiet-button' type='button' onClick={onKnowledge}
             aria-label={`${t('Knowledge check', language)}: ${creature.key}`}><BookOpen size={16} />{t('Knowledge check', language)}</button>
@@ -290,23 +296,24 @@ function CreatureCard({ stats, creature, reference, magic, onKnowledge, onSummon
       </div>}
       <StatBlock creature={creature} />
       <CreatureTexts creature={creature} />
-      {creature.kind !== 'animal' && <p className='combat-note'>{t(creature.kind === 'demon' ? 'General demon rules apply (see below).' : 'General elemental rules apply (see below).', language)}
-         {' '}<Source page={reference.creatureRules[creature.kind].page} /></p>}
+      {isRuledKind(creature.kind) && <p className='combat-note'>{t(ruleNotes[creature.kind], language)}
+         {' '}<Source page={reference.creatureRules[creature.kind].page} book={reference.creatureRules[creature.kind].book} /></p>}
    </li>
 }
 
-function RulesSection({ reference }: { reference: BestiaryReference }) {
+function RulesSection({ reference, adk }: { reference: BestiaryReference; adk: boolean }) {
    const language = useLanguageStore((state) => state.language)
    return <section className='overview-section'>
       <header className='section-header'><div><h2>{t('Rules for creatures', language)} <Source page='354–362' /></h2></div></header>
-      {(['demon', 'elemental'] as const).map((kind) => <details key={kind} className='bestiary-rules'>
-         <summary>{t(kind === 'demon' ? 'Demons' : 'Elementals', language)} <small>{t('S.', language)} {reference.creatureRules[kind].page}</small></summary>
+      {ruledKinds.filter((kind) => adk || !reference.creatureRules[kind].book).map((kind) => <details key={kind} className='bestiary-rules'>
+         <summary>{t(kind === 'demon' ? 'Demons' : kind === 'elemental' ? 'Elementals' : 'Fey', language)} <small>{reference.creatureRules[kind].book ? 'AdK ' : ''}{t('S.', language)} {reference.creatureRules[kind].page}</small></summary>
          <ul>{reference.creatureRules[kind].rules.map((rule) => <li key={rule.de}>{rule[language]}</li>)}</ul>
          {kind === 'elemental' && <p className='combat-note'>{t('Counter-elements', language)}: {reference.counterElements.map(([one, two]) => `${one} – ${two}`).join(' · ')} ({t('S.', language)} 359)</p>}
       </details>)}
       <details className='bestiary-rules'>
-         <summary>{t('Special manoeuvres', language)} <small>{t('S.', language)} 362</small></summary>
-         <ul>{reference.creatureManeuvers.map((entry) => <li key={entry.name}><strong lang='de'>{entry.name}</strong>: {entry[language]}</li>)}</ul>
+         <summary>{t('Special manoeuvres', language)} <small>{t('S.', language)} 362{adk ? ', AdK 251–252' : ''}</small></summary>
+         <ul>{reference.creatureManeuvers.filter((entry) => adk || !entry.book).map((entry) => <li key={entry.name}><strong lang='de'>{entry.name}</strong>
+            {entry.book && <small> (AdK {t('S.', language)} {entry.page})</small>}: {entry[language]}</li>)}</ul>
       </details>
       <details className='bestiary-rules'>
          <summary>{t('Demonic spells', language)} <small>{t('S.', language)} 355</small></summary>
@@ -331,7 +338,11 @@ function BestiarySheet({ stats, reference, summons, magic }: { stats: Stats; ref
    const language = useLanguageStore((state) => state.language)
    const [filter, setFilter] = useState<CreatureKind | 'all'>('all')
    const [dialog, setDialog] = useState<Dialog | null>(null)
-   const creatures = reference.creatures.filter((entry) => filter === 'all' || entry.kind === filter)
+   // Creatures of Archiv der Kräuter only with the book switched on (the party's rules or the hero's own)
+   const adk = useBookContext(stats._id).data?.rules.adk ?? false
+   const available = reference.creatures.filter((entry) => adk || !entry.book)
+   const visibleKinds = kinds.filter((entry) => entry.key === 'all' || available.some((creature) => creature.kind === entry.key))
+   const creatures = available.filter((entry) => filter === 'all' || entry.kind === filter)
    const knowledgeTalent = dialog?.kind === 'knowledge' ? talentCatalog.find((entry) => entry.key === dialog.creature.knowledge.talent) : undefined
    const ritualSpell = dialog?.kind === 'summon' ? magic?.spells.find((spell) => spell.key === dialog.creature.summonedBy) : undefined
    return <div className='hero-bestiary'>
@@ -341,15 +352,16 @@ function BestiarySheet({ stats, reference, summons, magic }: { stats: Stats; ref
       </section>}
       <section className='overview-section'>
          <header className='section-header'><div><h2>{t('Bestiary', language)} <Source page='353–362' /></h2></div></header>
-         <p className='combat-note'>{t('The creatures of the core rules. More animals and monsters are in other books; enter them as custom companions.', language)}</p>
+         <p className='combat-note'>{t(adk ? 'The creatures of the core rules and the Pflanzenwesen of Archiv der Kräuter. More animals and monsters are in other books; enter them as custom companions.'
+            : 'The creatures of the core rules. More animals and monsters are in other books; enter them as custom companions.', language)}</p>
          <div className='probe-segmented' role='group' aria-label={t('Creature type', language)}>
-            {kinds.map((entry) => <button key={entry.key} type='button' aria-pressed={filter === entry.key}
+            {visibleKinds.map((entry) => <button key={entry.key} type='button' aria-pressed={filter === entry.key}
                className={filter === entry.key ? 'is-active' : ''} onClick={() => setFilter(entry.key)}>{t(entry.label, language)}</button>)}
          </div>
          <ul className='companion-grid'>{creatures.map((creature) => <CreatureCard key={creature.key} stats={stats} creature={creature} reference={reference} magic={magic}
             onKnowledge={() => setDialog({ kind: 'knowledge', creature })} onSummon={() => setDialog({ kind: 'summon', creature })} />)}</ul>
       </section>
-      <RulesSection reference={reference} />
+      <RulesSection reference={reference} adk={adk} />
       {dialog?.kind === 'knowledge' && knowledgeTalent && <TalentProbeDialog stats={stats} talent={knowledgeTalent}
          value={stats.talents.find((entry) => entry.key === knowledgeTalent.key)?.value ?? 0}
          renderResult={(state) => <KnowledgeResult creature={dialog.creature} state={state} />} onClose={() => setDialog(null)} />}

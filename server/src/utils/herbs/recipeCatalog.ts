@@ -4,6 +4,7 @@ import { herbs } from './herbCatalog'
 import { recipeData } from './recipeData'
 import { recipeSummaries } from './recipeSummaries'
 import { craftModifier } from './crafting'
+import { drugAvailability } from './drugs'
 import { isPlantRecipeKind, type CraftTalent, type Recipe, type RecipeFacts } from './recipeTypes'
 
 // Plant recipes that name more than one plant (S. 146, 148, 150): which plant is required and which are optional
@@ -63,7 +64,7 @@ function recipeOf(facts: RecipeFacts): Recipe {
    const plantKnowledge: CraftTalent = { talent: 'pflanzenkunde', modifier: plant ? craftModifier(facts) : 0 }
    const craftTalents = !plant ? [] : other ? [...(other.keepPlantKnowledge ? [plantKnowledge] : []), ...other.talents] : [plantKnowledge]
    return { ...facts, key: facts.name, mainPlants, optionalPlants, price, pricePerLevel, summary: recipeSummaries[facts.name] ?? null,
-      craftTalents, secret: other?.secret ?? false }
+      craftTalents, secret: other?.secret ?? false, ...(drugAvailability[facts.name] ? { availableIn: drugAvailability[facts.name] } : {}) }
 }
 
 export const recipes: Recipe[] = recipeData.map(recipeOf)

@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import type { HeroLocation } from '@/features/books/bookApi'
 import { useEffect } from 'react'
 import { axiosInstance } from '@/axios/axios'
 import type { Hero } from '@/features/heroes/heroApi'
@@ -22,6 +23,8 @@ export type PartyHero = {
    statsId?: string
    storedStatuses?: string[]
    permanentStatuses?: string[]
+   // GM and owner only: brewing without ingredient cost
+   freeBrewing?: boolean
    fatePoints?: Bar
    dodge?: number
    apAvailable?: number
@@ -37,6 +40,8 @@ export type Party = {
    // Book rules in effect and the in-game date (bookApi.ts; only the GM changes them)
    rules: BookRules
    calendarDay: number | null
+   // Current location (AdK S. 213–283); the setting is shown to the GM only
+   location: HeroLocation
    members: PartyMember[]
 }
 export type PartySummary = {

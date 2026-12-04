@@ -119,7 +119,10 @@ export function consumableFor(item: string, storedQuality?: number, weapon?: str
          key: 'herbHealth', label: name, page: 346, duration: { de: 'bis zur nächsten Regeneration', en: 'until the next regeneration' },
          values: { herbHealth: 1 },
       } }
-      case 'Alraune': return { kind: 'info', page: 345, note: { de: 'Alraunen werden vor allem in der Alchimie verwendet.', en: 'Mandrake is mainly used in alchemy.' } }
+      // source: DSA5 Regelwerk, S. 271 (an Alraune carries the AsP charge of a brew), S. 345
+      case 'Alraune': return { kind: 'info', page: 345, note: {
+         de: 'Alraunen werden vor allem in der Alchimie verwendet: Beim Brauen trägt eine Alraune die AsP eines Zauberers (je 4 AsP +1 auf die Probe, höchstens +2, S. 271). Das Elixier selbst wird dadurch nicht besser. Zum Brauen nicht hier benutzen, sondern im Braudialog wählen.',
+         en: 'Mandrake is mainly used in alchemy: when brewing, it carries a caster’s AsP (+1 on the check per 4 AsP, at most +2, p. 271). It does not make the elixir itself better. To brew with it, do not use it here; choose it in the brew dialog.' } }
       case 'Axordabaum': return { kind: 'info', page: 345, note: { de: 'Gegenmittel gegen Zorganpocken: mit der Spielleitung abhandeln.', en: 'Cure for Zorganpocken: resolve it with the GM.' } }
       case 'Donf': return { kind: 'info', page: 345, note: { de: 'Gegenmittel gegen Sumpffieber (Dauer −2 Tage): mit der Spielleitung abhandeln.', en: 'Cure for Sumpffieber (duration −2 days): resolve it with the GM.' } }
       case 'Egelschreck': return { kind: 'info', page: 345, note: { de: 'Vertreibt Parasiten.', en: 'Repels parasites.' } }
@@ -138,6 +141,14 @@ export function consumableFor(item: string, storedQuality?: number, weapon?: str
    // Products of Archiv der Kräuter's recipes (made or brewed, AdK S. 145–178): used up, the summary (for a brew its QS line)
    // shows what happens; poisons and drugs are resolved with the GM until their rules are built
    const recipe = recipeByName(name)
+   // Weapon poisons of Archiv der Kräuter (Art "… Waffengift …", AdK S. 152–153, 172–175) work like the core ones (RW S. 342)
+   if (recipe && (recipe.kind === 'gift' || recipe.kind === 'alchimistischesGift') && /waffengift/i.test(recipe.poison?.type ?? '')) {
+      return { kind: 'effect', page: recipe.page, needsWeapon: true, effect: {
+         key: `weapon-poison:${weapon ?? ''}`, label: name, page: recipe.page, duration: { de: 'erster unverteidigter Treffer, höchstens 5 Angriffe', en: 'first undefended hit, at most 5 attacks' },
+         weapon, values: {}, ...(q ? { quality: q } : {}),
+         note: recipe.summary?.effect ?? { de: `Wirkung laut AdK S. ${recipe.page}.`, en: `Effect as on AdK p. ${recipe.page}.` },
+      } }
+   }
    if (recipe) {
       const line = recipe.summary?.qualities && q >= 1 && q <= 6 ? recipe.summary.qualities[index] : recipe.summary?.effect
       return { kind: 'info', page: recipe.page, book: 'AdK', note: line ?? {

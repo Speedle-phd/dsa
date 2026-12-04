@@ -31,7 +31,7 @@ import { aventurianStore } from '@/utils/aventurian_store'
 import { getPurchaseDescription } from '@/utils/storeDisplay'
 import { catalogEntry, equipmentDisplayName } from '@/utils/storePricing'
 import { isConsumableItem } from './activeEffectsApi'
-import { ConsumeDialog } from './ConsumeDialog'
+import { ItemUseDialog } from './ConsumeDialog'
 import { UseItemDialog } from './UseItemDialog'
 import { isUsedUpItem } from '@/utils/storeConsumables'
 import { useHerbReference } from '@/features/herbs/herbApi'
@@ -189,6 +189,7 @@ export default function HeroEquipment({ hero }: { hero: Hero }) {
             current.category === moved.category &&
             current.condition === moved.condition &&
             current.quality === moved.quality &&
+            (current.wood ?? null) === (moved.wood ?? null) &&
             current.carriedOn === carriedOn,
       )
       const nextEquipment = equipment.flatMap((current) => {
@@ -225,7 +226,8 @@ export default function HeroEquipment({ hero }: { hero: Hero }) {
    const consumeItem = (entry: EquipmentEntry, amount: number) => {
       // The list may have been refetched while the dialog was open: find the same stack again
       const target = equipment.includes(entry) ? entry : equipment.find((current) => current.item === entry.item &&
-         current.carriedOn === entry.carriedOn && current.quality === entry.quality && current.condition === entry.condition)
+         current.carriedOn === entry.carriedOn && current.quality === entry.quality && current.condition === entry.condition &&
+         (current.wood ?? null) === (entry.wood ?? null))
       if (!target || target.amount < amount) {
          toast.error(t('This item is no longer in the inventory in that amount.', language))
          setUseTarget(null)
@@ -259,10 +261,10 @@ export default function HeroEquipment({ hero }: { hero: Hero }) {
       setDropAmount(1)
    }
 
-   // Picked-up items merge into an identical stack in the same place (same quality, undamaged).
+   // Picked-up items merge into an identical stack in the same place (same quality and magic wood, undamaged).
    const pickUp = (entry: EquipmentEntry) => {
       const target = equipment.find((current) => current.item === entry.item && current.category === entry.category &&
-         current.carriedOn === entry.carriedOn && current.quality === entry.quality && !current.condition)
+         current.carriedOn === entry.carriedOn && current.quality === entry.quality && !current.condition && (current.wood ?? null) === (entry.wood ?? null))
       const nextEquipment = target
          ? equipment.map((current) => current === target ? { ...current, amount: current.amount + entry.amount } : current)
          : [...equipment, entry]
@@ -435,7 +437,7 @@ export default function HeroEquipment({ hero }: { hero: Hero }) {
                      <tr key={`${entry.item}-${entry.carriedOn}-${index}`}>
                         <td>
                            <span className='equipment-item-name'>
-                              <span>{equipmentDisplayName(entry.item, language)}</span>
+                              <span>{equipmentDisplayName(entry.item, language)}{entry.wood && <small lang='de'> ({entry.wood})</small>}</span>
                               {entry.description && (
                                  <Tooltip
                                     content={(() => {
@@ -517,7 +519,7 @@ export default function HeroEquipment({ hero }: { hero: Hero }) {
 
          {statsQuery.data && <ArtifactsSection stats={statsQuery.data} />}
          {consumeTarget && statsQuery.data && (
-            <ConsumeDialog stats={statsQuery.data} entry={consumeTarget} index={equipment.indexOf(consumeTarget)}
+            <ItemUseDialog stats={statsQuery.data} entry={consumeTarget} index={equipment.indexOf(consumeTarget)}
                onClose={() => setConsumeTarget(null)} />
          )}
          {useTarget && (

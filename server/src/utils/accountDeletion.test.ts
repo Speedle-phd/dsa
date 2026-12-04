@@ -5,6 +5,7 @@ import { Companion } from '../models/companion.model'
 import { Summon } from '../models/summon.model'
 import { Artifact } from '../models/artifact.model'
 import { ActiveEffect } from '../models/activeEffect.model'
+import { Disease } from '../models/disease.model'
 import { ExtendedCheck } from '../models/extendedCheck.model'
 import { CreationDraft } from '../models/creationDraft.model'
 import { Stats } from '../models/stats.model'
@@ -25,7 +26,7 @@ const partyQuery = (parties: unknown[] = []) => ({ select: vi.fn().mockResolvedV
 describe('Deleting removes all hero data', () => {
    beforeEach(() => { vi.restoreAllMocks() })
 
-   it('an account deletion removes heroes, stats, Sammelproben, companions, summons, artifacts, active effects and creation drafts', async () => {
+   it('an account deletion removes heroes, stats, Sammelproben, companions, summons, artifacts, active effects, diseases and creation drafts', async () => {
       const deleteOne = vi.fn()
       vi.spyOn(User, 'findById').mockResolvedValue({ _id: userId, deleteOne } as never)
       const chars = vi.spyOn(Char, 'deleteMany').mockResolvedValue(deleted)
@@ -35,6 +36,7 @@ describe('Deleting removes all hero data', () => {
       const summons = vi.spyOn(Summon, 'deleteMany').mockResolvedValue(deleted)
       const artifacts = vi.spyOn(Artifact, 'deleteMany').mockResolvedValue(deleted)
       const effects = vi.spyOn(ActiveEffect, 'deleteMany').mockResolvedValue(deleted)
+      const diseases = vi.spyOn(Disease, 'deleteMany').mockResolvedValue(deleted)
       const drafts = vi.spyOn(CreationDraft, 'deleteMany').mockResolvedValue(deleted)
       vi.spyOn(Party, 'find').mockReturnValue(partyQuery())
       const ledParties = vi.spyOn(Party, 'deleteMany').mockResolvedValue(deleted)
@@ -42,7 +44,7 @@ describe('Deleting removes all hero data', () => {
       const fights = vi.spyOn(Encounter, 'deleteMany').mockResolvedValue(deleted)
       const fightSeats = vi.spyOn(Encounter, 'updateMany').mockResolvedValue({} as never)
       await deleteCurrentUser(request(), response())
-      for (const spy of [chars, stats, checks, companions, summons, artifacts, effects, drafts]) expect(spy).toHaveBeenCalledWith({ userId })
+      for (const spy of [chars, stats, checks, companions, summons, artifacts, effects, diseases, drafts]) expect(spy).toHaveBeenCalledWith({ userId })
       // Parties the user led are deleted; their heroes leave other parties
       expect(ledParties).toHaveBeenCalledWith({ gmUserId: userId })
       expect(memberships).toHaveBeenCalledWith({ 'members.userId': userId }, { $pull: { members: { userId } } })
@@ -52,7 +54,7 @@ describe('Deleting removes all hero data', () => {
       expect(deleteOne).toHaveBeenCalled()
    })
 
-   it('a hero deletion removes its stats, Sammelproben, companions, summons, artifacts and active effects', async () => {
+   it('a hero deletion removes its stats, Sammelproben, companions, summons, artifacts, active effects and diseases', async () => {
       const charId = '507f1f77bcf86cd799439012'
       const statsId = '507f1f77bcf86cd799439010'
       const charDelete = vi.fn()
@@ -64,6 +66,7 @@ describe('Deleting removes all hero data', () => {
       const summons = vi.spyOn(Summon, 'deleteMany').mockResolvedValue(deleted)
       const artifacts = vi.spyOn(Artifact, 'deleteMany').mockResolvedValue(deleted)
       const effects = vi.spyOn(ActiveEffect, 'deleteMany').mockResolvedValue(deleted)
+      const diseases = vi.spyOn(Disease, 'deleteMany').mockResolvedValue(deleted)
       vi.spyOn(Party, 'find').mockReturnValue(partyQuery([{ _id: 'p1', gmUserId: 'gm' }]))
       const leave = vi.spyOn(Party, 'updateMany').mockResolvedValue({} as never)
       const leaveFight = vi.spyOn(Encounter, 'updateMany').mockResolvedValue({} as never)
@@ -78,5 +81,6 @@ describe('Deleting removes all hero data', () => {
       expect(summons).toHaveBeenCalledWith({ userId, statsId })
       expect(artifacts).toHaveBeenCalledWith({ userId, statsId })
       expect(effects).toHaveBeenCalledWith({ userId, statsId })
+      expect(diseases).toHaveBeenCalledWith({ userId, statsId })
    })
 })

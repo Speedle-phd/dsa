@@ -98,6 +98,6 @@ export function PartyMemberCard({ party, member }: { party: Party; member: Party
             {member.isSelf ? <LogOut size={15} aria-hidden='true' /> : <UserMinus size={15} aria-hidden='true' />}
             {t(member.isSelf ? (pending ? 'Withdraw request' : 'Leave party') : 'Remove', language)}</button>}
       </div>
-      {isGm && actionsOpen && !pending && <GmHeroActions hero={hero} partyId={party._id} />}
+      {isGm && actionsOpen && !pending && <GmHeroActions hero={hero} partyId={party._id} rules={party.rules} />}
    </li>
 }

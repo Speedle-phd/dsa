@@ -1,9 +1,11 @@
 // Bestiarium (DSA5 Regelwerk, S. 353–362): creatures and the general rules for demons and elementals.
 // Texts are short paraphrases for the app, not rulebook prose. Animals reuse the companion stat blocks.
 import { companionSpecies, type CompanionAttack, type CompanionAttributes, type CompanionTalent } from './companionCatalog'
+import { fairyRules, plantCreatures, plantManeuvers } from './herbs/plantCreatures'
 
 export type Localized = { de: string; en: string }
-export type CreatureKind = 'animal' | 'demon' | 'elemental'
+// plant, supernatural, fairy: creatures of Archiv der Kräuter (AdK S. 236–258)
+export type CreatureKind = 'animal' | 'demon' | 'elemental' | 'plant' | 'supernatural' | 'fairy'
 export type SummoningRitual = 'Invocatio Minor' | 'Invocatio Maior' | 'Elementarer Diener' | 'Dschinnenruf'
 export type BestiaryAttack = CompanionAttack & { parry?: number | null; perRound?: number }
 export type BestiarySpell = { name: string; value: number; probe: string }
@@ -13,6 +15,8 @@ export type BestiaryCreature = {
    key: string
    kind: CreatureKind
    page: number
+   // AdK = Archiv der Kräuter (shown when the book is switched on); missing = the core rules
+   book?: 'AdK'
    // Animals: companion species with the same key (S. 360–362)
    companionSpecies: string | null
    size: string
@@ -49,7 +53,8 @@ export type BestiaryCreature = {
    invocation: number | null
    summonedBy: SummoningRitual | null
    extraServices: Array<{ name: string; services: number } & Localized>
-   knowledge: { talent: 'tierkunde' | 'sphaerenkunde'; application: string; facts: KnowledgeFact[] }
+   // application '' = the book names none
+   knowledge: { talent: 'tierkunde' | 'sphaerenkunde' | 'pflanzenkunde' | 'magiekunde'; application: string; facts: KnowledgeFact[] }
 }
 
 const attrs = (courage: number, wisdom: number, intuition: number, charisma: number,
@@ -78,7 +83,7 @@ function animal(key: string, extras: AnimalExtras): BestiaryCreature {
 }
 
 // source: DSA5 Regelwerk, S. 356–362
-export const bestiary: BestiaryCreature[] = [
+const coreCreatures: BestiaryCreature[] = [
    {
       key: 'Gotongi', kind: 'demon', page: 356, companionSpecies: null, size: 'klein', typus: 'Dämon (niederer, Blakharaz), nicht humanoid', animalWisdom: false,
       attributes: attrs(12, 9, 14, 8, 9, 18, 8, 8), health: 12, mana: 35, initiative: 15, defense: 9, dodge: null, soulPower: -1, toughness: -1,
@@ -237,8 +242,12 @@ export const bestiary: BestiaryCreature[] = [
    }),
 ]
 
+// Archiv der Kräuter adds its Pflanzenwesen (AdK S. 236–258); the client shows them only with the book switched on
+export const bestiary: BestiaryCreature[] = [...coreCreatures, ...plantCreatures]
+
 // source: DSA5 Regelwerk, S. 355–356 (demons), S. 358 (elementals), S. 359 (counter-elements)
-export const creatureRules: Record<'demon' | 'elemental', { page: number; rules: Localized[] }> = {
+// Fey: AdK S. 255 (fairyRules)
+export const creatureRules: Record<'demon' | 'elemental' | 'fairy', { page: number; book?: 'AdK'; rules: Localized[] }> = {
    demon: { page: 355, rules: [
       { de: 'Keine Zustände.', en: 'Not affected by conditions.' },
       { de: 'Fast ohne Masse: laufen an Wänden hoch, werden aber nicht gegen ihren Willen fortgetragen.', en: 'Almost massless: walk up walls, but cannot be carried off against their will.' },
@@ -255,6 +264,7 @@ export const creatureRules: Record<'demon' | 'elemental', { page: number; rules:
       { de: 'Immun gegen Gifte, Krankheiten und Schaden des eigenen Elements; Schadenszauber des Gegenelements ignorieren den RS.', en: 'Immune to poisons, diseases and harm from their own element; damage spells of the counter-element ignore RS.' },
       { de: 'Keine Liturgien. Dschinne beherrschen alle Elementar-Zauber ihres Elements mit FW 12 (Probe 14/14/14) und verteidigen mehrfach ohne Schips.', en: 'No liturgies. Djinns know all Elementar spells of their element at FW 12 (check 14/14/14) and may defend several times without Schips.' },
    ] },
+   fairy: fairyRules,
 }
 export const counterElements: Array<[string, string]> = [['Feuer', 'Wasser'], ['Luft', 'Erz'], ['Humus', 'Eis']]
 
@@ -262,11 +272,12 @@ export const counterElements: Array<[string, string]> = [['Feuer', 'Wasser'], ['
 export const animalWisdomTable: Array<[number, number]> = [[0, 0], [3, 1], [6, 2], [9, 3], [12, 4], [15, 5]]
 
 // source: DSA5 Regelwerk, S. 362 (special manoeuvres of creatures)
-export const creatureManeuvers: Array<{ name: string; page: number } & Localized> = [
+export const creatureManeuvers: Array<{ name: string; page: number; book?: 'AdK' } & Localized> = [
    { name: 'Flugangriff', page: 362, de: 'AT −2, bei Treffer +2 TP; braucht 8 Schritt Anflug und GS 4. Misslingt er, darf der Verteidiger einen Passierschlag führen; gelingt er, ist die AT des Opfers gegen das Wesen in dieser KR −6. Nicht mit Finte.',
       en: 'AT −2, +2 TP on a hit; needs an 8-Schritt approach and GS 4. On a miss the defender gets a Passierschlag; on a hit the victim’s AT against it is −6 this KR. Not with Finte.' },
    { name: 'Verbeißen', page: 362, de: 'Biss mit AT −2. Wird er nicht verteidigt, hat sich das Wesen festgebissen: in den folgenden KR trifft der Biss automatisch, +1 TP je weiterer KR; das Opfer ist Fixiert, die Verteidigung des Wesens sinkt auf 0. Loslassen am Ende einer KR (freie Aktion).',
       en: 'Bite with AT −2. If it is not defended, the creature holds on: in the following KR the bite hits automatically, +1 TP per further KR; the victim is Fixiert, the creature’s defense drops to 0. Letting go at the end of a KR (free action).' },
+   ...plantManeuvers,
 ]
 
 // source: DSA5 Regelwerk, S. 355 (spells of demons that no core tradition uses)

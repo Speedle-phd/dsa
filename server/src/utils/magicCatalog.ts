@@ -19,6 +19,8 @@ export type MagicSpell = {
    page: number
    // Elfenlieder: talent of the optional pre-check whose QS adds FP (S. 283)
    songTalent?: 'musizieren' | 'singen' | 'both'
+   // AdK = from Archiv der Kräuter: learnable only with the book switched on; `page` is then an AdK page
+   book?: 'AdK'
 }
 const abbreviations: Record<string, MagicAttribute> = {
    MU: 'courage', KL: 'wisdom', IN: 'intuition', CH: 'charisma',
@@ -132,6 +134,11 @@ export const magicSpells = [
    ...ritualRows.map((row) => definition(row, 'Ritual')),
    ...curseRows.map((row) => ({ ...definition(row, 'Hexenfluch'), costModifiable: false, rangeModifiable: false })),
    ...songRows.map(([...row]) => ({ ...definition(row.slice(0, 13) as SpellRow, 'Elfenlied'), costModifiable: false, rangeModifiable: false, songTalent: row[13] })),
+   // source: Archiv der Kräuter, S. 250–251 (PANDAEMONIUM; "Kosten sind nicht modifizierbar"; Borbaradianer is no core tradition)
+   { ...definition(['Pandaemonium', 'MU/CH/KK', 'd', '16', '8', '16', 'QS × 3 KR', 'Zone', 'Dämonisch', 'Borbaradianer,Hexen', 251,
+      'Zone mit Radius QS × 2 Schritt: dämonische Klauen, Tentakel und Mäuler greifen jedes Wesen darin an (GS −2, mindestens 1; je Bewegung 1W6 auf die Angriffstabelle).',
+      'Zone of radius QS × 2 paces: demonic claws, tentacles and maws attack every being in it (GS −2, at least 1; 1D6 on the attack table per move).'], 'Zauberspruch'),
+      costModifiable: false, book: 'AdK' as const },
 ]
 
 export type MagicTrick = Pick<MagicSpell, 'key' | 'range' | 'duration' | 'property' | 'page' | 'effect'>
@@ -164,9 +171,11 @@ export const magicTraditions = [
 export type OwnedSpell = { key: string; value: number; notes: string; paidAP: number }
 export type OwnedTrick = { key: string; paidAP: number }
 // staff*: the bound Magierstab (S. 275–278); flyingDevice: the witch's anointed object (S. 281)
+// *Wood: the magic wood of the linked item (AdK S. 307–310); the link is the item name plus its wood
 export type MagicSettings = {
    artifacts: string; artifactItems: string[]; guildSpell: string | null
    staffItem: string | null; staffActive: string | null; staffInHand: boolean; flyingDevice: string | null
+   staffWood: string | null; flyingDeviceWood: string | null; flyingDeviceInHand: boolean
 }
 // Staff spells that are switched on with 1 action; foci and the binding work all the time (S. 276).
 export const activatableStaffSpells = ['Doppeltes Maß', 'Ewige Flamme', 'Flammenschwert', 'Seil des Adepten', 'Stab-Apport']

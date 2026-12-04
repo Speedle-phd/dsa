@@ -34,4 +34,4 @@ source: Archiv der Kräuter (AdK), S. 284–286 (Haltbarmachung, Fokusregel I an
 - Client:
   - `client/src/features/herbs/shelfLifeRules.ts` (+ test): `expiryDay`, `isSpoiled`, `durationLabel`, `herbShelf` (the status line)
   - `PreserveHerbDialog.tsx` (check or part/method), status line and buttons in the supplies list of `HeroAlchemy.tsx`
-- Switches: `shelfLife` and `shelfLifeParts` (book rules per party or solo hero).
+- Switches: `shelfLife` and `shelfLifeParts` (optional rules per party or solo hero).

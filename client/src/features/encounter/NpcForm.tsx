@@ -4,7 +4,9 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { QuantityStepper } from '@/components/QuantityStepper'
-import { getBestiaryReference } from '@/features/heroes/bestiaryApi'
+import { getBestiaryReference, type ChimeraType } from '@/features/heroes/bestiaryApi'
+import { improvementBlocked, improvementsFor, toggleImprovement, withChimeraImprovements } from '@/features/npcs/chimera'
+import { useParty } from '@/features/parties/partyApi'
 import { npcLibraryKey, useNpcLibrary } from '@/features/npcs/npcApi'
 import { draftWeapons, emptySheet, fromBestiary, weaponSummary, withLegacy, type NpcDraft } from '@/features/npcs/npcSheet'
 import { useLanguageStore } from '@/locales/languageStore'
@@ -29,6 +31,11 @@ export function NpcForm({ partyId, heroes, onDone }: { partyId: string; heroes: 
    const [mode, setMode] = useState<Mode>('library')
    const [templateId, setTemplateId] = useState('')
    const [creatureKey, setCreatureKey] = useState('')
+   // Pflanzenchimäre (AdK S. 256–258): plant type and up to 3 improvements
+   const [chimeraType, setChimeraType] = useState<ChimeraType>('gift')
+   const [improvements, setImprovements] = useState<string[]>([])
+   // Creatures of Archiv der Kräuter only with the party's book switched on
+   const adk = useParty(partyId).data?.rules.adk ?? false
    const [quickName, setQuickName] = useState('')
    const [quick, setQuick] = useState<NpcDraft>(quickStart)
    const [count, setCount] = useState(1)
@@ -36,9 +43,13 @@ export function NpcForm({ partyId, heroes, onDone }: { partyId: string; heroes: 
    const [saveTemplate, setSaveTemplate] = useState(false)
 
    const template = library.data?.find((entry) => entry._id === templateId)
-   const creature = bestiary.data?.creatures.find((entry) => entry.key === creatureKey)
+   const creatures = bestiary.data?.creatures.filter((entry) => adk || !entry.book) ?? []
+   const creature = creatures.find((entry) => entry.key === creatureKey)
+   const isChimera = creature?.key === 'Pflanzenchimäre'
+   const offered = isChimera && bestiary.data ? improvementsFor(bestiary.data.chimeraImprovements, chimeraType) : []
+   const picked = offered.filter((entry) => improvements.includes(entry.key))
    const chosen: { name: string; values: NpcDraft } | null = mode === 'library' ? (template ? { name: template.name, values: template.values } : null)
-      : mode === 'bestiary' ? (creature ? { name: creature.key, values: fromBestiary(creature, language).draft } : null)
+      : mode === 'bestiary' ? (creature ? { name: creature.key, values: withChimeraImprovements(fromBestiary(creature, language).draft, picked, language) } : null)
       // A quick entry is one weapon "Angriff" with its AT/PA/TP
       : quickName.trim() ? { name: quickName.trim(), values: withLegacy({ ...quick, sheet: { ...emptySheet(), weapons: quick.attack === null ? []
          : [{ name: t('Attack', language), kind: 'melee', attack: quick.attack, parry: quick.parry, damage: quick.damage, reach: null, range: null, reload: null, ammo: null, perRound: null }] } }) }
@@ -82,11 +93,29 @@ export function NpcForm({ partyId, heroes, onDone }: { partyId: string; heroes: 
 
       {mode === 'bestiary' && bestiary.data && <label className='field-group'>
          <span>{t('Creature', language)}</span>
-         <select value={creatureKey} required onChange={(event) => setCreatureKey(event.target.value)}>
+         <select value={creatureKey} required onChange={(event) => { setCreatureKey(event.target.value); setImprovements([]) }}>
             <option value=''>{t('Choose…', language)}</option>
-            {bestiary.data.creatures.map((entry) => <option key={entry.key} value={entry.key}>{entry.key}</option>)}
+            {creatures.map((entry) => <option key={entry.key} value={entry.key}>{entry.key}{entry.book ? ' (AdK)' : ''}</option>)}
          </select>
       </label>}
+      {mode === 'bestiary' && isChimera && <fieldset className='npc-chimera'>
+         <legend>{t('Improvements (one per dose of Zurbarans Pflanzentinktur, at most 3; AdK S. 256–258)', language)}</legend>
+         <div className='probe-segmented' role='group' aria-label={t('Chimera type', language)}>
+            {(['gift', 'heil', 'nutz'] as const).map((type) => <button key={type} type='button' aria-pressed={chimeraType === type}
+               className={chimeraType === type ? 'is-active' : ''} onClick={() => { setChimeraType(type); setImprovements([]) }}>
+               {t(type === 'gift' ? 'Poison plants' : type === 'heil' ? 'Healing plants' : 'Useful plants', language)}</button>)}
+         </div>
+         <ul className='npc-chimera-list'>{offered.map((entry) => {
+            const blocked = improvementBlocked(improvements, entry.key)
+            return <li key={entry.key}><label>
+               <input type='checkbox' checked={improvements.includes(entry.key)} disabled={blocked !== null}
+                  onChange={() => setImprovements(toggleImprovement(improvements, entry.key))} />
+               <span><strong lang='de'>{entry.name}</strong> <small>{entry[language]}</small></span></label></li>
+         })}</ul>
+         <small className='combat-note'>{improvements.includes('langlebig')
+            ? t('A long-lived chimera takes no further improvements.', language)
+            : t('{n} of 3 chosen.', language).replace('{n}', String(improvements.length))}</small>
+      </fieldset>}
 
       {mode === 'quick' && <div className='npc-form-grid'>
          <label className='field-group npc-form-name'>

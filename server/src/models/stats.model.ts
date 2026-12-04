@@ -6,8 +6,10 @@ import type { MagicSettings, OwnedSpell, OwnedTrick } from '@/utils/magicCatalog
 import type { OwnedBlessing, OwnedLiturgy } from '@/utils/karmaCatalog'
 import mongoose, { Schema, type Document } from 'mongoose'
 import type { BookRules } from '@/utils/bookRules'
-import { bookRuleSchema } from '@/models/party.model'
+import { bookRuleSchema, locationSchema } from '@/models/party.model'
+import type { HeroLocation } from '@/utils/herbs/location'
 import { herbForms, type HerbItemState } from '@/utils/herbItem'
+import { woodKeys } from '@/utils/herbs/woodCatalog'
 
 const DEFAULT_ATTRIBUTE_VALUE = 0
 
@@ -113,6 +115,10 @@ export interface IStatsDocument extends Document {
    entryPurchases: EntryPurchase[]
    entryCredits: Array<{ key: string; ap: number }>
    combatConditions: Record<string, number>
+   // Drug doses and addictions (Archiv der Kräuter, S. 301–302; utils/herbs/drugs.ts)
+   addictions: Array<{ drug: string; doses: Array<number | null>; addicted: boolean; nextDoseBy: number | null; checkPending?: boolean }>
+   // In-game days of Belmart doses, for Belmartfieber (AdK S. 19, 303; utils/diseases)
+   belmartDoses: number[]
    statuses: string[]
    triggers: string[]
    wornArmor: string | null
@@ -142,11 +148,16 @@ export interface IStatsDocument extends Document {
       condition?: 'damaged' | 'broken'
       quality?: number
       herb?: HerbItemState
+      wood?: string
    }>
 
    // A hero without a party keeps its own book rules and in-game date (bookRules.ts); a party's win while it plays in one
    bookRules?: Partial<BookRules> | null
    calendarDay?: number | null
+   // A solo hero's own location (utils/herbs/location.ts)
+   location?: Partial<HeroLocation> | null
+   // The GM (or a solo player) waives the ingredient cost of brewing (REMINDER #3, user decision Nov 2026)
+   freeBrewing?: boolean
 
    isSorcerer: boolean
    isConsecratedPerson: boolean
@@ -411,6 +422,20 @@ const statsSchema = new Schema<IStatsDocument>(
          default: [],
       },
       combatConditions: { type: Schema.Types.Mixed, default: () => ({}) },
+      // Drug doses (in-game days, null without a calendar; the last 30 are kept) and addictions (AdK S. 301–302)
+      addictions: {
+         type: [new Schema({
+            drug: { type: String, required: true, maxlength: 80 },
+            doses: { type: [Number], default: [] },
+            addicted: { type: Boolean, default: false },
+            nextDoseBy: { type: Number, default: null },
+            // the last dose made an addiction check due; it is rolled in a second request
+            checkPending: { type: Boolean, default: false },
+         }, { _id: false })],
+         default: [],
+      },
+      // In-game days of Belmart doses (the last 30), for Belmartfieber (AdK S. 19, 303)
+      belmartDoses: { type: [Number], default: [] },
       statuses: { type: [String], default: [] },
       // Disadvantage triggers the GM switched on (S. 170, 173, 177)
       triggers: { type: [String], default: [] },
@@ -455,6 +480,8 @@ const statsSchema = new Schema<IStatsDocument>(
                   }, { _id: false }),
                   default: undefined,
                },
+               // Magic wood of a tradition artefact (AdK S. 307–310)
+               wood: { type: String, enum: woodKeys },
             },
          ],
          required: true,
@@ -491,6 +518,7 @@ const statsSchema = new Schema<IStatsDocument>(
       },
       bookRules: { type: bookRuleSchema(), default: () => ({}) },
       calendarDay: { type: Number, default: null },
+      location: { type: locationSchema(), default: () => ({}) },
       magicSettings: {
          artifacts: { type: String, default: '', maxlength: 4000 },
          artifactItems: { type: [String], default: [] },
@@ -499,7 +527,12 @@ const statsSchema = new Schema<IStatsDocument>(
          staffActive: { type: String, default: null, maxlength: 80 },
          staffInHand: { type: Boolean, default: true },
          flyingDevice: { type: String, default: null, maxlength: 200 },
+         // Wood of the linked staff / flying device (AdK S. 307–310); null = no magic wood. The flying device's wood works in the hand (S. 308).
+         staffWood: { type: String, enum: [...woodKeys, null], default: null },
+         flyingDeviceWood: { type: String, enum: [...woodKeys, null], default: null },
+         flyingDeviceInHand: { type: Boolean, default: false },
       },
+      freeBrewing: { type: Boolean, default: false },
       isSorcerer: {
          type: Boolean,
          required: true,

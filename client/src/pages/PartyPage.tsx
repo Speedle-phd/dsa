@@ -5,6 +5,8 @@ import { toast } from 'sonner'
 import { DashboardHeader } from '@/components/DashboardHeader'
 import { PageHeading } from '@/components/PageHeading'
 import { PartyBookSettings } from '@/features/books/BookSettings'
+import { PartyDateChip } from '@/features/books/DateChip'
+import { LandscapeGuide } from '@/features/herbs/LandscapeGuide'
 import { HerbFindsPanel } from '@/features/herbs/HerbFindsPanel'
 import { CheckRequestPanel } from '@/features/parties/CheckRequestPanel'
 import { OnlineDot } from '@/features/parties/OnlineDot'
@@ -14,6 +16,7 @@ import { partiesKey, rotateInviteCode, updateParty, useParty, type Party } from 
 import { useLanguageStore } from '@/locales/languageStore'
 import { t } from '@/locales/translation'
 import { getErrorMessage } from '@/utils/errorHandling'
+import { EverydayRemedies } from '@/features/diseases/EverydayRemedies'
 
 export function PartyPage() {
    const { partyId = '' } = useParams()
@@ -46,6 +49,7 @@ function PartyContent({ party }: { party: Party }) {
    return <>
       <PageHeading Icon={UsersRound} title={party.name}
          description={`${t(isGm ? 'You lead this party as game master.' : 'Game master', language)}${isGm ? '' : `: ${party.gm.username}`}`}>
+         {party.role !== 'pending' && <PartyDateChip party={party} />}
          {party.role !== 'pending' && party.status === 'active' && <div className='add-hero-actions'>
             <Link className='primary-button' to={`/parties/${party._id}/fight`}><Swords size={16} aria-hidden='true' />{t('Fight & battle board', language)}</Link>
          </div>}
@@ -55,7 +59,10 @@ function PartyContent({ party }: { party: Party }) {
       {party.status === 'archived' && <p className='state-panel'>{t('This party is archived.', language)}</p>}
       {isGm && <GmPanel party={party} />}
       {party.role !== 'pending' && <PartyBookSettings party={party} />}
+      {/* GM material (AdK S. 213–234): only the GM sees the Belebte Landschaften */}
+      {party.role === 'gm' && party.rules.adk && <LandscapeGuide calendarDay={party.calendarDay} currentSetting={party.location.setting} />}
       {party.role !== 'pending' && party.status === 'active' && party.rules.herbSearch && <HerbFindsPanel party={party} />}
+      {party.role === 'gm' && party.status === 'active' && party.rules.everydayRemedies && <EverydayRemedies rules={party.rules} />}
       {party.role !== 'pending' && party.status === 'active' && <CheckRequestPanel party={party} />}
       {isGm && pending.length > 0 && <section className='overview-section'>
          <header className='section-heading'><h2>{t('Join requests', language)}</h2></header>

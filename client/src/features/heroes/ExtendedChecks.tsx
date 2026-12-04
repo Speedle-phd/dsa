@@ -47,7 +47,10 @@ export function ExtendedChecks({ stats }: { stats: Stats }) {
       {checksQuery.isError && <p className='field-error'>{t('Extended checks are not available.', language)}</p>}
       {checks.length === 0 && !checksQuery.isPending && <p className='empty-state'>{t('No extended checks yet.', language)}</p>}
       {checks.length > 0 && <ul className='extended-check-grid'>
-         {checks.map((check) => <ExtendedCheckCard key={check._id} stats={stats} check={check} onChange={setChecks} />)}
+         {checks.map((check) => <ExtendedCheckCard key={check._id} stats={stats} check={check} onChange={setChecks} onCrafted={(item) => {
+            toast.success(t('{item} is finished and lies in the inventory (Other).', language).replace('{item}', item))
+            void queryClient.invalidateQueries({ queryKey: ['stats', stats.charId] })
+         }} />)}
       </ul>}
       {creating && <NewExtendedCheckDialog stats={stats} pending={add.isPending} onClose={() => setCreating(false)}
          onSave={(check) => add.mutate(check, { onSuccess: () => setCreating(false) })} />}
@@ -60,7 +63,9 @@ function skillLabel(check: Pick<ExtendedCheck, 'skill'>, language: 'de' | 'en') 
    return talent ? t(talent.label, language) : check.skill.key
 }
 
-function ExtendedCheckCard({ stats, check, onChange }: { stats: Stats; check: ExtendedCheck; onChange: (checks: ExtendedCheck[]) => void }) {
+function ExtendedCheckCard({ stats, check, onChange, onCrafted }: {
+   stats: Stats; check: ExtendedCheck; onChange: (checks: ExtendedCheck[]) => void; onCrafted: (item: string) => void
+}) {
    const language = useLanguageStore((state) => state.language)
    const [rolling, setRolling] = useState(false)
    const [member, setMember] = useState(false)
@@ -69,7 +74,10 @@ function ExtendedCheckCard({ stats, check, onChange }: { stats: Stats; check: Ex
    const record = useMutation({
       mutationFn: ({ outcome, quality, by }: { outcome: ExtendedOutcome; quality: number; by?: string }) =>
          recordExtendedAttempt(stats._id, check._id, outcome, quality, by ?? null),
-      onSuccess: onChange, onError,
+      onSuccess: ({ checks, crafted }) => {
+         onChange(checks)
+         if (crafted) onCrafted(crafted)
+      }, onError,
    })
    const remove = useMutation({ mutationFn: () => removeExtendedCheck(stats._id, check._id), onSuccess: onChange, onError })
    const name = skillLabel(check, language)
@@ -83,7 +91,9 @@ function ExtendedCheckCard({ stats, check, onChange }: { stats: Stats; check: Ex
    const status = check.status === 'done' ? 'Task completed' : check.status === 'failed'
       ? check.collected >= partialQuality ? 'Failed after a partial success' : 'Failed'
       : check.collected >= partialQuality ? 'Partial success reached' : 'In progress'
-   const penaltySource = check.penalty ? [{ label: 'Sammelprobe: failed attempts', value: -check.penalty }] : []
+   // source: Archiv der Kräuter, S. 306–308 (the wood modifies the Herstellung-Probe)
+   const penaltySource = [...check.penalty ? [{ label: 'Sammelprobe: failed attempts', value: -check.penalty }] : [],
+      ...check.modifier ? [{ label: check.craft ? `${check.craft.wood} (AdK S. 307)` : 'Check modifier', value: check.modifier }] : []]
    const recordRoll: OnRecord = (entry, done) => record.mutate(entry, { onSuccess: done })
 
    return <li className={`extended-check-card is-${check.status}`}>

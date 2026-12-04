@@ -133,7 +133,7 @@ export function HeroTabs({ hero }: { hero: Hero }) {
             <p>{t('AP unchanged: set or correct values, or advance for free. No automatic refunds.', language)}</p>
          </div>}
          <div className='hero-tab-layout'>
-            <SectionNav key={active.id} scopeRef={panelRef} idPrefix={`${active.id}-section`} label={`${t('Jump to section', language)}: ${t(active.label, language)}`} />
+            {active.id !== 'alchemy' && <SectionNav key={active.id} scopeRef={panelRef} idPrefix={`${active.id}-section`} label={`${t('Jump to section', language)}: ${t(active.label, language)}`} />}
             <div
                ref={panelRef}
                id={`hero-panel-${active.id}`}

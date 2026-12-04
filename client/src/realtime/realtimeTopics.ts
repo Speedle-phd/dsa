@@ -5,9 +5,9 @@ import type { RealtimeNotice } from './socket'
 export function keysForNotice(notice: RealtimeNotice): QueryKey[] {
    switch (notice.topic) {
       case 'hero':
-         return [['stats', notice.charId], ['heroes', notice.charId], ['parties'], ['party-sheet'], ['book-context']]
+         return [['stats', notice.charId], ['heroes', notice.charId], ['parties'], ['party-sheet'], ['book-context'], ['diseases', notice.charId], ['companions']]
       case 'party':
-         return [['parties', notice.partyId], ['parties'], ['book-context']]
+         return [['parties', notice.partyId], ['parties'], ['book-context'], ['diseases']]
       case 'parties':
          return [['parties'], ['book-context']]
       case 'encounter':

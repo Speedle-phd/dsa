@@ -11,6 +11,11 @@ describe('book rules (user decision, Nov 2026)', () => {
       expect(normalizeBookRules({ herbSearch: true, herbSearchRegions: true })).toMatchObject({ herbSearch: false, herbSearchRegions: false })
       expect(normalizeBookRules({ adk: true, shelfLife: true, shelfLifeParts: true })).toMatchObject({ shelfLife: true, shelfLifeParts: true })
    })
+   it('the core rulebook\'s optional rules work without Archiv der Kräuter (S. 184, 185, 231–244, 252, 258, 340)', () => {
+      expect(normalizeBookRules({ talentGroupProbe: true, routineTrade: true, propertyProbes: true, spellPatzer: true, combatPatzer: true, reducedRegeneration: true }))
+         .toMatchObject({ adk: false, talentGroupProbe: true, routineTrade: true, propertyProbes: true, spellPatzer: true, combatPatzer: true, reducedRegeneration: true })
+      expect(effectiveBookRules({ combatPatzer: true }, { rules: {} }).combatPatzer).toBe(false)
+   })
    it('the party switches win over the hero\'s own', () => {
       expect(effectiveBookRules({ adk: true }, { rules: { adk: false } }).adk).toBe(false)
       expect(effectiveBookRules({ adk: true }, null).adk).toBe(true)

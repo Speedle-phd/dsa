@@ -7,6 +7,7 @@ import { BadRequestError, ConflictError, NotFoundError, UnauthorizedError } from
 import { bookContext } from '@/utils/bookContext'
 import { purchaseEquipment } from '@/utils/equipmentPurchase'
 import { herbByName, herbs } from '@/utils/herbs/herbCatalog'
+import { regionalModifier } from '@/utils/herbs/searchRegions'
 import { canSearchFor, landscapeSuggestions, searchPlan, searchYield, type QualityUse, type SearchKind } from '@/utils/herbs/herbSearch'
 import type { SearchLandscape } from '@/utils/herbs/herbTypes'
 import { idParam, partyContext, requireGm, type PartyContext } from '@/utils/partyRequest'
@@ -44,7 +45,12 @@ export async function searchHerbs(req: Request, res: Response) {
    const context = await bookContext(stat)
    if (!context.rules.herbSearch) throw new BadRequestError('The herb search (Archiv der Kräuter) is not switched on for this hero.')
    const body = req.body as { kind: SearchKind; landscape: SearchLandscape; plant?: string; plantCheck: { success: boolean; quality: number }
-      use: QualityUse; hoursTaken?: number; sensesSuccess: boolean; picks?: string[] }
+      use: QualityUse; hoursTaken?: number; sensesSuccess: boolean; picks?: string[]; region?: string; subregion?: string }
+   // source: AdK S. 278–281 (Fokusregel II: the region's or subregion's modifier replaces the landscape's)
+   if (body.region || body.subregion) {
+      if (!context.rules.herbSearchRegions) throw new BadRequestError('The herb search by region (Fokusregel II) is not switched on for this hero.')
+      if (regionalModifier(body.landscape, body.region ?? null, body.subregion ?? null) === null) throw new BadRequestError('This region does not belong to the landscape.')
+   }
    const herb = body.kind === 'specific' ? herbByName(body.plant ?? '') : null
    if (body.kind === 'specific' && (!herb || !canSearchFor(herb, body.landscape))) throw new BadRequestError('This plant does not grow wild in this landscape.')
    const plan = searchPlan({ kind: body.kind, quality: body.plantCheck.quality, use: body.use, hoursTaken: body.hoursTaken })

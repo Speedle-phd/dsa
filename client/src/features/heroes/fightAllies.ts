@@ -67,7 +67,8 @@ export function summonFighter(summon: Summon): AllyFighter | null {
       : [{ key: `PA-${attack.name}`, label: `PA · ${attack.name}`, value: attack.parry, penalty: true }])
    return {
       name: summon.creature, abilities: creature.abilities, armor: creature.armor, pain: 0, health: summon.health, speed: creature.speed,
-      creatureKind: creature.kind === 'animal' ? null : creature.kind, attacks: creature.attacks,
+      // Only demons and elementals have the half-TP rule (RW S. 355, 358)
+      creatureKind: creature.kind === 'demon' || creature.kind === 'elemental' ? creature.kind : null, attacks: creature.attacks,
       defenses: [
          ...(creature.defense !== null ? [{ key: 'VW', label: 'VW', value: creature.defense, penalty: false }] : []),
          ...parries,

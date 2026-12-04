@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Heart, Info, Pencil, Plus, Sparkles, Trash2, X } from 'lucide-react'
+import { Heart, Info, Pencil, Plus, Sparkles, Sprout, Trash2, X } from 'lucide-react'
 import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
@@ -18,6 +18,7 @@ import {
 } from './companionApi'
 import type { Hero } from './heroApi'
 import { ProbeDialog } from './ProbeDialog'
+import { HomunculusUpkeep } from './HomunculusUpkeep'
 import { getStatsForHero, type Stats } from './statsApi'
 import { attributeLabels, getAttributeAbbreviation, talentCatalog, type TalentAttribute } from './talentCatalog'
 
@@ -230,6 +231,8 @@ function CompanionCard({ stats, companion, reference, busy, onAction, onDialog }
    const [attack, setAttack] = useState<CompanionAttack | null>(null)
    const [talent, setTalent] = useState<Companion['talents'][number] | null>(null)
    const species = reference.species.find((entry) => entry.key === companion.species)
+   // Alrauniger Homunculus (AdK S. 241–247): abilities instead of tricks, blood upkeep, no Loyalität
+   const homunculus = companion.homunculus ?? null
    const { effective } = companion
    const tricks = companionTricks(reference, companion)
    const learnable = tricks.filter((entry) => entry.ap !== null && !companion.tricks.some((owned) => owned.key === entry.key))
@@ -242,12 +245,14 @@ function CompanionCard({ stats, companion, reference, busy, onAction, onDialog }
    ]
    return <li className='companion-card'>
       <header className='companion-head'>
-         <span className='companion-avatar' aria-hidden='true'>{companion.familiar ? <Sparkles size={20} /> : <Heart size={20} />}</span>
+         <span className='companion-avatar' aria-hidden='true'>{homunculus ? <Sprout size={20} /> : companion.familiar ? <Sparkles size={20} /> : <Heart size={20} />}</span>
          <div className='companion-title'>
             <h3>{companion.name}</h3>
-            <small><span lang='de'>{species ? species.key : t('Custom animal', language)}</span>
+            <small><span lang='de'>{species ? species.key : homunculus ? companion.species : t('Custom animal', language)}</span>
+               {homunculus && <> · QS {homunculus.quality} · AdK {t('S.', language)} 245</>}
                {species && <> · {t('Size', language)} <span lang='de'>{species.size}</span> <Source page={species.page} /></>}</small>
             {companion.familiar && <span className='companion-badge'>{t('Familiar', language)}</span>}
+            {homunculus?.rebellious && <span className='companion-badge is-danger'>{t('Disobedient', language)}</span>}
          </div>
          <div className='spell-card-actions'>
             <button className='icon-button' type='button' disabled={busy} onClick={() => onDialog({ kind: 'edit', id: companion.id })}
@@ -292,8 +297,9 @@ function CompanionCard({ stats, companion, reference, busy, onAction, onDialog }
                   {([['AP', 'Total', companion.experience.total], ['AP', 'Spent', companion.experience.spent], ['AP', 'Available', availableAP]] as const)
                      .map(([label, name, value]) => <div key={name}><dt>{label}</dt><dd>{value}</dd><small>{t(name, language)}</small></div>)}
                </dl>
-               <p className='combat-note'>{t(companion.familiar ? '¼ of the witch’s AP gained after creation; not deducted from her.'
-                  : 'Record the AP your GM awards. The core rules give own AP only to familiars.', language)} <Source page={279} /></p>
+               <p className='combat-note'>{t(homunculus ? 'AP from the creation QS, spent at once; a homunculus gets no AP later (AdK S. 245).'
+                  : companion.familiar ? 'Gets ¼ of the witch’s adventure AP automatically, counted from its arrival; not deducted from her.'
+                  : 'Record the AP your GM awards. The core rules give own AP only to familiars.', language)} {!homunculus && <Source page={279} />}</p>
             </section>
          </div>
 
@@ -337,9 +343,12 @@ function CompanionCard({ stats, companion, reference, busy, onAction, onDialog }
          {companion.special && <div><dt>{t('Special rules', language)}</dt><dd lang='de'>{companion.special}</dd></div>}
       </dl>}
 
-      {companion.familiar && <section className='companion-block'>
-         <h4>{t('Familiar tricks', language)} <Source page='279–280' /></h4>
-         <p className='combat-note'>{t('No check, one action; count as QS 1. Paid with the familiar’s AsP; learned with its AP.', language)}</p>
+      {homunculus && <HomunculusUpkeep stats={stats} companion={{ ...companion, homunculus }} />}
+
+      {(companion.familiar || homunculus) && <section className='companion-block'>
+         <h4>{t(homunculus ? 'Homunculus abilities' : 'Familiar tricks', language)} {homunculus ? <small>AdK {t('S.', language)} 246–247</small> : <Source page='279–280' />}</h4>
+         <p className='combat-note'>{t(homunculus ? 'Paid with the homunculus’ AsP (and LeP where stated); learned with its AP.'
+            : 'No check, one action; count as QS 1. Paid with the familiar’s AsP; learned with its AP.', language)}</p>
          <ul className='companion-tricks'>{companion.tricks.map((owned) => {
             const definition = reference.tricks.find((entry) => entry.key === owned.key)
             return <li key={owned.key}>
@@ -351,7 +360,7 @@ function CompanionCard({ stats, companion, reference, busy, onAction, onDialog }
             </li>
          })}</ul>
          {learnable.length > 0 && <>
-            <h4>{t('Learnable tricks', language)}</h4>
+            <h4>{t(homunculus ? 'Learnable abilities' : 'Learnable tricks', language)}</h4>
             {spendAP && learnable.every((entry) => (entry.ap ?? 0) > availableAP) && <p className='companion-learn-hint'>
                {t('Not enough familiar AP ({available} available). Raise the familiar’s total AP with Edit, or turn off “Spend AP” to record a trick for free.', language)
                   .replace('{available}', () => String(availableAP))}</p>}

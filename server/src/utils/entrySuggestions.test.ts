@@ -3,10 +3,10 @@ import { characterEntryCatalog } from './characterEntryCatalog'
 import { entrySuggestions } from './entrySuggestions'
 
 describe('entry subject suggestions (S. 167–179, 321)', () => {
-   it('belong to catalog entries with a free-text subject', () => {
+   it('belong to catalog entries with a free-text subject or an immunity', () => {
       for (const key of Object.keys(entrySuggestions)) {
          const entry = characterEntryCatalog.find((item) => item.key === key)
-         expect(entry?.parameter, key).toBe('text')
+         expect(['text', 'immunity'], key).toContain(entry?.parameter)
          expect(entry?.suggestions?.length, key).toBeGreaterThan(0)
       }
    })

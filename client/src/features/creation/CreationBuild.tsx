@@ -1,28 +1,26 @@
 import { useQuery } from '@tanstack/react-query'
-import { AlertTriangle, Dices, Plus, Trash2 } from 'lucide-react'
+import { AlertTriangle, Check, Dices, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { throwColoredDice } from '@/components/diceEngine'
 import { getEntryReference, type EntryCategory, type EntrySelection } from '@/features/heroes/characterEntryApi'
 import { getKarmaReference, karmaReferenceKey, liturgyAvailable, type Church } from '@/features/heroes/karmaApi'
 import { entryAvailability } from '@/features/heroes/entryOwnership'
+import { entryDisplayName } from '@/features/heroes/entryNames'
 import { getMagicReference, type MagicSpell } from '@/features/heroes/magicApi'
 import { ProbeStepper } from '@/features/heroes/ProbeDialog'
-import { DetailInput, SuggestionChips } from '@/features/heroes/SuggestedDetail'
 import { talentCatalog, talentCategoryLabels, type TalentCategory } from '@/features/heroes/talentCatalog'
 import { useLanguageStore } from '@/locales/languageStore'
 import { t } from '@/locales/translation'
-import { creationSections, sectionLabels, type CreationSection, type StepProps } from './creationApi'
+import { creationSections, sectionLabels, type CreationIssue, type CreationSection, type StepProps } from './creationApi'
 import { issueText } from './creationLabels'
 import { CreationSpellPicker } from './CreationSpellPicker'
+import { EntryPicker } from './EntryPicker'
 
 // Vor-/Nachteile (S. 46–49) and Sonderfertigkeiten, Sprachen, Schriften (S. 51–55): chosen from the catalog, priced by the server
 export function EntriesStep({ data, ledger, update, categories }: StepProps & { categories: EntryCategory[] }) {
    const language = useLanguageStore((state) => state.language)
    const reference = useQuery({ queryKey: ['character-entry-reference'], queryFn: getEntryReference, staleTime: Infinity }).data
    const [category, setCategory] = useState<EntryCategory>(categories[0])
-   const [catalogKey, setCatalogKey] = useState('')
-   const [level, setLevel] = useState(1)
-   const [detail, setDetail] = useState('')
    // Hide what the hero already has (granted by species, culture or profession, or already chosen); entries with a
    // specification stay available, since another specification is a new entry
    const ownedNames = [...(category in ledger.granted ? ledger.granted[category as keyof typeof ledger.granted] : []),
@@ -31,21 +29,17 @@ export function EntriesStep({ data, ledger, update, categories }: StepProps & { 
    const owned = (key: string) => ownedNames.some((name) => name === key || name.startsWith(`${key} `))
    const options = reference?.entries.filter((entry) => entry.category === category &&
       ((entry.parameter || entry.choices) ? entryAvailability(ownedNames, entry).available : !owned(entry.key))) ?? []
-   const entry = options.find((item) => item.key === catalogKey)
-   const needsDetail = Boolean(entry?.parameter || entry?.choices)
    const listed = data.entries.map((selection, index) => ({ selection, index, row: ledger.entries[index] }))
       .filter((item) => categories.includes(item.selection.category))
-   const add = () => {
-      if (!entry) return
-      const selection: EntrySelection = { category, catalogKey: entry.key, level: entry.levels ? level : 1, detail: needsDetail ? detail.trim() : '', application: '' }
-      update({ entries: [...data.entries, selection] })
-      setCatalogKey('')
-      setDetail('')
-      setLevel(1)
-   }
+   const add = (selection: EntrySelection) => update({ entries: [...data.entries, selection] })
    const remove = (index: number) => update({ entries: data.entries.filter((_, position) => position !== index) })
-   const warnings = ledger.warnings.filter((warning) => warning.key.startsWith('entry:') || warning.key.startsWith('recommended:'))
-      .filter((warning) => categories.includes('advantages') || !warning.key.startsWith('recommended:'))
+   const entryWarning = (name: string | undefined) => ledger.warnings.find((warning) => warning.key === `entry:${name}`)
+   const recommendedWarning = (name: string) => ledger.warnings.find((warning) => warning.key === `recommended:${name}`)
+   const catalogOf = (selection: EntrySelection) => reference?.entries.find((item) => item.category === selection.category && item.key === selection.catalogKey)
+   // The 80 AP limits (S. 39, 46) sit in the category buttons
+   const budgets = categories.includes('advantages') ? {
+      advantages: { used: ledger.usage.advantageAp, max: ledger.caps.advantageAp }, disadvantages: { used: ledger.usage.disadvantageAp, max: ledger.caps.disadvantageAp },
+   } : {}
    const toggleApproval = (key: string, approved: boolean) =>
       update({ approvals: approved ? [...data.approvals, key] : data.approvals.filter((item) => item !== key) })
    const granted = categories.includes('advantages') ? [...ledger.granted.advantages, ...ledger.granted.disadvantages]
@@ -53,75 +47,63 @@ export function EntriesStep({ data, ledger, update, categories }: StepProps & { 
 
    return <section className='creation-step'>
       {categories.includes('advantages') ? <p className='creation-intro'>
-         {t('Advantages cost AP, disadvantages give AP; each at most 80 AP (S. 39, 46). The species’ automatic advantages count.', language)}
-         {' '}<strong>{t('Advantages', language)} {ledger.usage.advantageAp}/80 · {t('Disadvantages', language)} {ledger.usage.disadvantageAp}/80</strong></p>
+         {t('Advantages cost AP, disadvantages give AP; each at most 80 AP (S. 39, 46). The species’ automatic advantages count.', language)}</p>
          : <p className='creation-intro'>{t('Special abilities need their prerequisites (S. 51–55). Casters and priests buy their Tradition here; languages and scripts are bought like special abilities.', language)}
             {ledger.profession && ledger.profession.languageBudget > 0 && <> <strong>{t(ledger.profession.budgetIncludesScripts ? 'Profession: languages and scripts for {ap} AP' : 'Profession: languages for {ap} AP', language)
                .replace('{ap}', String(ledger.profession.languageBudget))} · {t('used', language)} {ledger.profession.budgetUsed}</strong></>}</p>}
-      {granted.length > 0 && <p className='fight-note'>{t('Granted', language)}: <span lang='de'>{granted.join(', ')}</span></p>}
-      <div className='creation-entry-form'>
-         {categories.length > 1 && <div className='probe-segmented'>
-            {categories.map((key) => <button key={key} type='button' aria-pressed={category === key} className={category === key ? 'is-active' : ''}
-               onClick={() => { setCategory(key); setCatalogKey('') }}>{t(categoryLabels[key], language)}</button>)}
-         </div>}
-         <div className='creation-row-fields'>
-            <label className='field-group'>
-               <span>{t(categoryLabels[category], language)}</span>
-               <select value={catalogKey} onChange={(event) => { setCatalogKey(event.target.value); setDetail(''); setLevel(1) }}>
-                  <option value=''>{t('Choose an entry', language)}</option>
-                  {options.map((item) => <option key={item.key} value={item.key}>{item.key} · {item.ap} {t('AP', language)}{item.levels ? ` / ${t('level', language)}` : ''}</option>)}
-               </select>
-            </label>
-            {entry?.levels && <label className='field-group'>
-               <span>{t('Level', language)}</span>
-               <select value={level} onChange={(event) => setLevel(Number(event.target.value))}>
-                  {Array.from({ length: entry.levels }, (_, index) => <option key={index} value={index + 1}>{['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][index]}</option>)}
-               </select>
-            </label>}
-            {needsDetail && <label className='field-group'>
-               <span>{t('Specification', language)}</span>
-               {entry?.choices || entry?.parameter === 'talent' || entry?.parameter === 'technique'
-                  ? <select value={detail} onChange={(event) => setDetail(event.target.value)}>
-                     <option value=''>{t('Choose', language)}</option>
-                     {(entry.choices ?? (entry.parameter === 'technique' ? reference?.techniques ?? [] : reference?.talents ?? []))
-                        .filter((key) => !entryAvailability(ownedNames, entry).takenSubjects.has(key)).map((key) =>
-                        <option key={key} value={key}>{entry.parameter === 'talent' ? talentLabelOf(key, language) : key}</option>)}
-                  </select>
-                  : <DetailInput value={detail} onChange={setDetail} hasSuggestions={Boolean(entry?.suggestions?.length)} language={language} />}
-            </label>}
-         </div>
-         {needsDetail && <SuggestionChips suggestions={entry?.suggestions ?? []} value={detail} language={language}
-            onPick={(suggestion) => { setDetail(suggestion.value); if (suggestion.level) setLevel(suggestion.level) }} />}
-         {entry && <p className='fight-note'>{entry.effect[language]} ({t('S.', language)} {entry.effect.page})</p>}
-         <button className='quiet-button' type='button' disabled={!entry || (needsDetail && !detail.trim())} onClick={add}><Plus size={16} />{t('Add', language)}</button>
-      </div>
-      {listed.length > 0 && <ul className='creation-list'>
-         {listed.map(({ selection, index, row }) => {
-            const warning = warnings.find((item) => item.key === `entry:${row?.name}`)
-            return <li key={index} className={row?.problems.length ? 'is-problem' : ''}>
-               <span><strong lang='de'>{row?.name ?? selection.catalogKey}</strong>
-                  {row?.problems.map((problem) => <small key={problem} className='creation-problem'><AlertTriangle size={13} /> {t(problem, language)}</small>)}
-                  {warning && <label className='creation-approval'><input type='checkbox' checked={warning.approved}
-                     onChange={(event) => toggleApproval(warning.key, event.target.checked)} />{t('GM approved', language)}</label>}</span>
-               <span className={`creation-ap${row && row.ap < 0 ? ' is-refund' : ''}`}>{row ? `${row.ap < 0 ? '+' : ''}${Math.abs(row.ap)} ${t('AP', language)}` : ''}</span>
-               <button className='icon-button' type='button' aria-label={`${t('Remove', language)}: ${row?.name ?? selection.catalogKey}`} onClick={() => remove(index)}><Trash2 size={15} /></button>
-            </li>
-         })}
-      </ul>}
-      {categories.includes('advantages') && warnings.filter((warning) => warning.key.startsWith('recommended:')).map((warning) =>
-         <label key={warning.key} className='creation-approval'><input type='checkbox' checked={warning.approved} onChange={(event) => toggleApproval(warning.key, event.target.checked)} />
-            {issueText(warning, language)} · {t('GM approved', language)}</label>)}
+      {granted.length > 0 && <p className='fight-note'>{t('Granted', language)}: <span>{granted.map((name) => entryDisplayName(name, language)).join(', ')}</span></p>}
+      {categories.includes('advantages') && ledger.recommended.length > 0 && <section className='creation-recommended' aria-labelledby='creation-recommended-title'>
+         <h3 id='creation-recommended-title'>{t('Strongly recommended for the species', language)} <small>({t('S.', language)} 91, 94)</small></h3>
+         {ledger.recommended.some((item) => !item.chosen) && <p>{t('Choose them, or agree with the GM why your hero does without.', language)}</p>}
+         <ul className='creation-list'>
+            {ledger.recommended.map((item) => {
+               const catalog = item.selection ? catalogOf(item.selection) : undefined
+               const warning = recommendedWarning(item.name)
+               return <li key={item.name} className={item.chosen ? 'is-chosen' : ''}>
+                  <span><strong>{entryDisplayName(item.name, language)}</strong>
+                     {catalog && !item.chosen && <small>{catalog.effect[language]}</small>}
+                     {warning && <label className='creation-approval'><input type='checkbox' checked={warning.approved}
+                        onChange={(event) => toggleApproval(warning.key, event.target.checked)} />{t('Skip it (GM agrees)', language)}</label>}</span>
+                  {item.chosen
+                     ? <span className='creation-chosen'><Check size={15} aria-hidden='true' />{t('Chosen', language)}</span>
+                     : item.selection && <button className='quiet-button' type='button' aria-label={`${t('Add', language)}: ${entryDisplayName(item.name, language)}`}
+                        onClick={() => item.selection && update({ entries: [...data.entries, item.selection] })}><Plus size={16} aria-hidden='true' />{t('Add', language)}</button>}
+               </li>
+            })}
+         </ul>
+      </section>}
+      <EntryPicker categories={categories} category={category} onCategory={setCategory} labels={categoryLabels} budgets={budgets} options={options}
+         takenSubjects={(entry) => entryAvailability(ownedNames, entry).takenSubjects} reference={reference} language={language} onAdd={add} />
+      {categories.map((key) => {
+         const rows = listed.filter((item) => item.selection.category === key)
+         if (!rows.length) return null
+         return <section key={key} className='creation-chosen-group' aria-label={t(categoryLabels[key], language)}>
+            <h3 className='creation-subheading'>{t(categoryLabels[key], language)} · {rows.length}</h3>
+            <ul className='creation-list'>
+               {rows.map(({ selection, index, row }) => {
+                  const name = entryDisplayName(row?.name ?? selection.catalogKey, language)
+                  const catalog = catalogOf(selection)
+                  const warning = entryWarning(row?.name)
+                  return <li key={index} className={row?.problems.length ? 'is-problem' : ''}>
+                     <span><strong>{name}</strong>
+                        {catalog && <small>{catalog.effect[language]}</small>}
+                        {row?.problems.map((problem) => <small key={problem} className='creation-problem'><AlertTriangle size={13} aria-hidden='true' /> {t(problem, language)}</small>)}
+                        {warning && <label className='creation-approval'><input type='checkbox' checked={warning.approved}
+                           onChange={(event) => toggleApproval(warning.key, event.target.checked)} />
+                           {t('GM approved', language)}{catalog?.approval ? `: ${catalog.approval[language]}` : ''}</label>}</span>
+                     <span className={`creation-ap${row && row.ap < 0 ? ' is-refund' : ''}`}>{row ? `${row.ap < 0 ? '+' : ''}${Math.abs(row.ap)} ${t('AP', language)}` : ''}</span>
+                     <button className='icon-button' type='button' aria-label={`${t('Remove', language)}: ${name}`} onClick={() => remove(index)}><Trash2 size={15} /></button>
+                  </li>
+               })}
+            </ul>
+         </section>
+      })}
    </section>
 }
 
 const categoryLabels: Record<EntryCategory, string> = {
    advantages: 'Advantages', disadvantages: 'Disadvantages', generalSpecialAbilities: 'Special abilities', languages: 'Languages', scripts: 'Scripts',
 }
-function talentLabelOf(key: string, language: 'de' | 'en') {
-   const talent = talentCatalog.find((entry) => entry.key === key)
-   return talent ? t(talent.label, language) : key
-}
-
 // Steigerungen (S. 50–51): package values are the base; lowering refunds, raising costs
 export function SkillsStep({ data, ledger, reference, update }: StepProps) {
    const language = useLanguageStore((state) => state.language)
@@ -241,6 +223,18 @@ function SkillRow({ label, base, value, cost, maximum, min, onChange, onRemove }
    </div>
 }
 
+// Open points by step, each with a link to its step; `approved`: points the GM waived (not errors any more)
+function IssueList({ issues, onGoTo, approved = false }: { issues: CreationIssue[]; onGoTo: (section: CreationSection) => void; approved?: boolean }) {
+   const language = useLanguageStore((state) => state.language)
+   return <ul className='creation-list'>
+      {creationSections.flatMap((section) => issues.filter((issue) => issue.section === section).map((issue, index) =>
+         <li key={`${section}-${index}`} className={approved ? undefined : 'is-problem'}>
+            <span><small className={approved ? 'creation-approved' : 'creation-problem'}>{approved ? <Check size={13} /> : <AlertTriangle size={13} />} {issueText(issue, language)}</small></span>
+            <button className='quiet-button' type='button' onClick={() => onGoTo(section)}>{t(sectionLabels[section], language)}</button>
+         </li>))}
+   </ul>
+}
+
 // Schritte 12–15 (S. 56–59): base values, age, name; then every open point is listed with its step
 export function FinishStep({ data, ledger, update, startAge, onGoTo, onFinish, finishing }: StepProps & {
    startAge: { base: number; count: number; sides: number } | null; onGoTo: (section: CreationSection) => void; onFinish: () => void; finishing: boolean
@@ -278,16 +272,21 @@ export function FinishStep({ data, ledger, update, startAge, onGoTo, onFinish, f
                <small>{derived[key].parts.filter((part) => part.value !== 0).map((part) => `${part.value} (${t(part.label, language)})`).join(' + ') || '—'}</small></div>)}
       </dl>
       <p className='fight-note'>{t('Start money: 750 Silbertaler (S. 58).', language)}</p>
-      <h3 className='creation-subheading'>{t('Open points', language)} · {ledger.violations.length}</h3>
-      {ledger.violations.length === 0 ? <p className='creation-ready'>{t('Everything is in order. Finish to create the hero.', language)}</p>
-         : <ul className='creation-list'>
-            {creationSections.flatMap((section) => ledger.violations.filter((issue) => issue.section === section).map((issue, index) =>
-               <li key={`${section}-${index}`} className='is-problem'>
-                  <span><small className='creation-problem'><AlertTriangle size={13} /> {issueText(issue, language)}</small></span>
-                  <button className='quiet-button' type='button' onClick={() => onGoTo(section)}>{t(sectionLabels[section], language)}</button>
-               </li>))}
-         </ul>}
-      <button className='primary-button creation-finish' type='button' disabled={ledger.violations.length > 0 || finishing} onClick={onFinish}>
+      <h3 className='creation-subheading'>{t('Open points', language)} · {ledger.blocking.length}</h3>
+      {ledger.violations.length === 0 ? <p className='creation-ready'>{t('Everything is in order. Finish to create the hero.', language)}</p> : <>
+         {ledger.blocking.length > 0 && <IssueList issues={ledger.blocking} onGoTo={onGoTo} />}
+         {/* User decision (Nov 2026): the GM may waive every rule point except the AP account; the hero records what was waived */}
+         <label className='regen-toggle creation-gm-approval'>
+            <input type='checkbox' checked={data.gmApproved ?? false} onChange={(event) => update({ gmApproved: event.target.checked })} />
+            <span><strong>{t('GM approved', language)}</strong>
+               <small>{t('The GM allows this hero although it breaks the rules listed here. The AP account (not negative, at most 10 AP left), species, culture and name still have to be in order. The hero sheet notes what was approved.', language)}</small></span>
+         </label>
+         {ledger.waived.length > 0 && <>
+            <h3 className='creation-subheading'>{t('Approved by the GM', language)} · {ledger.waived.length}</h3>
+            <IssueList issues={ledger.waived} onGoTo={onGoTo} approved />
+         </>}
+      </>}
+      <button className='primary-button creation-finish' type='button' disabled={ledger.blocking.length > 0 || finishing} onClick={onFinish}>
          {t('Create hero', language)}</button>
    </section>
 }

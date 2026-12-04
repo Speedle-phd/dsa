@@ -39,6 +39,7 @@ applyTo: 'docs/dsa5/**, server/src/utils/**, server/src/validations/**, client/s
    - `server/src/utils/companionCatalog.ts`, `companionRules.ts` — animals, familiars, tricks, animal Schmerz
    - `server/src/utils/bestiaryCatalog.ts`, `summonRules.ts` — Bestiarium creatures, demon/elemental rules, summoning services and improvements (S. 262–265, 353–362); `client/src/features/heroes/companionManeuvers.ts` — Flugangriff/Verbeißen
    - `server/src/utils/regeneration.ts`, `combatRules.ts` — regeneration, LeP changes
+   - `server/src/utils/diseases/` — disease catalog (RW S. 343–344, AdK S. 302–304) and progression rules; `utils/herbs/` — Archiv der Kräuter (plants, recipes, drugs/poison check `drugs.ts`, Alltagsarzneien, magic woods `woodRules.ts`, GM material and location `landscapeCatalog.ts` / `location.ts`)
    - `server/src/utils/statusRules.ts` — Status (S. 34–36) as roll effects, GS overrides, Blutrausch end
    - `server/src/utils/entryDerivedValues.ts` — SK/ZK/Schips/GS from Vor-/Nachteile, permanent statuses, conditional SK/ZK; `entryTriggers.ts` — Angst vor/Lichtempfindlich/Sensibler Geruchssinn triggers; `skillMaximum.ts` — talent/technique maximum (S. 39, 166); `magicDisadvantages.ts` — Schwacher Astralkörper, Lästige Mindergeister; `entrySuggestions.ts` — book examples for free-text entry subjects (S. 167–179, 321)
    - `client/src/features/heroes/combatSituation.ts` — combat situation, ranged, defense, reach, reload, two weapons, maneuver TP (S. 230–250); `patzerTables.ts` — optional Patzer tables; `server/src/utils/ammunition.ts` — ammunition per shot; `weaponCondition.ts` — weapon damage and repair
@@ -50,7 +51,7 @@ applyTo: 'docs/dsa5/**, server/src/utils/**, server/src/validations/**, client/s
 - Values the rules derive (LeP/AsP/KaP max, Schmerz, familiar bonuses, check targets) are computed, never typed in: derive them on the server when loading (`findStatsForUser`), saving (`saveStats`) and in the response view, so old data is corrected too. Keep a manual "other modifiers" field only for things the app cannot know, and show the breakdown in the UI.
 - Subjects that must match catalog data (e.g. the Merkmal of Merkmalskenntnis) are chosen from a list (`choices`), not typed, so typos cannot silently break rule links.
 - Verify rule code against the book's own worked examples (e.g. Geron S. 22, Mirhiban S. 23–24, Arbosch S. 231–234, Layariel S. 339) and cite them in test names.
-- GM-discretion rules (retries, optional rules, critical effects) are offered, never applied automatically.
+- GM-discretion rules (retries, critical effects) are offered, never applied automatically. Optional rules of a book are switches the GM sets per party (a solo hero for itself) in the game-world card (`features/books/bookRules.ts`, server `utils/bookRules.ts`); while a switch is on, the app applies the rule.
 
 ## App conventions (user decisions)
 

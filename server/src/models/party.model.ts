@@ -1,3 +1,6 @@
+import { searchLandscapes } from '@/utils/herbs/herbTypes'
+import { foodRegions } from '@/utils/herbs/landscapeCatalog'
+import type { HeroLocation } from '@/utils/herbs/location'
 import mongoose, { Schema, type Document } from 'mongoose'
 import { bookRuleKeys, type BookRules } from '@/utils/bookRules'
 
@@ -24,11 +27,24 @@ export interface IPartyDocument extends Document {
    // Optional book rules the GM switches on (bookRules.ts) and the party's in-game date (day number, null = not set)
    rules?: Partial<BookRules> | null
    calendarDay?: number | null
+   // The current location the GM sets (AdK S. 213–283; utils/herbs/location.ts)
+   location?: Partial<HeroLocation> | null
    createdAt: Date
    updatedAt: Date
 }
 
 // One Boolean per book rule (shared with the hero's own switches in stats.model.ts)
+// The current location (utils/herbs/location.ts): landscape type, wild-food region, Belebte Landschaft; all optional
+export function locationSchema() {
+   return new Schema({
+      landscape: { type: String, enum: [...searchLandscapes, null], default: null },
+      region: { type: String, enum: [...foodRegions, null], default: null },
+      setting: { type: String, default: null, maxlength: 40 },
+      searchRegion: { type: String, default: null, maxlength: 160 },
+      searchSubregion: { type: String, default: null, maxlength: 160 },
+   }, { _id: false })
+}
+
 export function bookRuleSchema() {
    return new Schema(Object.fromEntries(bookRuleKeys.map((key) => [key, { type: Boolean, default: false }])), { _id: false })
 }
@@ -53,6 +69,7 @@ const partySchema = new Schema<IPartyDocument>(
       },
       rules: { type: bookRuleSchema(), default: () => ({}) },
       calendarDay: { type: Number, default: null },
+      location: { type: locationSchema(), default: () => ({}) },
    },
    { timestamps: true },
 )

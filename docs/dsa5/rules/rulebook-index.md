@@ -36,9 +36,12 @@ Check here first. Add new docs with the `/summarize-dsa-rule` prompt.
 | Bestiarium: Wesen, Dämonen/Elementare, Beschwörung, Spezialmanöver               | [creatures/bestiary.md](creatures/bestiary.md)                                   | 262–265, 353–362 |
 | NSC: Werteblock-Import, Generator, NSC-Manöver, Schmerz und Aktionen im Kampf     | [creatures/npcs.md](creatures/npcs.md)                                           | 34, 36, 247–250, 354 |
 | Schicksalspunkte (Schips), Eigenschaftsprobe                                 | [character/fate-points.md](character/fate-points.md)                             | 20–21, 29–31, 220–222 |
+| Krankheiten: Krankheitsprobe, Inkubation, Verlauf, Behandlung (with the AdK diseases and Alltagsarzneien) | [herbs/diseases.md](herbs/diseases.md) | 343–344, AdK 291–294, 302–304 |
+| GM material of Archiv der Kräuter: party location (landscape, region, setting), Belebte Landschaften, poisonous mushrooms, sacred plants, wild food | [herbs/gm-material.md](herbs/gm-material.md) | AdK 201–204, 213–234, 282–283 |
+| Magische Hölzer and wooden tradition artefacts (wood of the Magierstab and the flying device, crafting, ordering) | [herbs/wooden-artefacts.md](herbs/wooden-artefacts.md) | 275–281, AdK 305–312 |
 | Archiv der Kräuter (expansion): chapter map, 132 plants, recipes, Kräutersuche, Haltbarmachung, Sucht, Krankheiten, Holz-Artefakte | [archiv-der-kraeuter-index.md](archiv-der-kraeuter-index.md), [alchemy/plants-index.md](alchemy/plants-index.md) | AdK 9–313 (`--book kraeuter`) |
 
-Not yet covered: Waffen/Rüstungstabellen, Reiterkampf, Illusions-/Verwandlungsregeln (S. 258–259, nur Text), Brauen von Giften/Kräutern, Krankheiten/Gifte als Ablauf, Mirakel, Heilung (Stabilisieren, Heilmagie).
+Not yet covered: Waffen/Rüstungstabellen, Reiterkampf, Illusions-/Verwandlungsregeln (S. 258–259, nur Text), Brauen von Giften/Kräutern, Gifte als Ablauf (only the poison-check tool), Mirakel, Heilung (Stabilisieren, Heilmagie).
 
 ## Primary rule sections
 

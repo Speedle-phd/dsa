@@ -29,6 +29,8 @@ export interface ICharDocument extends Document {
       children?: string[]
       notes?: string
    }
+   // Created with "GM approved" (user decision, Nov 2026): the rule points the GM waived, as message templates
+   creationApproval?: { approvedAt: Date; points: Array<{ message: string; values?: Record<string, string | number> }> } | null
    status: CharacterStatus
    createdAt: Date
    updatedAt: Date
@@ -166,6 +168,13 @@ const charSchema = new Schema<ICharDocument>(
             maxlength: 500,
             default: '',
          },
+      },
+      creationApproval: {
+         type: new Schema({
+            approvedAt: { type: Date, required: true },
+            points: { type: [{ _id: false, message: { type: String, required: true, maxlength: 300 }, values: { type: Schema.Types.Mixed } }], default: [] },
+         }, { _id: false }),
+         default: null,
       },
       status: {
          type: String,

@@ -109,12 +109,13 @@ German spell/trick names, properties, traditions and target-category identifiers
 - `magicSettings.staffItem / staffActive / staffInHand`. Volume 18 enforced on acquisition (`staffVolumes`). Staff panel: linked item, held toggle, volume bar, one active staff spell (AsP via the normal spend), foci always on.
 - Kraftfokus −1 AsP on the cost suggestion (min 1) and Merkmalsfokus +1 on matching spells, both only while held and untransformed (`staffFoci` in `magicRules.ts`). Active Flammenschwert = extra fight weapon (Langschwert values, 1W6+7 TP, magical, AsP reminder).
 - Bindung des Stabes is now purchasable: buying it books 2 permanent AsP; undoing the purchase returns them.
+- Archiv der Kräuter (Phase 8): the staff's and the flying device's magic wood changes volume, AsP, checks, botch range, TP and flying values; see [../herbs/wooden-artefacts.md](../herbs/wooden-artefacts.md).
 
 ### Permanent AsP (S. 251, 262, 352)
 - `mana.permanentLoss` / `permanentBuyback`; the maximum drops by the open loss. Arcana summary: record a loss, buy back for 2 AP each (free with AP off), correct a mistaken record. Endpoint `PUT permanent-mana`.
 
 ### Spell Probe additions
-- Optional Patzer table (2W6, S. 258) and optional Merkmalsproben (S. 252), per-browser toggles (`talentOptions.ts`).
+- Optional Patzer table (2W6, S. 258) and optional Merkmalsproben (S. 252), GM switch per party since Dec 2026 (a solo hero in the settings; see HANDOFF → "Game world"), rules `spellPatzer`, `propertyProbes`.
 - Formula / gesture omitted −2 each (spells), witch ground distance (−1 per Schritt, max −8) and emotions (±2), ritual site / constellation / clothing / equipment (S. 255, 260, 278).
 - **Zauber- und Ritualmodifikationen** (S. 255–256, 261) are tick boxes for spells and rituals: Erzwingen +1, Kosten senken −1, Reichweite erhöhen −1, Zauber-/Ritualdauer erhöhen +1 / senken −1; at most FW/4 (`spellRules().modifications`), each once, erhöhen/senken exclusive, cost changes blocked for fixed costs, range increase blocked for "selbst". The total enters the check as "Zaubermodifikationen" / "Ritualmodifikationen". Curses, songs and (without Merkmalskenntnis) foreign spells get none.
 - **Regelhinweis** (`ModificationRules.tsx`, data `modificationSteps` / `modificationLabel` in `magicRules.ts`): collapsible rule note in the spell/ritual check and twice (spells, rituals) in the Arcana casting reference — limit, the five modifications with their effect, formula/gesture −2, the step tables (S. 256 / S. 261) and the restrictions. The note explains steps; the app does not rewrite a spell's cost, range or casting time.

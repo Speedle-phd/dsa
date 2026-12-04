@@ -10,7 +10,10 @@ import { getErrorMessage } from '@/utils/errorHandling'
 import { useAdvancementMode } from './advancement'
 import { artifactsKey, createArtifact } from './artifactApi'
 import { updateMagic, useManaSpend, type MagicAction, type MagicReference } from './magicApi'
-import { arcanoviPlan, artifactPrice, sideEffectFor, staffActivationCost, staffFoci, staffVolume, type ArtifactRecharge } from './magicRules'
+import { arcanoviPlan, artifactPrice, sideEffectFor, staffActivationCost, staffFoci, type ArtifactRecharge } from './magicRules'
+import { useArtefactWoods, type ArtefactWood } from '@/features/herbs/artefactWoods'
+import { woodenArtefact, type ArtefactRole } from '@/features/herbs/herbApi'
+import { flyingValues, staffCapacityFor, staffVolumeWithWood } from '@/features/herbs/woodRules'
 import { ProbeStepper, type ProbeResultState } from './ProbeDialog'
 import { SpellProbeDialog } from './SpellProbeDialog'
 import type { Stats } from './statsApi'
@@ -56,42 +59,98 @@ export function PermanentMana({ stats }: { stats: Stats }) {
    </div>
 }
 
-// source: DSA5 Regelwerk, S. 275–278 (Magierstab: volume 18, one active staff spell besides the foci, 1 action to activate)
+// Inventory entries an artefact can be linked to: name plus magic wood (AdK S. 307–310), each pair once
+type ArtefactLink = { name: string; wood: string | null }
+const linkValue = (link: ArtefactLink) => JSON.stringify([link.name, link.wood])
+const linkLabel = (link: ArtefactLink) => link.wood ? `${link.name} (${link.wood})` : link.name
+function linkOptions(stats: Stats): ArtefactLink[] {
+   const seen = new Set<string>()
+   const links: ArtefactLink[] = []
+   for (const item of stats.equipment) {
+      const link = { name: item.item, wood: item.wood ?? null }
+      if (item.amount <= 0 || seen.has(linkValue(link))) continue
+      seen.add(linkValue(link))
+      links.push(link)
+   }
+   return links
+}
+function parseLink(value: string): ArtefactLink | null {
+   if (!value) return null
+   const [name, wood] = JSON.parse(value) as [string, string | null]
+   return { name, wood }
+}
+
+// The magic wood of a linked staff or flying device (AdK S. 305–312): the GM's word sets it, its effects are listed
+function ArtefactWoodInfo({ stats, role, artefact }: { stats: Stats; role: ArtefactRole; artefact: ArtefactWood }) {
+   const language = useLanguageStore((state) => state.language)
+   const queryClient = useQueryClient()
+   const { adk, woods } = useArtefactWoods(stats)
+   const assign = useMutation({
+      mutationFn: (wood: string | null) => woodenArtefact(stats._id, { action: 'assign', role, wood }),
+      onSuccess: ({ stats: next }) => queryClient.setQueryData(['stats', stats.charId], next),
+      onError: (error) => toast.error(getErrorMessage(error)),
+   })
+   const wood = artefact.wood
+   const kind = role === 'staff' ? 'magierstab' : 'fluggeraet'
+   const notes = [wood?.reference[kind]?.[language], wood?.note?.[language]].filter(Boolean)
+   if (!adk && !wood) return null
+   return <div className='arcana-wood'>
+      {adk && woods && <label className='field-group'><span>{t('Magic wood (GM decision)', language)}</span>
+         <select value={wood?.key ?? ''} disabled={assign.isPending} onChange={(event) => assign.mutate(event.target.value || null)}>
+            <option value=''>{t('No magic wood', language)}</option>
+            {woods.map((entry) => <option key={entry.key} value={entry.key}>{entry.key}</option>)}
+         </select></label>}
+      {wood && <p className='combat-note'><strong lang='de'>{wood.key}</strong> ({wood.properties[language]}) · AdK {t('S.', language)} 307–310
+         {notes.length > 0 && <><br />{notes.join(' ')}</>}
+         {!artefact.held && <><br />{t('The wood works on magic only while the artefact is held (AdK S. 308).', language)}</>}</p>}
+   </div>
+}
+
+// source: DSA5 Regelwerk, S. 275–278 (Magierstab: volume 18, one active staff spell besides the foci, 1 action to activate);
+// Archiv der Kräuter, S. 309–310 (the staff's wood: volume, activation cost, blocked staff spells)
 export function StaffPanel({ stats, reference }: { stats: Stats; reference: MagicReference }) {
    const language = useLanguageStore((state) => state.language)
    const save = useMagicSave(stats)
    const spend = useManaSpend(stats)
+   const { staff } = useArtefactWoods(stats)
    const owned = stats.generalSpecialAbilities
    const bound = owned.includes('Bindung des Stabes')
-   const volume = staffVolume(owned, reference.staff.volumes)
+   const volume = staffVolumeWithWood(owned, reference.staff.volumes, staff.effect)
+   const capacity = staffCapacityFor(reference.staff.capacity, staff.effect)
    const foci = staffFoci(stats)
    const active = stats.magicSettings.staffActive
-   const items = [...new Set(stats.equipment.filter((item) => item.amount > 0).map((item) => item.item))]
+   const links = linkOptions(stats)
+   const linked: ArtefactLink | null = stats.magicSettings.staffItem ? { name: stats.magicSettings.staffItem, wood: stats.magicSettings.staffWood } : null
    const spells = reference.staff.activatable.filter((key) => owned.includes(key))
+   const cost = (key: string) => staff.effect.staffSpellCost?.[key] ?? staffActivationCost[key] ?? 0
    const settings = (values: Omit<Extract<MagicAction, { action: 'magic-settings' }>, 'action'>) => save.mutate({ action: 'magic-settings', ...values })
    async function activate(key: string) {
-      const cost = staffActivationCost[key] ?? 0
-      if (cost) await spend.mutateAsync(cost).catch(() => undefined)
+      if (cost(key)) await spend.mutateAsync(cost(key)).catch(() => undefined)
       settings({ staffActive: key })
    }
    if (!bound) return <p className='combat-note'>{t('Learn Bindung des Stabes first: it binds the staff (2 permanent AsP) and carries all other staff spells.', language)} <Source page={276} /></p>
    return <div className='arcana-staff'>
       <div className='arcana-staff-head'>
          <label className='field-group'><span>{t('Staff (inventory item)', language)}</span>
-            <select value={stats.magicSettings.staffItem ?? ''} disabled={save.isPending} onChange={(event) => settings({ staffItem: event.target.value || null })}>
+            <select value={linked ? linkValue(linked) : ''} disabled={save.isPending} onChange={(event) => {
+               const link = parseLink(event.target.value)
+               settings({ staffItem: link?.name ?? null, staffWood: link?.wood ?? null })
+            }}>
                <option value=''>{t('Not linked', language)}</option>
-               {items.map((name) => <option key={name} value={name}>{name}</option>)}
+               {links.map((link) => <option key={linkValue(link)} value={linkValue(link)}>{linkLabel(link)}</option>)}
             </select></label>
          <label className='probe-check-row'><input type='checkbox' checked={stats.magicSettings.staffInHand} disabled={save.isPending}
             onChange={(event) => settings({ staffInHand: event.target.checked })} />{t('Staff in hand', language)}</label>
-         <div className='arcana-volume' role='meter' aria-valuemin={0} aria-valuemax={reference.staff.capacity} aria-valuenow={volume}
+         <div className='arcana-volume' role='meter' aria-valuemin={0} aria-valuemax={capacity} aria-valuenow={volume}
             aria-label={t('Staff volume', language)}>
-            <span>{t('Volume', language)} {volume} / {reference.staff.capacity}</span>
-            <div className='resource-track'><span style={{ width: `${Math.min(100, volume / reference.staff.capacity * 100)}%` }} /></div>
+            <span>{t('Volume', language)} {volume} / {capacity}</span>
+            <div className='resource-track'><span style={{ width: `${Math.min(100, volume / capacity * 100)}%` }} /></div>
          </div>
       </div>
-      {stats.magicSettings.staffItem && !items.includes(stats.magicSettings.staffItem) &&
+      {linked && !links.some((link) => linkValue(link) === linkValue(linked)) &&
          <p className='field-error'>{t('The linked staff is no longer in the inventory.', language)}</p>}
+      {volume > capacity && <p className='field-error'>{t('The staff spells need more volume than this staff holds; talk to your GM.', language)}</p>}
+      {linked && <ArtefactWoodInfo stats={stats} role='staff' artefact={staff} />}
       <p className='combat-note'>{foci.powerFocus || foci.properties.length
          ? [foci.powerFocus && t('Kraftfokus: spells cost 1 AsP less (at least 1).', language),
             foci.properties.length && `${t('Merkmalsfokus', language)}: ${foci.properties.join(', ')} +1`].filter(Boolean).join(' · ')
@@ -99,38 +158,57 @@ export function StaffPanel({ stats, reference }: { stats: Stats; reference: Magi
             ? t('Foci work only while the untransformed staff is in your hand (S. 277).', language)
             : t('No focus on the staff.', language)}</p>
       {spells.length > 0 && <ul className='arcana-staff-spells'>
-         {spells.map((key) => <li key={key} className={active === key ? 'is-active' : ''}>
-            <span lang='de'>{translateRuleLabel(key, language)}</span>
-            <small>{staffActivationCost[key] ? `${staffActivationCost[key]} AsP` : ''}{key === 'Flammenschwert' && ` + 1 / 2 AsP ${t('per KR', language)}`}</small>
-            {active === key
-               ? <button className='quiet-button' type='button' disabled={save.isPending} onClick={() => settings({ staffActive: null })}>{t('End (free action)', language)}</button>
-               : <button className='quiet-button' type='button' disabled={save.isPending || spend.isPending || active !== null ||
-                  (staffActivationCost[key] ?? 0) > stats.mana.current} onClick={() => void activate(key)}><Power size={15} />{t('Activate (1 action)', language)}</button>}
-         </li>)}
+         {spells.map((key) => {
+            const blocked = staff.effect.blockedSpells?.includes(key) ?? false
+            return <li key={key} className={active === key ? 'is-active' : ''}>
+               <span lang='de'>{translateRuleLabel(key, language)}</span>
+               <small>{cost(key) ? `${cost(key)} AsP` : ''}{key === 'Flammenschwert' && ` + 1 / 2 AsP ${t('per KR', language)}`}</small>
+               {active === key
+                  ? <button className='quiet-button' type='button' disabled={save.isPending} onClick={() => settings({ staffActive: null })}>{t('End (free action)', language)}</button>
+                  : blocked ? <small>{t('Not on a staff of this wood (AdK S. 309).', language)}</small>
+                  : <button className='quiet-button' type='button' disabled={save.isPending || spend.isPending || active !== null ||
+                     cost(key) > stats.mana.current} onClick={() => void activate(key)}><Power size={15} />{t('Activate (1 action)', language)}</button>}
+            </li>
+         })}
       </ul>}
       {active && <p className='combat-note'>{t('Only one staff spell at a time; end it before activating another (S. 276).', language)}
          {active === 'Flammenschwert' && ` ${t('The Flammenschwert is available as a weapon in the fight panel.', language)}`}</p>}
    </div>
 }
 
-// source: DSA5 Regelwerk, S. 281 (Flugsalbe: one anointed wooden object for a year; start 1 AsP; 50 Meilen/h; 25 Stein)
+// source: DSA5 Regelwerk, S. 281 (Flugsalbe: one anointed wooden object for a year; start 1 AsP; 50 Meilen/h; 25 Stein);
+// Archiv der Kräuter, S. 309–310 (the device's wood: speed, load, take-off cost, Fliegen)
 export function FlyingDevicePanel({ stats }: { stats: Stats }) {
    const language = useLanguageStore((state) => state.language)
    const save = useMagicSave(stats)
    const spend = useManaSpend(stats)
-   const items = [...new Set(stats.equipment.filter((item) => item.amount > 0).map((item) => item.item))]
-   const device = stats.magicSettings.flyingDevice
+   const { flying } = useArtefactWoods(stats)
+   const links = linkOptions(stats)
+   const device: ArtefactLink | null = stats.magicSettings.flyingDevice ? { name: stats.magicSettings.flyingDevice, wood: stats.magicSettings.flyingDeviceWood } : null
+   const values = flyingValues(flying.effect)
+   const number = new Intl.NumberFormat(language)
    if (!stats.generalSpecialAbilities.includes('Flugsalbe')) return <p className='combat-note'>{t('Learn Flugsalbe to anoint a wooden flying device.', language)} <Source page={281} /></p>
    return <div className='arcana-staff'>
-      <label className='field-group'><span className='label-with-icon'><Broom size={15} aria-hidden='true' />{t('Flying device (wooden inventory item)', language)}</span>
-         <select value={device ?? ''} disabled={save.isPending} onChange={(event) => save.mutate({ action: 'magic-settings', flyingDevice: event.target.value || null })}>
-            <option value=''>{t('Not anointed', language)}</option>
-            {items.map((name) => <option key={name} value={name}>{name}</option>)}
-         </select></label>
-      {device && !items.includes(device) && <p className='field-error'>{t('The flying device is lost; a new one can only be anointed at the next Hexenfest.', language)}</p>}
-      <p className='combat-note'>{t('Up to 50 Meilen/h and 25 Stein besides the witch. Fliegen checks only for fast flights, unusual manoeuvres and fights. Only the anointing witch can fly it; the salve lasts a year.', language)}</p>
-      <button className='quiet-button' type='button' disabled={!device || spend.isPending || stats.mana.current < 1} onClick={() => spend.mutate(1)}>
-         <Gem size={15} />{t('Take off (1 AsP)', language)}</button>
+      <div className='arcana-staff-head'>
+         <label className='field-group'><span className='label-with-icon'><Broom size={15} aria-hidden='true' />{t('Flying device (wooden inventory item)', language)}</span>
+            <select value={device ? linkValue(device) : ''} disabled={save.isPending} onChange={(event) => {
+               const link = parseLink(event.target.value)
+               save.mutate({ action: 'magic-settings', flyingDevice: link?.name ?? null, flyingDeviceWood: link?.wood ?? null })
+            }}>
+               <option value=''>{t('Not anointed', language)}</option>
+               {links.map((link) => <option key={linkValue(link)} value={linkValue(link)}>{linkLabel(link)}</option>)}
+            </select></label>
+         {device && <label className='probe-check-row'><input type='checkbox' checked={stats.magicSettings.flyingDeviceInHand} disabled={save.isPending}
+            onChange={(event) => save.mutate({ action: 'magic-settings', flyingDeviceInHand: event.target.checked })} />{t('Flying device in hand', language)}</label>}
+      </div>
+      {device && !links.some((link) => linkValue(link) === linkValue(device)) &&
+         <p className='field-error'>{t('The flying device is lost; a new one can only be anointed at the next Hexenfest.', language)}</p>}
+      {device && <ArtefactWoodInfo stats={stats} role='flying' artefact={flying} />}
+      <p className='combat-note'>{t('Up to {speed} Meilen/h and {load} Stein besides the witch. Fliegen checks only for fast flights, unusual manoeuvres and fights. Only the anointing witch can fly it; the salve lasts a year.', language)
+         .replace('{speed}', number.format(values.speed)).replace('{load}', number.format(values.load))}
+         {values.flyingCheck > 0 && ` ${t('Fliegen checks +{value} while the device is held (AdK S. 309).', language).replace('{value}', String(values.flyingCheck))}`}</p>
+      <button className='quiet-button' type='button' disabled={!device || spend.isPending || stats.mana.current < values.takeOffAsp} onClick={() => spend.mutate(values.takeOffAsp)}>
+         <Gem size={15} />{t('Take off ({asp} AsP)', language).replace('{asp}', String(values.takeOffAsp))}</button>
    </div>
 }
 

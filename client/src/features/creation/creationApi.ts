@@ -35,6 +35,8 @@ export type CreationDraftData = {
    blessings?: string[]
    combatAbilities?: string[]
    approvals: string[]
+   // "GM approved" on the Finish step: the GM waives every rule point except the AP account (user decision, Nov 2026)
+   gmApproved?: boolean
    name: string
    sex: 'male' | 'female' | 'other'
    age: number | null
@@ -63,6 +65,11 @@ export type CreationLedger = {
       { value: number; parts: Array<{ label: string; value: number }> }>
    violations: CreationIssue[]
    warnings: Array<CreationIssue & { approved: boolean }>
+   // The species' strongly recommended entries (S. 91, 94) and the selection that adds each
+   recommended: Array<{ name: string; chosen: boolean; selection: EntrySelection | null }>
+   // What still stops "Create hero" (with GM approval only the AP account and the essentials) and what the GM waived
+   blocking: CreationIssue[]
+   waived: CreationIssue[]
 }
 export type CreationDraft = { _id: string; step: CreationSection; data: CreationDraftData; ledger: CreationLedger; startAge: { base: number; count: number; sides: number } | null }
 export type DraftSummary = { _id: string; step: CreationSection; name: string; species: string | null; culture: string | null; level: ExperienceLevel; updatedAt: string }

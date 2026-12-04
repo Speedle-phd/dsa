@@ -9,6 +9,7 @@ import type { ProbeResultState } from './ProbeDialog'
 import type { Stats } from './statsApi'
 import { talentDetails } from './talentDetails'
 import { HerbKnowledge } from '@/features/herbs/HerbKnowledge'
+import { WildFoodHere } from '@/features/herbs/WildFood'
 
 // source: DSA5 Regelwerk, S. 217–219 (Fischer, Jäger, Sammler: one more QS of food on a successful check)
 const foodAbilities: Record<string, string> = { fischenUndAngeln: 'Fischer', tierkunde: 'Jäger', pflanzenkunde: 'Sammler' }
@@ -49,5 +50,6 @@ export function TalentResultActions({ stats, talentKey, state }: { stats: Stats;
          <span lang='de'>{t('Gathering food', language)}: {food}</span>
          {foodAbility && owns(foodAbility) && <> · <span lang='de'>{foodAbility}</span>: {t('one more QS of food', language)}</>}
       </p>}
+      {talentKey === 'pflanzenkunde' && <WildFoodHere statsId={stats._id} />}
    </>
 }

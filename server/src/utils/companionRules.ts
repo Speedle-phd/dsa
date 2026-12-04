@@ -1,4 +1,5 @@
 import { calcPain } from './baseAttributes'
+import { homunculusAbilities, homunculusSpecies } from './herbs/homunculus'
 import {
    companionProbeOverrides, companionSpecies, companionTalentProbes, familiarBonus, familiarTricks,
    type CompanionAttack, type CompanionAttributes, type CompanionTalent,
@@ -31,6 +32,22 @@ export type OwnedCompanion = {
    // LO (Loyalität) from the official animal sheet; no core-rule definition, stored as entered (user decision)
    loyalty: number | null
    notes: string
+   // Alrauniger Homunculus (AdK S. 241–247): its creation QS, last blood bath (in-game day) and disobedience after a botch
+   homunculus?: { quality: number; lastBathDay: number | null; rebellious: boolean } | null
+   // A familiar's automatic share of the witch's adventure AP (S. 279): her `experience.gathered` when it joined, and the AP credited so far
+   apShare?: { since: number; granted: number } | null
+}
+
+// source: DSA5 Regelwerk, S. 279 (a familiar gets ¼ of the AP the witch gains after hero creation; not deducted from her).
+// Counted from the familiar's arrival (app choice: no retroactive AP); rounded down on the running total, so no AP is lost.
+export const familiarShare = (since: number, gathered: number) => Math.max(0, Math.floor((gathered - since) / 4))
+
+// The AP to add to (or take from) a familiar after the witch's adventure AP changed; never below what it has spent
+export function familiarApUpdate(companion: Pick<OwnedCompanion, 'experience' | 'apShare'>, gathered: number) {
+   const share = companion.apShare ?? { since: gathered, granted: 0 }
+   const target = familiarShare(share.since, gathered)
+   const total = Math.max(companion.experience.spent, companion.experience.total + target - share.granted)
+   return { total, apShare: { since: share.since, granted: target } }
 }
 
 // source: DSA5 Regelwerk, S. 279 (familiar bonuses apply on top of the species values)
@@ -69,6 +86,8 @@ export function companionProbe(companion: Pick<OwnedCompanion, 'species'>, key: 
 
 // source: DSA5 Regelwerk, S. 279–280 (species-specific tricks; custom animals only get tricks for all species)
 export function availableTricks(companion: Pick<OwnedCompanion, 'species' | 'familiar'>) {
+   // A homunculus buys its own abilities with its AP (AdK S. 246–247)
+   if (companion.species === homunculusSpecies) return homunculusAbilities
    if (!companion.familiar) return []
    return familiarTricks.filter((entry) => entry.species === 'all' || entry.species.includes(companion.species))
 }

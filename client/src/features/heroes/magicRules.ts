@@ -35,11 +35,6 @@ export function staffFoci(stats: Pick<Stats, 'generalSpecialAbilities' | 'magicS
    }
 }
 
-// Volume used by the owned staff spells (each Merkmalsfokus counts).
-export function staffVolume(abilities: readonly string[], volumes: Record<string, number>) {
-   return abilities.reduce((sum, name) => sum + (volumes[name.replace(/ \(.*\)$/, '')] ?? 0), 0)
-}
-
 // source: DSA5 Regelwerk, S. 277 (Kraftfokus: −1 AsP after all other changes, never below 1)
 export const withPowerFocus = (amount: number, powerFocus: boolean) => powerFocus ? Math.max(1, amount - 1) : amount
 

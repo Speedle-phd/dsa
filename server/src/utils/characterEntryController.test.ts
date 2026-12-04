@@ -1,6 +1,7 @@
 import type { Request, Response } from "express"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { Stats } from "../models/stats.model"
+import { Companion } from "../models/companion.model"
 import * as persistence from "./statsPersistence"
 import { addCharacterEntry, previewCharacterEntry, previewCharacterEntryRemoval, removeCharacterEntry } from "../controllers/characterEntryController"
 import { updateExperience, updateStats } from "../controllers/statsController"
@@ -23,6 +24,8 @@ function request(body: Record<string, unknown>) {
 function setup() {
    const stat = heroStats()
    mockStatsLookup(stat)
+   // AP changes credit familiars their share (S. 279); this hero has none
+   vi.spyOn(Companion, "find").mockResolvedValue([] as never)
    const save = vi.spyOn(persistence, "saveStats").mockImplementation(async (doc) => { await doc.validate() })
    const res = { json: vi.fn(), status: vi.fn().mockReturnThis() } as unknown as Response
    return { stat, save, res }

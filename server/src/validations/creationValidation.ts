@@ -36,6 +36,7 @@ export const creationDraftSchema = z.object({
    blessings: z.array(text(60)).max(20).default([]),
    combatAbilities: z.array(text(80)).max(60).default([]),
    approvals: z.array(text(160)).max(200),
+   gmApproved: z.boolean().default(false),
    name: text(100),
    sex: z.enum(['male', 'female', 'other']),
    age: z.number().int().min(1).max(500).nullable(),

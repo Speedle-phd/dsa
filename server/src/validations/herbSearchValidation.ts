@@ -8,6 +8,9 @@ export const herbSearchSchema = z.object({
    kind: z.enum(['specific', 'general']),
    landscape: z.enum(searchLandscapes),
    weather: z.enum(['clear', 'rain', 'storm', 'hurricane']).default('clear'),
+   // Fokusregel II (AdK S. 278–281): the region / subregion whose modifier replaced the landscape's
+   region: z.string().trim().min(1).max(160).optional(),
+   subregion: z.string().trim().min(1).max(160).optional(),
    plant: plantName.optional(),
    plantCheck: z.object({ success: z.boolean(), quality: z.number().int().min(0).max(6) }),
    use: z.enum(['improve', 'yield']),
@@ -29,3 +32,11 @@ export const preserveHerbSchema = z.discriminatedUnion('method', [
 // Making a plant recipe (AdK S. 144): one Pflanzenkunde check for the whole batch
 export const craftHerbalSchema = z.object({ recipe: z.string().trim().min(1).max(80), amount: z.number().int().min(1).max(50), talent: z.string().max(40).optional(),
    check: z.object({ success: z.boolean() }) })
+
+// Taking a drug (AdK S. 301): the player's Zechen result and the three W20 of the poison check, or the full effect unchecked
+export const takeDrugSchema = z.object({
+   index: z.number().int().min(0), item: z.string().trim().min(1).max(160), mode: z.enum(['checks', 'full']),
+   zechen: z.object({ success: z.boolean(), quality: z.number().int().min(0).max(6) }).optional(),
+   poisonRolls: z.array(z.number().int().min(1).max(20)).length(3).optional(),
+})
+export const addictionCheckSchema = z.object({ drug: z.string().trim().min(1).max(80), roll: z.number().int().min(1).max(20).optional(), selfControl: z.boolean().optional() })

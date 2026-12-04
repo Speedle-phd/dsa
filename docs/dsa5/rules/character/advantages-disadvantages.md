@@ -161,6 +161,8 @@ Nachteile (S. 48–49):
 - Unfähig: the "best" die is the lowest number; on a tie the first one (user decision).
 - App choice, not a user decision: Schwacher Astralkörper takes the extra point only while AsP are left; it applies to every AsP spend (spell dialog and manual spend).
 - App choice, not a user decision: Waffenbegabung's repeated Bestätigungswurf replaces the first one.
+- English names (user decision, Dec 2026): entries without a verified official English name get plain app English in English mode, in the style of the existing ones (Hohe Astralkraft → High astral power, Immunität gegen Gift → Immunity to poison, Gebirgskundig → Mountain terrain, Attacke verbessern → Improve attack, Kraftfokus → Power focus). They are app translations, not official terms. Merkmale and traditions stay German (`magic/spells-and-rituals.md`). Stored names stay German.
+- Immunität gegen Gift/Krankheit: the book's poisons (S. 342) and diseases (RW S. 343–344, AdK S. 303–304) are suggestions with their Stufe; the server uses that Stufe when none is given (`entrySuggestions.ts`). Other subjects need the Stufe typed.
 
 ## Edge cases
 

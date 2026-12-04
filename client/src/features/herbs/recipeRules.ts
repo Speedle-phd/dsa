@@ -2,6 +2,7 @@ import type { EquipmentEntry } from '@/features/heroes/statsApi'
 import type { AventurianStoreItem } from '@/utils/aventurian_store'
 import { plantRecipeKinds, type Recipe, type RecipeKind } from './herbApi'
 import { isSpoiled, type ShelfLifeTables } from './shelfLifeRules'
+import { splitIngredients } from '@/features/heroes/alchemyRules'
 
 // Translation keys of the six recipe sections (AdK S. 145, 152, 154, 159, 172, 175)
 export const recipeKindLabels: Record<RecipeKind, string> = {
@@ -19,6 +20,7 @@ export function adkElixirItems(recipes: readonly Recipe[]): AventurianStoreItem[
          name: recipe.key, kind: 'elixir' as const, weight: 0, price: { silbertaler: 0 }, sourcePage: recipe.page, sourceBook: 'AdK' as const,
          alchemy: {
             laboratory: recipe.laboratory!, brewingDifficulty: recipe.difficulty!, ingredientCostPerLevel: recipe.costPerLevel!,
+            typicalIngredients: splitIngredients(recipe.ingredients),
             levels: recipe.summary?.qualities ?? Array.from({ length: 6 }, () => ({ de: `Siehe AdK S. ${recipe.page}.`, en: `See AdK p. ${recipe.page}.` })),
          },
       }))

@@ -1,28 +1,35 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Award, HeartCrack, HeartPulse, Minus, Plus } from 'lucide-react'
+import { Award, HeartCrack, HeartPulse, Minus, Plus, Thermometer } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { QuantityStepper } from '@/components/QuantityStepper'
 import { adjustHealth, getCombatReference, updateCombatSettings } from '@/features/heroes/combatApi'
 import { statusInfo } from '@/features/heroes/conditionInfo'
-import { updateExperience } from '@/features/heroes/statsApi'
+import { setFreeBrewing, updateExperience } from '@/features/heroes/statsApi'
 import { axiosInstance } from '@/axios/axios'
 import { useLanguageStore } from '@/locales/languageStore'
 import { t } from '@/locales/translation'
 import { getErrorMessage } from '@/utils/errorHandling'
 import { partiesKey, type PartyHero } from './partyApi'
+import type { BookRules } from '@/features/books/bookRules'
+import { infectDisease, useDiseaseReference } from '@/features/diseases/diseaseApi'
+import { diseaseAllowed } from '@/features/diseases/diseaseRules'
 
 const levels = ['—', 'I', 'II', 'III', 'IV']
 
 // Game effects the party GM may apply to an accepted hero (user decision, Nov 2026). The server checks the GM role
 // on the same endpoints the owner uses; AsP/KaP losses from the GM are plain losses (no casting surcharges).
-export function GmHeroActions({ hero, partyId }: { hero: PartyHero; partyId: string }) {
+export function GmHeroActions({ hero, partyId, rules }: { hero: PartyHero; partyId: string; rules: BookRules }) {
    const language = useLanguageStore((state) => state.language)
    const queryClient = useQueryClient()
    const statsId = hero.statsId ?? ''
    const [amount, setAmount] = useState(1)
    const [ap, setAp] = useState(10)
    const reference = useQuery({ queryKey: ['combat-reference'], queryFn: getCombatReference, staleTime: Infinity })
+   // Infecting the hero (user decision, Nov 2026): the GM picks the disease, the player rolls the disease check
+   const diseases = (useDiseaseReference().data?.diseases ?? []).filter((disease) => diseaseAllowed(disease, rules))
+   const [disease, setDisease] = useState('')
+   const chosenDisease = disease || diseases[0]?.key || ''
    const mutation = useMutation({
       mutationFn: (action: () => Promise<unknown>) => action(),
       onSuccess: () => void queryClient.invalidateQueries({ queryKey: [...partiesKey, partyId] }),
@@ -94,6 +101,27 @@ export function GmHeroActions({ hero, partyId }: { hero: PartyHero; partyId: str
             </label>)}
          </div>
       </fieldset>}
+
+      {diseases.length > 0 && <div className='gm-actions-row'>
+         <label className='gm-disease-pick'><span>{t('Disease', language)}</span>
+            <select value={chosenDisease} disabled={busy} onChange={(event) => setDisease(event.target.value)}>
+               {diseases.map((entry) => <option key={entry.key} value={entry.key}>{entry.name}</option>)}
+            </select></label>
+         <button className='quiet-button' type='button' disabled={busy || !chosenDisease}
+            onClick={() => run(() => infectDisease(statsId, { mode: 'pending', disease: chosenDisease }), 'Infected: the player rolls the disease check.')}>
+            <Thermometer size={15} aria-hidden='true' />{t('Infect', language)}</button>
+      </div>}
+
+      {/* REMINDER #3 (user decision, Nov 2026): the GM waives the ingredient cost of this hero's brews */}
+      <label className='regen-toggle'>
+         <input type='checkbox' checked={hero.freeBrewing ?? false} disabled={busy}
+            onChange={(event) => {
+               const free = event.target.checked
+               run(() => setFreeBrewing(statsId, free), free ? 'Free brewing granted.' : 'Free brewing ended.')
+            }} />
+         <span><strong>{t('Free brewing', language)}</strong>
+            <small>{t('This hero brews without paying for ingredients; lab, recipe, AsP and the Alraune are still needed.', language)}</small></span>
+      </label>
 
       <div className='gm-actions-row'>
          <span>{t('Award AP', language)}</span>

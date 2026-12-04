@@ -17,7 +17,8 @@ export type SpeciesDefinition = {
    choice: { value: number; options: TalentAttribute[] }
    // Entries included in the species AP; the advantages count toward the 80 AP limit (S. 91)
    automatic: { advantages: string[]; disadvantages: string[]; advantageAp: number }
-   // "Dringend empfohlen": choose them or agree with the GM why not (S. 91, 94)
+   // "Dringend empfohlen": choose them or agree with the GM why not (S. 91, 94). Written as the hero stores the entry:
+   // talent keys in lower case, "Immunität gegen Tulmadron" (S. 94) is Immunität gegen Gift (Tulmadron) (S. 167)
    recommended: string[]
    cultures: string[]
 }
@@ -33,7 +34,7 @@ export const speciesCatalog: SpeciesDefinition[] = [
    { key: 'Elf', page: 91, ap: 18, health: 2, soulPower: -4, toughness: -6, speed: 8, attributeMax: { intuition: 1, dexterity: 1 },
       choice: { value: -2, options: ['wisdom', 'strength'] },
       automatic: { advantages: ['Zauberer', 'Zweistimmiger Gesang'], disadvantages: [], advantageAp: 30 },
-      recommended: ['Altersresistenz', 'Dunkelsicht I', 'Nichtschläfer', 'Sensibler Geruchssinn', 'Unfähig (Zechen)'],
+      recommended: ['Altersresistenz', 'Dunkelsicht I', 'Nichtschläfer', 'Sensibler Geruchssinn', 'Unfähig (zechen)'],
       cultures: ['Auelfen', 'Firnelfen', 'Waldelfen'] },
    { key: 'Halbelf', page: 92, ap: 0, health: 5, soulPower: -4, toughness: -6, speed: 8, attributeMax: {}, choice: { value: 1, options: allAttributes },
       automatic: { advantages: [], disadvantages: [], advantageAp: 0 }, recommended: [],
@@ -41,7 +42,7 @@ export const speciesCatalog: SpeciesDefinition[] = [
    { key: 'Zwerg', page: 93, ap: 61, health: 8, soulPower: -4, toughness: -4, speed: 6, attributeMax: { constitution: 1, strength: 1 },
       choice: { value: -2, options: ['charisma', 'dexterity'] },
       automatic: { advantages: [], disadvantages: [], advantageAp: 0 },
-      recommended: ['Dunkelsicht I', 'Immunität gegen Tulmadron', 'Unfähig (Schwimmen)'],
+      recommended: ['Dunkelsicht I', 'Immunität gegen Gift (Tulmadron)', 'Unfähig (schwimmen)'],
       cultures: ['Ambosszwerge', 'Brillantzwerge', 'Erzzwerge', 'Hügelzwerge'] },
 ]
 export const speciesFor = (key: string | null | undefined) => speciesCatalog.find((entry) => entry.key === key) ?? null

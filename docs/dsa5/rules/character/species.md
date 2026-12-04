@@ -18,7 +18,7 @@ source: DSA5 Regelwerk, S. 40, 87–94
 | Halbelf | 0  | 5  | −4 | −6 | 8  | +1 on one attribute of choice | – | Andergast, Auelfen, Bornland, Firnelfen, Horasreich, Mittelreich, Nivesen, Nordaventurien, Nostria, Svellttal, Thorwal, Waldelfen | 92 |
 | Zwerg   | 61 | 8  | −4 | −4 | 6  | KO +1, KK +1; CH **or** GE −2 | – | Ambosszwerge, Brillantzwerge, Erzzwerge, Hügelzwerge | 93 |
 
-Strongly recommended: Elf — Altersresistenz, Dunkelsicht I, Nichtschläfer, Sensibler Geruchssinn, Unfähig (Zechen) (S. 91); Zwerg — Dunkelsicht I, Immunität gegen Tulmadron, Unfähig (Schwimmen) (S. 94).
+Strongly recommended: Elf — Altersresistenz, Dunkelsicht I, Nichtschläfer, Sensibler Geruchssinn, Unfähig (Zechen) (S. 91); Zwerg — Dunkelsicht I, Immunität gegen Tulmadron, Unfähig (Schwimmen) (S. 94). The app stores them as the hero's entries are named: talent keys in lower case (`Unfähig (zechen)`, `Unfähig (schwimmen)`), and "Immunität gegen Tulmadron" is the advantage Immunität gegen Gift (Tulmadron) (S. 167; Tulmadron is a mineral poison, Stufe 4, S. 346).
 
 Human peoples and their usual cultures (S. 89): Mittelländer, Nivesen, Norbarden, Thorwaler, Tulamiden, Waldmenschen, Utulus. Together they cover all 19 human cultures, so the app does not filter human cultures by people.
 

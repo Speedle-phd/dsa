@@ -19,6 +19,13 @@ Follow [responsive instructions](responsive.instructions.md) for layout. These a
 - Long pages get section links: `SectionNav` (`components/SectionNav.tsx`) finds every top-level `.overview-section` (label = its first h2/h3/summary without the ⓘ tooltip) or explicit `data-nav-label` targets (e.g. talent groups, store categories) and marks the section in view. Wide screens (≥ 1100px): sticky rail beside the content (`.hero-tab-layout` / `.section-layout`); smaller: sticky chip row under the tab bar. Hidden with fewer than three sections. New cards appear in it automatically; give a section a `data-nav-label` when its heading is missing or too long.
 - The sticky tab bar publishes its height as `--sticky-offset`; jump targets use `scroll-margin-top` from it. Anything else sticky below the tab bar must stack under that offset.
 
+## Motion (Dec 2026)
+
+- CSS only (no animation library): `transform`/`opacity`, `@starting-style` for entries, `grid-template-rows` only for accordions. Curves are the tokens `--ease-out` (entering, changing) and `--ease-in-out` (moving on screen); UI durations 160–300 ms. Nothing animates on typing or other high-frequency actions.
+- Settings → Animations (`components/motionSettings.ts`, per browser, key `dsa5.motion`) sets `data-motion='off'` on `<html>`, which ends every transition and animation at once (rule at the end of `index.css`). Each new animation also gets a `prefers-reduced-motion` variant that keeps the fade and drops the movement. Dice have their own "Quick rolls" switch.
+- Hover effects go inside `@media (hover: hover) and (pointer: fine)`.
+- Example: the creation entry picker (`features/creation/EntryPicker.tsx`): sliding category indicator, AP budget bars (`scaleX`), rows that open in place, chosen entries sliding in.
+
 ## Values and modifiers
 
 - Show modified values with `CheckValue` / `ModifiedValue`. The effective value is a soft tinted pill (`.check-modifier`: red = harder, green = easier); the base value beside it is muted. Never style modifiers with heavy borders or per-screen variants.
@@ -33,7 +40,7 @@ Follow [responsive instructions](responsive.instructions.md) for layout. These a
 - Reuse the roll building blocks: 3W20 checks → `ProbeDialog` (talents, spells, companions; `attributes`, optional `check`, `fate`); single W20 with Bestätigungswurf → `rollD20` (`d20.ts`); Schip actions → `FateActions.tsx` (`FateD20Actions`, `FateDamageReroll`, `FateRoundActions`) with `useFatePoint` (`fate.ts`). Reroll advantages come from `RollEffect.reroll`: Begabung/Unfähig in `ProbeDialog`, Waffenbegabung via `ConfirmationReroll`. AsP spends go through `useManaSpend` (`magicApi.ts`) so Schwacher Astralkörper and Lästige Mindergeister apply.
 - Colour dice so they map to what they test: red/blue/green = 1st/2nd/3rd attribute (S. 22). For other rolls use one colour per purpose (attack red, defense blue, damage gold).
 - Persist only what the rules change (LeP, AsP, KaP, Schips) on the server. Roll mirrors on the client are UX only.
-- Rules left to the GM (retry penalties, optional rules) are offered as visible toggles or buttons, never applied automatically. Remember an optional-rule choice per browser (localStorage, wrapped in try/catch).
+- Rules left to the GM (retry penalties) are offered as visible toggles or buttons, never applied automatically. Optional rules of a book are switches in the game-world card (`bookRules.ts`, GM per party, solo hero in the settings; user decision, Dec 2026); dialogs show them read-only with `OptionalRuleNotes`, never their own toggle.
 
 ## Choices and toggles
 

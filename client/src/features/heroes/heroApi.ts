@@ -32,10 +32,12 @@ export type Hero = {
    background?: string
    biography?: string
    familyTree?: FamilyTree
+   // Created with "GM approved": the rule points the GM waived (message templates like the creation's open points)
+   creationApproval?: { approvedAt: string; points: Array<{ message: string; values?: Record<string, string | number> }> }
    status: HeroStatus
 }
 
-export type HeroInput = Omit<Hero, '_id'>
+export type HeroInput = Omit<Hero, '_id' | 'creationApproval'>
 
 export async function getHeroes() {
    const response = await axiosInstance.get<{ chars: Hero[] }>('/api/chars')

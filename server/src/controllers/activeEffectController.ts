@@ -12,6 +12,7 @@ import { abilityEffectSpec, conditionsAfterEffect } from '@/utils/abilityEffects
 import { buildStatResponse } from '@/views/statsView'
 import { bookContext } from '@/utils/bookContext'
 import { isSpoiled } from '@/utils/herbs/shelfLife'
+import { belmartTaken, purpurmohnTaken } from './diseaseController'
 
 export function viewEffect(effect: IActiveEffectDocument) {
    const values = effect.toObject().values ?? {}
@@ -58,7 +59,7 @@ export async function consumeItemController(req: Request, res: Response) {
    }
    const consumable = consumableFor(entry.item, entry.quality, input.weapon)
    if (!consumable) throw new BadRequestError('This item has no consumable rule effect.')
-   const outcome: { kind: string; amount?: number; cured?: boolean } = { kind: consumable.kind }
+   const outcome: { kind: string; amount?: number; cured?: boolean; belmart?: unknown; purpurmohn?: unknown } = { kind: consumable.kind }
 
    if (consumable.kind === 'heal' || consumable.kind === 'mana') {
       const amount = diceTotal(consumable.dice, input.rolls)
@@ -101,6 +102,14 @@ export async function consumeItemController(req: Request, res: Response) {
          await createEffect(stat._id, userId, consumable.effect)
          if (consumable.effect.setsStatus) stat.statuses = normalizeStatuses([...(stat.statuses ?? []), consumable.effect.setsStatus])
       }
+   }
+
+   // Plants that start diseases (AdK S. 19, 302–303; user decision, Nov 2026): Belmart pauses diseases and may bring
+   // Belmartfieber, Purpurmohn may addict (Purpursucht) with the Sucht rules on
+   if (entry.herb && (entry.item === 'Belmart' || entry.item === 'Purpurmohn')) {
+      const context = await bookContext(stat)
+      if (entry.item === 'Belmart' && context.rules.adk) outcome.belmart = await belmartTaken(stat, context.rules, context.calendarDay)
+      if (entry.item === 'Purpurmohn' && context.rules.addiction) outcome.purpurmohn = await purpurmohnTaken(stat, context.calendarDay)
    }
 
    const next = equipment.flatMap((item, index) => index !== input.index ? [item] : item.amount > 1 ? [{ ...item, amount: item.amount - 1 }] : [])

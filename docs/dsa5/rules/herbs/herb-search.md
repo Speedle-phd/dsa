@@ -47,7 +47,11 @@ source: Archiv der Kräuter (AdK), S. 261–266 (distribution table), S. 275–2
   - **Table cells with two values** ("5 (Aranien), sonst 4", "2 (Wüste), 1 (Rand)") count with the first value.
   - **Corrected rows**: Finage and Orazal print only 7 of 8 values in the table; their rows come from the plant pages (S. 44, 88).
   - Herb finds are kept for a day (TTL), like GM check requests.
-  - Kräutersuche in Regionen (Fokusregel II, S. 278–281) is not built; its switch stays disabled.
+  - **Kräutersuche in Regionen** (Fokusregel II, S. 278–281, built Dec 2026; user decision: build it):
+    - Table `utils/herbs/searchRegions.ts`: 8 landscape types → 25 regions → subregions with modifiers, transcribed from the rendered pages (the text extraction loses the hierarchy; some regions continue across columns and pages).
+    - The herb search and the GM's location pick a region and optionally a subregion; the most specific modifier replaces the landscape's (S. 279). Which plants grow there still follows the landscape type (the book has no per-region plant table).
+    - Book discrepancy: Grasländer, Heiden und Steppen is ±0 on S. 277 and −1 on S. 279. App choice: without a region the S. 277 value applies; with a region its own modifier replaces it anyway. Pinned in `searchRegions.test.ts`.
+    - The server checks that a sent region/subregion belongs to the landscape and that the rule is on; the stored location drops a region that no longer fits its landscape.
 
 ## Code
 

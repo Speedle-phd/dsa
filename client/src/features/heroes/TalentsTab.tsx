@@ -23,7 +23,9 @@ import { TalentProbeDialog } from './TalentProbeDialog'
 import { talentDetails } from './talentDetails'
 import { applicationLabel } from './talentApplicationGlosses'
 import { hardestRoutineModifier } from './skillCheck'
-import { useTalentOptions, useTalentProbe } from './talentOptions'
+import { useTalentProbe } from './talentOptions'
+import { useOptionalRules } from '@/features/books/bookApi'
+import { OptionalRuleNotes } from '@/features/books/OptionalRuleNotes'
 import { ExtendedChecks } from './ExtendedChecks'
 import {
    attributeLabels,
@@ -45,8 +47,7 @@ function burdenLabelKey(level: BurdenLevel) {
 }
 
 // source: DSA5 Regelwerk, S. 184–185 (routine FP and the hardest modifier that still allows a routine check)
-function RoutineCell({ attributes, value, language }: { attributes: number[]; value: number; language: 'de' | 'en' }) {
-   const trade = useTalentOptions((state) => state.routineTrade)
+function RoutineCell({ attributes, value, language, trade }: { attributes: number[]; value: number; language: 'de' | 'en'; trade: boolean }) {
    const hardest = hardestRoutineModifier(attributes, value, trade)
    if (hardest === null) return <span title={t(attributes.some((attribute) => attribute < 13) && !trade
       ? 'Routine needs 13 or more in every probe attribute.' : 'FW too low for a routine check at this modifier.', language)}>—</span>
@@ -81,7 +82,8 @@ function TalentRow({
    const [isEditingNote, setIsEditingNote] = useState(false)
    const [noteDraft, setNoteDraft] = useState(entry?.notes ?? '')
    const [isRolling, setIsRolling] = useState(false)
-   const probe = useTalentProbe(talent)
+   const probe = useTalentProbe(talent, stats)
+   const trade = useOptionalRules(stats._id).routineTrade
 
    function startEditing() {
       setNoteDraft(entry?.notes ?? '')
@@ -128,7 +130,7 @@ function TalentRow({
                   spendAP={spendAP} pending={isLevelingUp} onChange={(target) => onLevelUp({ key: talent.key, value: target })} />
             </div>
          </td>
-         <td data-label={t('RPr', language)}><RoutineCell attributes={probe.map((attr) => stats[attr])} value={value} language={language} /></td>
+         <td data-label={t('RPr', language)}><RoutineCell attributes={probe.map((attr) => stats[attr])} value={value} language={language} trade={trade} /></td>
          <td
             className='talent-notes-cell'
             data-label={t('Anmerkung', language)}
@@ -283,16 +285,6 @@ function TalentInfo({ talent, language }: { talent: TalentDefinition; language: 
    </Tooltip>
 }
 
-function TalentOptionToggles({ language }: { language: 'de' | 'en' }) {
-   const { routineTrade, groupProbe, set } = useTalentOptions()
-   return <div className='talent-options'>
-      <label><input type='checkbox' checked={groupProbe} onChange={(event) => set({ groupProbe: event.target.checked })} />
-         {t('Optional rule: Talentgruppenprobe (one probe per talent group)', language)} <small>{t('S.', language)} 184</small></label>
-      <label><input type='checkbox' checked={routineTrade} onChange={(event) => set({ routineTrade: event.target.checked })} />
-         {t('Optional rule: routine with attributes below 13 (+3 FW per missing point)', language)} <small>{t('S.', language)} 185</small></label>
-   </div>
-}
-
 export function TalentsTab({ hero }: { hero: Hero }) {
    const language = useLanguageStore((state) => state.language)
    const queryClient = useQueryClient()
@@ -370,7 +362,7 @@ export function TalentsTab({ hero }: { hero: Hero }) {
                )}
                {' '}{t('Talent modifiers change all three attribute targets, not FW.', language)}
             </p>
-            <TalentOptionToggles language={language} />
+            <OptionalRuleNotes statsId={stats._id} rules={['talentGroupProbe', 'routineTrade']} />
             {talentCategories.map((category) => (
                <div className='talent-category' key={category} data-nav-label={t(talentCategoryLabels[category], language)}>
                   <h3 id={`talent-category-${category}`}>{t(talentCategoryLabels[category], language)}</h3>

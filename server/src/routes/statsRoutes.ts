@@ -1,5 +1,5 @@
-import { brewElixir } from '@/controllers/alchemyController'
-import { brewElixirSchema } from '@/validations/alchemyValidation'
+import { brewElixir, setFreeBrewing } from '@/controllers/alchemyController'
+import { brewElixirSchema, freeBrewingSchema } from '@/validations/alchemyValidation'
 import { addArtifact, artifactAction, createArtifact, getArtifacts, updateArtifact } from '@/controllers/artifactController'
 import { artifactActionSchema, artifactFieldsSchema, createArtifactSchema, updateArtifactSchema } from '@/validations/artifactValidation'
 import { Router } from 'express'
@@ -48,10 +48,17 @@ import { addSummonSchema, summonActionSchema } from '@/validations/summonValidat
 import {
    companionAddSchema, companionRemoveSchema, companionResourcesSchema, companionTrickSchema, companionUpdateSchema,
 } from '@/validations/companionValidation'
-import { getBookContext, getHerbReference, updateBookSettings } from '@/controllers/bookController'
+import { getBookContext, getHerbReference, getLandscapeReference, updateBookSettings } from '@/controllers/bookController'
 import { searchHerbs } from '@/controllers/herbSearchController'
-import { craftHerbalSchema, herbSearchSchema, preserveHerbSchema } from '@/validations/herbSearchValidation'
+import { addictionCheckSchema, craftHerbalSchema, herbSearchSchema, preserveHerbSchema, takeDrugSchema } from '@/validations/herbSearchValidation'
+import { addictionCheck, takeDrug } from '@/controllers/drugController'
+import { diseaseAction, getDiseaseReference, getDiseases, infect, removeDisease } from '@/controllers/diseaseController'
+import { diseaseActionSchema, infectSchema } from '@/validations/diseaseValidation'
+import { createHomunculus, homunculusBath, homunculusDecay } from '@/controllers/homunculusController'
+import { createHomunculusSchema, homunculusBathSchema, homunculusDecaySchema } from '@/validations/homunculusValidation'
 import { craftHerbal, preserveHerb } from '@/controllers/herbItemController'
+import { woodenArtefact } from '@/controllers/woodenArtefactController'
+import { woodenArtefactSchema } from '@/validations/woodenArtefactValidation'
 import { bookSettingsSchema } from '@/validations/bookValidation'
 import { adjustMana, changePermanentMana, changeSpell, changeTrick, getMagicReference, removeSpell, removeTrick, updateMagicSettings, updateSpellNotes } from '@/controllers/magicController'
 import { magicRemoveSchema, magicSettingsSchema, manaAdjustmentSchema, permanentManaSchema, spellChangeSchema, spellNotesSchema } from '@/validations/magicValidation'
@@ -107,9 +114,23 @@ router.put('/magic-settings/:id', validateRequest(magicSettingsSchema), updateMa
 // Book rules and in-game date that apply to the hero (its party's, or its own without a party)
 router.get('/book-context/:id', getBookContext)
 router.get('/herb-reference', getHerbReference)
+router.get('/landscape-reference', getLandscapeReference)
+router.get('/disease-reference', getDiseaseReference)
 router.post('/herb-search/:id', validateRequest(herbSearchSchema), searchHerbs)
 router.post('/preserve-herb/:id', validateRequest(preserveHerbSchema), preserveHerb)
 router.post('/craft-herbal/:id', validateRequest(craftHerbalSchema), craftHerbal)
+router.post('/wooden-artefact/:id', validateRequest(woodenArtefactSchema), woodenArtefact)
+router.post('/take-drug/:id', validateRequest(takeDrugSchema), takeDrug)
+router.post('/addiction-check/:id', validateRequest(addictionCheckSchema), addictionCheck)
+// Diseases (RW S. 343–344, AdK S. 302–304): list, infect (owner or party GM), actions of the owner, end (owner or GM)
+router.get('/diseases/:id', getDiseases)
+router.post('/diseases/:id', validateRequest(infectSchema), infect)
+router.post('/diseases/:id/:diseaseId', validateRequest(diseaseActionSchema), diseaseAction)
+router.delete('/diseases/:id/:diseaseId', removeDisease)
+// Alrauniger Homunculus (AdK S. 241–247): creation brew, blood bath, weekly decay
+router.post('/homunculus/:id', validateRequest(createHomunculusSchema), createHomunculus)
+router.post('/homunculus-bath/:id', validateRequest(homunculusBathSchema), homunculusBath)
+router.post('/homunculus-decay/:id', validateRequest(homunculusDecaySchema), homunculusDecay)
 router.put('/book-settings/:id', validateRequest(bookSettingsSchema), updateBookSettings)
 router.put('/adjust-mana/:id', validateRequest(manaAdjustmentSchema), adjustMana)
 router.put('/permanent-mana/:id', validateRequest(permanentManaSchema), changePermanentMana)
@@ -179,6 +200,7 @@ router.put('/update-artifact/:id', validateRequest(updateArtifactSchema), update
 router.put('/artifact-action/:id', validateRequest(artifactActionSchema), artifactAction)
 router.put('/create-artifact/:id', validateRequest(createArtifactSchema), createArtifact)
 router.put('/brew-elixir/:id', validateRequest(brewElixirSchema), brewElixir)
+router.put('/free-brewing/:id', validateRequest(freeBrewingSchema), setFreeBrewing)
 router.put('/purchase-service/:id', validateRequest(purchaseServiceSchema), purchaseServiceController)
 router.put(
    '/purchase-additional-vital-resources/:id',

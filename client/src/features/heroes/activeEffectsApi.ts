@@ -43,7 +43,12 @@ export type ActiveEffect = {
    createdAt: string
 }
 export type ConsumeInput = { index: number; item: string; rolls?: number[]; weapon?: string; cure?: boolean; confirmWeaker?: boolean }
-export type ConsumeOutcome = { kind: 'heal' | 'mana' | 'antidote' | 'effect' | 'info'; amount?: number; cured?: boolean }
+export type ConsumeOutcome = {
+   kind: 'heal' | 'mana' | 'antidote' | 'effect' | 'info'; amount?: number; cured?: boolean
+   // Plants that start diseases (AdK S. 19, 302–303; server diseaseController.ts)
+   belmart?: { paused: number; blocked: boolean; dosesThisWeek: number | null; roll: number | null; fever: boolean }
+   purpurmohn?: { rolls: number[]; addicted: boolean }
+}
 
 export const activeEffectsKey = (statsId: string | undefined) => ['active-effects', statsId]
 

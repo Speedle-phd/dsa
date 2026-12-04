@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { aventurianStore } from '../../../client/src/utils/aventurian_store'
-import { analysisModifier, bestLaboratory, brewedQuality, brewPlan, brewRecipe, elixirRecipes, laboratoryModifier } from './alchemy'
+import { analysisModifier, bestLaboratory, brewedQuality, brewPlan, brewRecipe, elixirRecipes, ingredientValue, isTypicalIngredient, laboratoryModifier, splitIngredients } from './alchemy'
 
 describe('Alchemy (S. 270–274)', () => {
    it('mirrors the store’s Alchimica data', () => {
@@ -8,9 +8,37 @@ describe('Alchemy (S. 270–274)', () => {
          expect(elixirRecipes[item.name]).toEqual({
             // The store text says Alchimistenlabor (S. 274), the lab item is sold as Alchemistenlabor.
             laboratory: item.alchemy!.laboratory.replace('Alchimistenlabor', 'Alchemistenlabor'), difficulty: item.alchemy!.brewingDifficulty, costPerLevel: item.alchemy!.ingredientCostPerLevel,
+            ingredients: item.alchemy!.typicalIngredients,
          })
       }
       expect(Object.keys(elixirRecipes)).toHaveLength(aventurianStore.Alchimica.length)
+   })
+   it('typical ingredients (S. 272–274): owned items match by word start, short names never', () => {
+      const healing = elixirRecipes.Heiltrank.ingredients
+      expect(isTypicalIngredient(healing, 'Wirselkraut')).toBe(true)
+      expect(isTypicalIngredient(healing, 'Einbeere')).toBe(true)
+      expect(isTypicalIngredient(healing, 'Gulmond')).toBe(false)
+      expect(isTypicalIngredient(elixirRecipes.Zaubertrank.ingredients, 'Alraune')).toBe(true)
+      expect(isTypicalIngredient(elixirRecipes.Antidot.ingredients, 'Belmart')).toBe(true)
+      expect(isTypicalIngredient(elixirRecipes.Verwandlungselixier.ingredients, 'Morgendorn')).toBe(true)
+      expect(isTypicalIngredient(elixirRecipes.Verwandlungselixier.ingredients, 'Ei')).toBe(false)
+      expect(splitIngredients('Joruga mit Gulmond oder Traschbart, Wasser')).toEqual(['Joruga', 'Gulmond', 'Traschbart', 'Wasser'])
+      expect(splitIngredients(null)).toEqual([])
+   })
+   it('owned ingredients pay their store value toward the level cost (Wirselkraut 2 / 2.2 S, RW S. 346)', () => {
+      expect(ingredientValue('Wirselkraut', 'raw')).toBe(2)
+      expect(ingredientValue('Wirselkraut', 'preserved')).toBe(2.2)
+      expect(ingredientValue('Wirselkraut')).toBe(2.2)
+      expect(ingredientValue('Achat')).toBeNull()
+      expect(brewPlan({ elixir: 'Heiltrank', level: 3, asp: 0, laboratory: 'Hexenküche' }).ingredientCost).toBe(120)
+      expect(brewPlan({ elixir: 'Heiltrank', level: 3, asp: 0, laboratory: 'Hexenküche', ownedValue: 2.2 }).ingredientCost).toBe(117.8)
+      expect(brewPlan({ elixir: 'Heiltrank', level: 1, asp: 0, laboratory: 'Hexenküche', ownedValue: 50 }).ingredientCost).toBe(0)
+      // Äquivalenzlehre first (−20 % of 120 = 96), then the owned value
+      expect(brewPlan({ elixir: 'Heiltrank', level: 3, asp: 0, laboratory: 'Hexenküche', substitution: 2, ownedValue: 6 }).ingredientCost).toBe(90)
+   })
+   it('Rowena (S. 271): 12 FP would be QS 4; level-4 ingredients cap it at 4, level 1 at 1', () => {
+      expect(brewedQuality(4, 4)).toBe(4)
+      expect(brewedQuality(6, 1)).toBe(1)
    })
    it('rates laboratories', () => {
       expect(bestLaboratory(['Seil', 'Hexenküche', 'Archaisches Labor'])).toBe('Hexenküche')

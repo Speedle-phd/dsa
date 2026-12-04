@@ -10,6 +10,7 @@ import { NotFoundError, UnauthorizedError } from '@/utils/appError'
 import { buildCharResponse, buildCharsResponse } from '@/views/charView'
 import { Artifact } from '@/models/artifact.model'
 import { ActiveEffect } from '@/models/activeEffect.model'
+import { Disease } from '@/models/disease.model'
 
 async function ensureCharacterStats(userId: string, charId: unknown) {
    await Stats.findOneAndUpdate(
@@ -108,6 +109,7 @@ export async function deleteCharacter(req: Request, res: Response) {
          Summon.deleteMany({ userId: req.user._id, statsId: stat._id }),
          Artifact.deleteMany({ userId: req.user._id, statsId: stat._id }),
          ActiveEffect.deleteMany({ userId: req.user._id, statsId: stat._id }),
+         Disease.deleteMany({ userId: req.user._id, statsId: stat._id }),
       ] : []),
       removeHeroFromParties(char._id),
    ])

@@ -1,7 +1,7 @@
 import { advancementCost } from '../advancement'
 import { calcBaseAttributes } from '../baseAttributes'
-import { characterEntryCatalog, type EntryCategory, type EntrySelection } from '../characterEntryCatalog'
-import { entryName, quoteEntry, type EntryState } from '../characterEntryRules'
+import { characterEntryCatalog, entryRomans, type EntryCategory, type EntrySelection } from '../characterEntryCatalog'
+import { entryName, quoteEntry, selectionFromEntry, type EntryState } from '../characterEntryRules'
 import { combatAbilities, combatTechniques } from '../combatRules'
 import { energyMaximum, healthMaximum } from '../energyRules'
 import { entryValueBonus } from '../entryDerivedValues'
@@ -44,6 +44,8 @@ export type CreationDraftData = {
    // Combat special abilities bought besides the profession package (S. 51–55); levels are separate keys ("Finte II")
    combatAbilities?: string[]
    approvals: string[]
+   // "GM approved" on the Finish step (user decision, Nov 2026): the GM waives every rule point except the AP account
+   gmApproved?: boolean
    name: string
    sex: 'male' | 'female' | 'other'
    age: number | null
@@ -78,6 +80,26 @@ export type CreationLedger = {
    derived: Record<'health' | 'mana' | 'karma' | 'soulPower' | 'toughness' | 'dodge' | 'initiative' | 'speed' | 'fatePoints', { value: number; parts: DerivedPart[] }>
    violations: CreationIssue[]
    warnings: CreationWarning[]
+   // The species' strongly recommended entries (S. 91, 94): whether the hero has each, and the selection that adds it
+   recommended: Array<{ name: string; chosen: boolean; selection: EntrySelection | null }>
+   // What still stops "Create hero": every violation, or with GM approval only the unwaivable ones; `waived` = the rest
+   blocking: CreationIssue[]
+   waived: CreationIssue[]
+}
+
+// A recommended entry is there when the hero has it, also with a subject or at a higher level: Dunkelsicht II includes
+// the recommended Dunkelsicht I (S. 94; app choice, not a user decision)
+function meetsRecommendation(owned: string, recommended: string) {
+   if (owned === recommended || owned.startsWith(`${recommended} `)) return true
+   const want = /^(.*) ([IVX]+)$/.exec(recommended), have = /^(.*) ([IVX]+)$/.exec(owned)
+   return Boolean(want && have && want[1] === have[1] && entryRomans.indexOf(have[2]) >= entryRomans.indexOf(want[2]))
+}
+
+// GM approval at the finish (user decision, Nov 2026) waives rule points but not the AP account (negative, or more than
+// 10 AP left, S. 38, 56). App choice: a hero also needs species, culture and a name, and entries unknown to the catalog
+// cannot be turned into a hero, so these stay blocking too.
+export function waivable(issue: CreationIssue) {
+   return !['balance', 'species', 'culture', 'name'].includes(issue.key) && issue.message !== 'Unknown entry: {name}.'
 }
 
 const roundHalfUp = (value: number) => Math.floor(value + 0.5)
@@ -101,7 +123,7 @@ export function emptyDraft(level: ExperienceLevel = 'Erfahren'): CreationDraftDa
       level, species: null, speciesChoice: null, culture: null, culturePackage: false, language: null, script: null, localKnowledge: '',
       attributes: Object.fromEntries(attributeKeys.map((key) => [key, creationLimits.attributeStart])) as Record<TalentAttribute, number>,
       profession: { kind: 'none' }, entries: [], talents: {}, techniques: {}, spells: {}, tricks: [], liturgies: {}, blessings: [], combatAbilities: [], approvals: [],
-      name: '', sex: 'other', age: null, background: '',
+      gmApproved: false, name: '', sex: 'other', age: null, background: '',
    }
 }
 
@@ -198,6 +220,7 @@ export function creationLedger(draft: CreationDraftData): CreationLedger {
    }
 
    // Entries (S. 46–49, 51–55, 162): quoted one level at a time against all other entries
+   const recommendedFor = (name: string) => species?.recommended.includes(name) ?? false
    const named = draft.entries.map((selection) => {
       const catalog = characterEntryCatalog.find((entry) => entry.category === selection.category && entry.key === selection.catalogKey)
       return { selection, catalog, name: catalog ? entryName(catalog, selection) : selection.catalogKey }
@@ -242,7 +265,8 @@ export function creationLedger(draft: CreationDraftData): CreationLedger {
             const quote = quoteEntry(state, { ...selection, level }, selection.category === 'disadvantages' ? 'record' : 'purchase')
             ap += quote.ap
             for (const problem of quote.problems) if (!ignoredProblems.has(problem) && !problem.startsWith('Already recorded')) problems.add(problem)
-            if (level === levels && quote.approval) warn({ section, key: `entry:${name}`, message: 'GM approval: {name}', values: { name } })
+            // The book recommends this entry for the species (S. 91, 94), which is what its approval asks for
+            if (level === levels && quote.approval && !recommendedFor(name)) warn({ section, key: `entry:${name}`, message: 'GM approval: {name}', values: { name } })
          }
       } catch (error) {
          problems.add(error instanceof Error ? error.message : String(error))
@@ -330,9 +354,13 @@ export function creationLedger(draft: CreationDraftData): CreationLedger {
       return { key, ap, problems }
    })
 
-   for (const recommended of species?.recommended ?? []) {
-      if (![...owned('advantages'), ...owned('disadvantages')].some((name) => name === recommended || name.startsWith(`${recommended} `)))
-         warn({ section: 'entries', key: `recommended:${recommended}`, message: 'Strongly recommended for the species: {name}; skip it only with the GM (S. 91, 94).', values: { name: recommended } })
+   const recommended = (species?.recommended ?? []).map((name) => ({
+      name, chosen: [...owned('advantages'), ...owned('disadvantages')].some((owned) => meetsRecommendation(owned, name)),
+      selection: selectionFromEntry('advantages', name) ?? selectionFromEntry('disadvantages', name) ?? null,
+   }))
+   for (const { name, chosen } of recommended) {
+      if (!chosen)
+         warn({ section: 'entries', key: `recommended:${name}`, message: 'Strongly recommended for the species: {name}; skip it only with the GM (S. 91, 94).', values: { name } })
    }
 
    // Caps on the final values (S. 39): EG maximum and highest attribute + 2
@@ -477,7 +505,11 @@ export function creationLedger(draft: CreationDraftData): CreationLedger {
          advantageAp: creationLimits.advantageAp, disadvantageAp: creationLimits.disadvantageAp },
       usage: { attributeSum, advantageAp, disadvantageAp, spells: spellCount, liturgies: liturgyCount },
       liturgies: liturgyRows, combatAbilities: combatRows,
-      packageTalents, talents, techniques, spells, entries, granted, derived, violations, warnings,
+      packageTalents, talents, techniques, spells, entries, granted, derived, violations, warnings, recommended,
+      blocking: draft.gmApproved ? violations.filter((issue) => !waivable(issue)) : violations,
+      // An unapproved unusual choice reads "Unusual choice: …" once the GM approves the whole hero
+      waived: draft.gmApproved ? violations.filter(waivable).map((issue) =>
+         issue.key.startsWith('approval:') ? { ...issue, message: 'Unusual choice: {name}' } : issue) : [],
       profession: profession ? { key: profession.profession.key, variant: profession.variant?.key ?? null, ap: profession.ap,
          languageBudget: profession.profession.languageBudget, budgetUsed, budgetIncludesScripts: profession.profession.budgetIncludesScripts,
          curseBudget: profession.curseBudget, curseUsed } : null,

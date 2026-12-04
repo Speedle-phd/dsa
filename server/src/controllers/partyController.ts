@@ -10,6 +10,9 @@ import { toRuleShape } from '@/utils/partyAccess'
 import { canViewParty, canViewSheet, heroIsTaken, partyRole } from '@/utils/partyRules'
 import { syncResources } from '@/utils/statsPersistence'
 import { applyCalendarAction, storedBookRules, type BookRules, type CalendarAction } from '@/utils/bookRules'
+import { normalizeLocation, type HeroLocation } from '@/utils/herbs/location'
+import { soberOnNewDay } from './drugController'
+import { diseasesOnNewDay } from './diseaseController'
 import { inviteCode as inviteCodeSchema, objectId } from '@/validations/partyValidation'
 import { buildCharResponse } from '@/views/charView'
 import { partySummaryView, partyView, type HeroLookup } from '@/views/partyView'
@@ -136,7 +139,23 @@ export async function updatePartyCalendar(req: Request, res: Response) {
    const { party, viewerId } = await gmParty(req)
    const next = applyCalendarAction(party.calendarDay, req.body as CalendarAction)
    if ('error' in next) throw new BadRequestError(next.error)
+   const newDay = next.day !== null && party.calendarDay !== null && party.calendarDay !== undefined && next.day > party.calendarDay
    party.calendarDay = next.day
+   await party.save()
+   // A new in-game day ends Berauscht for the party's heroes (AdK S. 301; user decision, Nov 2026)
+   const heroes = party.members.filter((member) => member.state === 'accepted').map((member) => member.statsId)
+   if (newDay) await soberOnNewDay(heroes)
+   // Diseases whose incubation is over break out on the date (RW S. 343)
+   if (next.day !== null) await diseasesOnNewDay(heroes, next.day)
+   notifyParty(party, ...party.members.map((member) => String(member.userId)))
+   await respondWithParty(res, party, viewerId)
+}
+
+// The party's current location (user decision, Nov 2026: the GM sets landscape, region and setting; members see
+// landscape and region, the setting only the GM)
+export async function updatePartyLocation(req: Request, res: Response) {
+   const { party, viewerId } = await gmParty(req)
+   party.location = normalizeLocation({ ...normalizeLocation(party.location), ...(req.body as Partial<HeroLocation>) })
    await party.save()
    notifyParty(party, ...party.members.map((member) => String(member.userId)))
    await respondWithParty(res, party, viewerId)

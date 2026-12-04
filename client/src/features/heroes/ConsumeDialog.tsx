@@ -13,6 +13,11 @@ import { activeEffectsKey, consumeItem, type ConsumeOutcome } from './activeEffe
 import { useHerbReference } from '@/features/herbs/herbApi'
 import { herbEffectText } from '@/features/herbs/herbStore'
 import { isPlantRecipe, recipeKindLabels } from '@/features/herbs/recipeRules'
+import { useBookContext } from '@/features/books/bookApi'
+import { drugName } from '@/features/herbs/drugApi'
+import { TakeDrugDialog } from '@/features/herbs/TakeDrugDialog'
+import { PoisonCheckTool } from '@/features/herbs/PoisonCheckTool'
+import { diseasesKey } from '@/features/diseases/diseaseApi'
 import { parseDamage } from './combatRoll'
 import { rollDamage } from './fightHelpers'
 import type { EquipmentEntry, Stats } from './statsApi'
@@ -23,7 +28,17 @@ const weaponItems = new Set(Object.values(aventurianStore).flat().filter((item) 
 const weaponTargets = ['Waffenbalsam', 'Arax', 'Kelmon', 'Tulmadron', 'Wurara']
 const potionColor = '#2f8f6f'
 
-export function ConsumeDialog({ stats, entry, index, onClose }: { stats: Stats; entry: EquipmentEntry; index: number; onClose: () => void }) {
+// Using an item: drugs of Archiv der Kräuter (with the Sucht rules switched on, AdK S. 301) get the drug dialog with
+// Zechen, poison check and addiction; everything else the consume dialog
+export function ItemUseDialog(props: { stats: Stats; entry: EquipmentEntry; index: number; onClose: () => void }) {
+   const rules = useBookContext(props.stats._id).data?.rules
+   const recipes = useHerbReference(Boolean(rules?.addiction)).data?.recipes
+   const recipe = rules?.addiction ? recipes?.find((entry) => entry.key === drugName(props.entry.item)) : undefined
+   if (recipe && (recipe.kind === 'rauschmittel' || recipe.kind === 'alchimistischesRauschmittel')) return <TakeDrugDialog {...props} recipe={recipe} />
+   return <ConsumeDialog {...props} />
+}
+
+function ConsumeDialog({ stats, entry, index, onClose }: { stats: Stats; entry: EquipmentEntry; index: number; onClose: () => void }) {
    const language = useLanguageStore((state) => state.language)
    const queryClient = useQueryClient()
    const titleId = useId()
@@ -32,8 +47,15 @@ export function ConsumeDialog({ stats, entry, index, onClose }: { stats: Stats; 
    const item = catalog?.item
    const quality = entry.quality ?? catalog?.variant?.quality
    const name = item?.name ?? entry.item
+   // Plants of Archiv der Kräuter: the summary per route from the book data (the core herbs keep their store text).
+   // Products of its recipes (made, or brewed as "Name (QS n)"): the recipe summary, for a brew its QS line (AdK S. 145–178).
+   const reference = useHerbReference(Boolean(entry.herb) || !item).data
+   const adkHerb = reference?.herbs.find((herb) => herb.key === entry.item) ?? null
+   const adkRecipe = !item && !adkHerb ? reference?.recipes.find((recipe) => recipe.key === entry.item.replace(/ \(QS [1-6]\)$/, '')) ?? null : null
+   const recipePoison = adkRecipe?.kind === 'gift' || adkRecipe?.kind === 'alchimistischesGift'
    const weapons = [...new Set(stats.equipment.filter((other) => other.amount > 0 && weaponItems.has(other.item)).map((other) => other.item))]
-   const needsWeapon = weaponTargets.includes(name)
+   // Weapon poisons of Archiv der Kräuter go on a weapon like the core ones (AdK S. 152–153, 172–175; RW S. 342)
+   const needsWeapon = weaponTargets.includes(name) || (recipePoison && /waffengift/i.test(adkRecipe?.poison?.type ?? ''))
    const [weapon, setWeapon] = useState(weapons[0] ?? '')
    const [cure, setCure] = useState(false)
    const [confirmWeaker, setConfirmWeaker] = useState(false)
@@ -56,6 +78,11 @@ export function ConsumeDialog({ stats, entry, index, onClose }: { stats: Stats; 
          queryClient.setQueryData(['stats', stats.charId], next)
          queryClient.setQueryData(activeEffectsKey(stats._id), effects)
          toast.success(outcomeMessage(outcome, language))
+         const causes = causeMessages(outcome, language)
+         if (causes.length) {
+            void queryClient.invalidateQueries({ queryKey: diseasesKey(stats.charId) })
+            for (const message of causes) toast.warning(message)
+         }
          onClose()
       },
       onError: (error) => {
@@ -65,14 +92,10 @@ export function ConsumeDialog({ stats, entry, index, onClose }: { stats: Stats; 
       },
    })
 
-   // Plants of Archiv der Kräuter: the summary per route from the book data (the core herbs keep their store text).
-   // Products of its recipes (made, or brewed as "Name (QS n)"): the recipe summary, for a brew its QS line (AdK S. 145–178).
-   const reference = useHerbReference(Boolean(entry.herb) || !item).data
-   const adkHerb = reference?.herbs.find((herb) => herb.key === entry.item) ?? null
-   const adkRecipe = !item && !adkHerb ? reference?.recipes.find((recipe) => recipe.key === entry.item.replace(/ \(QS [1-6]\)$/, '')) ?? null : null
    const recipeQuality = quality ?? Number(/\(QS ([1-6])\)$/.exec(entry.item)?.[1] ?? 0)
+   // Alchemical poisons have the brew's QS as their level (AdK S. 158)
+   const adkPoisonLevel = adkRecipe?.poison?.level === 'QS' ? recipeQuality : adkRecipe?.poison?.level ?? 0
    const isHerb = item?.kind === 'herb' || adkHerb !== null || (adkRecipe !== null && isPlantRecipe(adkRecipe))
-   const recipePoison = adkRecipe?.kind === 'gift' || adkRecipe?.kind === 'alchimistischesGift'
    const effectText = item?.alchemy && quality ? item.alchemy.levels[quality - 1]?.[language]
       : adkHerb ? herbEffectText(adkHerb)[language]
       : adkRecipe ? (adkRecipe.summary?.qualities && recipeQuality ? adkRecipe.summary.qualities[recipeQuality - 1] : adkRecipe.summary?.effect)?.[language]
@@ -107,6 +130,10 @@ export function ConsumeDialog({ stats, entry, index, onClose }: { stats: Stats; 
                      <div><dt>{t('Check fails', language)}</dt><dd>{item.poison.effect[1][language]}</dd></div>
                   </dl>
                </div>}
+               {item?.poison && <PoisonCheckTool level={item.poison.level} resistance={item.poison.resistance}
+                  full={item.poison.effect[0][language]} weak={item.poison.effect[1][language]} />}
+               {recipePoison && adkPoisonLevel > 0 && <PoisonCheckTool level={adkPoisonLevel}
+                  resistance={/seelenkraft/i.test(adkRecipe?.poison?.resistance ?? '') ? 'SK' : 'ZK'} />}
 
                {dice && <p className='consume-dice'>
                   {t('Roll', language)} <strong>{potionDice[(quality ?? 1) - 1]}</strong>
@@ -153,6 +180,25 @@ export function ConsumeDialog({ stats, entry, index, onClose }: { stats: Stats; 
       </div>,
       document.body,
    )
+}
+
+// Belmart pauses diseases and may bring Belmartfieber (AdK S. 19, 303); Purpurmohn may addict (AdK S. 302)
+function causeMessages(outcome: ConsumeOutcome, language: Language) {
+   const messages: string[] = []
+   const belmart = outcome.belmart
+   if (belmart) {
+      if (belmart.blocked) messages.push(t('Belmart no longer works while the hero has Belmartfieber.', language))
+      else if (belmart.paused) messages.push(t('Belmart: {n} diseases pause for 24 hours (the next disease day has no symptoms).', language).replace('{n}', String(belmart.paused)))
+      if (belmart.dosesThisWeek === null) messages.push(t('No in-game date is set: Belmart doses are not counted for Belmartfieber.', language))
+      else if (belmart.roll !== null) messages.push((belmart.fever
+         ? t('{doses} doses this week, W20: {roll}. Belmartfieber! Roll its disease check in the disease card.', language)
+         : t('{doses} doses this week, W20: {roll}. No Belmartfieber.', language)).replace('{doses}', String(belmart.dosesThisWeek)).replace('{roll}', String(belmart.roll)))
+   }
+   const purpur = outcome.purpurmohn
+   if (purpur?.rolls.length) messages.push((purpur.addicted
+      ? t('Purpursucht check {rolls}: addicted. Roll the disease check in the disease card.', language)
+      : t('Purpursucht check {rolls}: no 6, not addicted.', language)).replace('{rolls}', purpur.rolls.join(' / ')))
+   return messages
 }
 
 function outcomeMessage(outcome: ConsumeOutcome, language: Language) {

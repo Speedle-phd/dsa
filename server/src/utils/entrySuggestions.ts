@@ -1,8 +1,10 @@
+import { diseases } from './diseases/diseaseCatalog'
 import { liturgies } from './karmaCatalog'
 
 // Suggested subjects for entries with a free-text subject. The lists are the book's examples and not closed:
-// any other subject may still be typed. `level` is the level the book gives for that example.
-export type EntrySuggestion = { value: string; level?: number; label?: string }
+// any other subject may still be typed. `level` is the level the book gives for that example; `potency` is the Stufe of
+// a poison or disease (Immunität gegen …); `book` marks examples from an optional book.
+export type EntrySuggestion = { value: string; level?: number; label?: string; potency?: number; book?: 'AdK' }
 
 const plain = (...values: string[]): EntrySuggestion[] => values.map((value) => ({ value }))
 const leveled = (level: number, ...values: string[]): EntrySuggestion[] => values.map((value) => ({ value, level }))
@@ -47,4 +49,13 @@ export const entrySuggestions: Record<string, EntrySuggestion[]> = {
       ...leveled(3, 'Sekte'),
    ],
    'Aspektkenntnis': aspects,
+   // source: DSA5 Regelwerk, S. 342 (Gifte: Stufe), S. 167 (Immunität gegen Gift)
+   'Immunität gegen Gift': [{ value: 'Arax', potency: 3 }, { value: 'Kelmon', potency: 2 }, { value: 'Tulmadron', potency: 4 }, { value: 'Wurara', potency: 2 }],
+   // source: DSA5 Regelwerk, S. 343–344; Archiv der Kräuter, S. 303–304 (Krankheiten: Stufe). Addictions are not pathogens.
+   'Immunität gegen Krankheit': diseases.filter((disease) => disease.group !== 'addiction')
+      .map((disease) => ({ value: disease.name, potency: disease.level, ...disease.book === 'AdK' ? { book: 'AdK' as const } : {} })),
 }
+
+// The book's Stufe of a known poison or disease, so an immunity to it needs no typed level
+export const immunityPotency = (key: string, subject: string) =>
+   entrySuggestions[key]?.find((suggestion) => suggestion.value.toLowerCase() === subject.trim().toLowerCase())?.potency

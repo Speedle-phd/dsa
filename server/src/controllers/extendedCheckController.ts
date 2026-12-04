@@ -2,7 +2,8 @@ import type { Request, Response } from 'express'
 import { ExtendedCheck, type IExtendedCheckDocument } from '@/models/extendedCheck.model'
 import { BadRequestError, NotFoundError, UnauthorizedError } from '@/utils/appError'
 import { newExtendedCheck, recordAttempt } from '@/utils/extendedCheck'
-import { findStatsForUser } from '@/utils/statsPersistence'
+import { findStatsForUser, saveStats } from '@/utils/statsPersistence'
+import { withArtefact } from '@/utils/herbs/woodRules'
 import { talentCatalog, talentsWithOwnCritical } from '@/utils/talentCatalog'
 import { addExtendedCheckSchema, extendedCheckAttemptSchema, removeExtendedCheckSchema } from '@/validations/extendedCheckValidation'
 
@@ -11,6 +12,7 @@ function view(check: IExtendedCheckDocument) {
       _id: String(check._id), name: check.name, skill: { kind: check.skill.kind, key: check.skill.key }, interval: check.interval,
       maxAttempts: check.maxAttempts, collected: check.collected, penalty: check.penalty, status: check.status,
       attempts: check.attempts.map(({ outcome, quality, by }) => ({ outcome, quality, by: by ?? null })), createdAt: check.createdAt,
+      modifier: check.modifier ?? 0, craft: check.craft ? { object: check.craft.object, wood: check.craft.wood } : null,
    }
 }
 
@@ -52,8 +54,16 @@ export async function recordExtendedCheckAttempt(req: Request, res: Response) {
       collected: check.collected, penalty: check.penalty, status: check.status,
    }, attempt, check.skill.kind === 'talent' && talentsWithOwnCritical.has(check.skill.key))
    check.set({ attempts: next.attempts, collected: next.collected, penalty: next.penalty, status: next.status })
+   // A finished artefact Sammelprobe puts the artefact into the inventory (AdK S. 306)
+   const crafted = next.status === 'done' && check.craft ? check.craft : null
+   if (crafted) {
+      const added = withArtefact(stat.purse, stat.toObject().equipment, crafted.object, crafted.wood, 0)
+      if (!added) throw new BadRequestError('The artefact could not be added to the inventory.')
+      stat.equipment = added.equipment as typeof stat.equipment
+   }
    await check.save()
-   res.json({ checks: await listFor(stat._id, userId) })
+   if (crafted) await saveStats(stat)
+   res.json({ checks: await listFor(stat._id, userId), crafted: crafted ? `${crafted.object} (${crafted.wood})` : null })
 }
 
 export async function removeExtendedCheck(req: Request, res: Response) {

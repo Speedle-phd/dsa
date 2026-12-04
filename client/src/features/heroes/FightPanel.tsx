@@ -1,4 +1,5 @@
 import { resolvePlacement } from './containers'
+import { useArtefactWoods } from '@/features/herbs/artefactWoods'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { encounterKey, getEncounter } from '@/features/encounter/encounterApi'
@@ -30,7 +31,8 @@ import { ConfirmationReroll, FateD20Actions, FateDamageReroll, FateRoundActions,
 import { AmbushAction, FleeAction, LeaderAction, LeaderBonus, PatzerResolver, StanceActions, type ApplyDamage } from './FightExtras'
 import { actionBlocked, actionUse } from './fightActions'
 import { FightAllySection } from './FightAllySection'
-import { readPatzerTables, rollDamage, useSettings, useSummonFightOver, writePatzerTables } from './fightHelpers'
+import { rollDamage, useSettings, useSummonFightOver } from './fightHelpers'
+import { OptionalRuleNotes } from '@/features/books/OptionalRuleNotes'
 import { RangedControls, SituationCard, SourceList } from './FightSituation'
 import { defensePenaltyOf, rangedOf, situationOf, useFightStore, type Fight } from './fightStore'
 import { CastingCard, TurnBar } from './FightTurn'
@@ -669,11 +671,11 @@ export function FightPanel({ stats, heroId, speed, onRollInitiative, view = 'ful
    const link = useEncounterLink()
    // An attack from the party fight sets melee / shot / thrown
    const incoming = link?.incoming?.incoming ?? chosenIncoming
-   const [patzerTables, setPatzerTables] = useState(readPatzerTables)
    const [rageOffer, setRageOffer] = useState(false)
    const settings = useSettings(stats)
    const effects = useActiveEffects(stats)
-   const { attack, defense, crossBlock } = gearOptions(stats, effects)
+   const woodReference = useArtefactWoods(stats).reference
+   const { attack, defense, crossBlock } = gearOptions(stats, effects, woodReference)
    // Effective GS (S. 29, 32–36): status overrides, else base + modifiers, scaled by Paralyse.
    const effectiveSpeed = fightSpeed(stats, speed)
    const clearSurprise = useClearSurprise(stats)
@@ -830,10 +832,7 @@ export function FightPanel({ stats, heroId, speed, onRollInitiative, view = 'ful
          {` (KO ${stats.constitution})`}
       </p>}
       <SituationCard heroId={heroId} fight={fight} vision={visionOf(stats.advantages, stats.disadvantages)} />
-      <label className='regen-toggle fight-optional'>
-         <input type='checkbox' checked={patzerTables} onChange={(event) => { writePatzerTables(event.target.checked); setPatzerTables(event.target.checked) }} />
-         <span><strong>{t('Optional rule: Patzer tables', language)}</strong><small>{t('2W6 tables instead of 1W6+2 SP (S. 231, 234, 243, 244). Remembered in this browser.', language)}</small></span>
-      </label>
+      <OptionalRuleNotes statsId={stats._id} rules={['combatPatzer']} />
 
       {extras ? null : <div className='fight-grid'>
          <div className='fight-column'>

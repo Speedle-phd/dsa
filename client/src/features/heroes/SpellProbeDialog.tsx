@@ -19,7 +19,9 @@ import { ProbeDialog, ProbeStepper, type ProbeExtraSource, type ProbeResultState
 import type { Stats } from './statsApi'
 import { talentCatalog } from './talentCatalog'
 import { TalentProbeDialog } from './TalentProbeDialog'
-import { useTalentOptions } from './talentOptions'
+import { useOptionalRules } from '@/features/books/bookApi'
+import { useArtefactWoods } from '@/features/herbs/artefactWoods'
+import { woodCasting, woodElements } from '@/features/herbs/woodRules'
 
 const patzerColors = ['#7c3aed', '#b7791f']
 const songEffects: AbilityEffect[] = ['Melodie der Kunstfertigkeit', 'Zaubermelodie']
@@ -35,12 +37,19 @@ export function SpellProbeDialog({ stats, spell, reference, value, extraSources:
    const queryClient = useQueryClient()
    const check = useSpellCheck(stats, spell.key)
    const rules = spellRules(stats, spell, reference, value)
-   const { propertyProbe, spellPatzer } = useTalentOptions()
+   const { propertyProbes: propertyProbe, spellPatzer } = useOptionalRules(stats._id)
    const curse = spell.kind === 'Hexenfluch'
    const song = spell.kind === 'Elfenlied'
    const ritual = spell.kind === 'Ritual'
    const witch = stats.generalSpecialAbilities.includes('Tradition (Hexe)')
    const foci = staffFoci(stats)
+   // source: Archiv der Kräuter, S. 308–310 (the wood of a held staff / flying device changes AsP, checks and botches by Merkmal)
+   const artefacts = useArtefactWoods(stats)
+   const [element, setElement] = useState('')
+   const heldWoods = [artefacts.staff, artefacts.flying].filter((artefact) => artefact.held && artefact.wood)
+   const woodElementChoices = spell.property === 'Elementar' ? [...new Set(heldWoods.flatMap((artefact) => woodElements(artefact.effect)))] : []
+   const woodCastings = heldWoods.map((artefact) => ({ wood: artefact.wood?.key ?? '', ...woodCasting(artefact.effect, spell.property, element || null) }))
+   const woodAsp = woodCastings.reduce((sum, entry) => sum + entry.asp, 0)
    const [resistance, setResistance] = useState(0)
    const [sustained, setSustained] = useState(0)
    const [omitted, setOmitted] = useState({ formula: false, gesture: false })
@@ -78,6 +87,7 @@ export function SpellProbeDialog({ stats, spell, reference, value, extraSources:
       ...(ritualSetup.tools ? [{ label: 'Suitable equipment', value: 1 }] : []),
       ...(modificationValue ? [{ label: ritual ? 'Ritual modifications' : 'Spell modifications', value: modificationValue }] : []),
       ...(foci.properties.includes(spell.property) ? [{ label: 'Merkmalsfokus', value: 1 }] : []),
+      ...woodCastings.filter((entry) => entry.check).map((entry) => ({ label: `${entry.wood} (AdK S. 309–310)`, value: entry.check })),
       ...extra,
    ]
    const spend = useManaSpend(stats, setSpent)
@@ -97,6 +107,7 @@ export function SpellProbeDialog({ stats, spell, reference, value, extraSources:
       onError: (error) => toast.error(getErrorMessage(error)),
    })
    const wildMagic = stats.disadvantages.includes('Wilde Magie')
+   const woodBotch = Math.min(20, ...woodCastings.map((entry) => entry.botchFrom))
    const probe = propertyProbe ? propertyProbes[spell.property] ?? spell.probe : spell.probe
    const songTalents = spell.songTalent === 'both' ? ['singen', 'musizieren'] : spell.songTalent ? [spell.songTalent] : []
 
@@ -174,11 +185,18 @@ export function SpellProbeDialog({ stats, spell, reference, value, extraSources:
       {rules.foreign && <p className='probe-spell-hint'>{t('Foreign tradition: check −2. Modifications require the matching Merkmalskenntnis.', language)}</p>}
       {propertyProbe && <p className='probe-spell-hint'>{t('Optional rule Merkmalsproben: the check uses the Merkmal’s attributes (S. 252).', language)}</p>}
       {wildMagic && <p className='probe-spell-hint'>{t('Wilde Magie: a 19 counts as a 20 for botches (S. 179).', language)}</p>}
+      {woodBotch < 20 && <p className='probe-spell-hint'>{t('The artefact\'s wood: a {value} or higher counts as a 20 for botches (AdK S. 309).', language)
+         .replace('{value}', String(woodBotch))}</p>}
+      {woodElementChoices.length > 0 && <label className='field-group'><span>{t('Element of the spell (wood of the artefact, AdK S. 309)', language)}</span>
+         <select value={element} onChange={(event) => setElement(event.target.value)}>
+            <option value=''>{t('Another element', language)}</option>
+            {woodElementChoices.map((entry) => <option key={entry} value={entry}>{entry}</option>)}
+         </select></label>}
    </fieldset>
 
    return <>
       <ProbeDialog stats={stats} eyebrow={curse ? 'Curse check' : song ? 'Song check' : ritual ? 'Ritual check' : 'Spell check'} title={spell.key}
-         probe={probe} value={value} check={check} extraSources={extraSources} setup={setup} criticalBonus botchFrom={wildMagic ? 19 : 20}
+         probe={probe} value={value} check={check} extraSources={extraSources} setup={setup} criticalBonus botchFrom={Math.min(wildMagic ? 19 : 20, woodBotch)}
          extraSkillPoints={preQuality ? [{ label: 'Pre-check QS', value: preQuality }] : []}
          onReset={() => { setAspDraft(null); setSpent(null); setPatzer(null); setForbiddenOk(false); setLepDraft('0') }} onClose={onClose}
          renderResult={(state) => <>{spellExtras(state)}{(costMode === 'normal' || !state.result.success) && spellCost(state)}{renderAfter?.(state)}</>} />
@@ -237,7 +255,7 @@ export function SpellProbeDialog({ stats, spell, reference, value, extraSources:
    function spellCost({ result }: ProbeResultState) {
       const outcome = result.outcome === 'critical' || result.outcome === 'spectacular' ? 'critical' : result.success ? 'success' : 'failure'
       const suggestion = suggestedSpellCost(spell.cost, outcome, witch)
-      const suggested = suggestion.amount === null ? null : withPowerFocus(suggestion.amount, foci.powerFocus)
+      const suggested = suggestion.amount === null ? null : withPowerFocus(Math.max(1, suggestion.amount + woodAsp), foci.powerFocus)
       const draft = aspDraft ?? String(suggested ?? '')
       const amount = Number(draft)
       const valid = Number.isInteger(amount) && amount > 0
@@ -252,6 +270,7 @@ export function SpellProbeDialog({ stats, spell, reference, value, extraSources:
          <p className='probe-fate-balance'><Gem size={16} />{t('Astral energy', language)}: <strong>{stats.mana.current} / {stats.mana.max} AsP</strong>
             <small> · {t('Costs', language)} {spell.cost} AsP</small></p>
          <p className='probe-spell-hint'>{t(basis, language)}{!suggestion.exact && ` ${t('Variable costs: check the spell and adjust the amount.', language)}`}
+            {woodCastings.filter((entry) => entry.asp).map((entry) => ` ${entry.wood}: ${entry.asp > 0 ? '+' : '−'}${Math.abs(entry.asp)} AsP (AdK S. 309–310).`).join('')}
             {foci.powerFocus && ` ${t('Kraftfokus: −1 AsP, at least 1 (S. 277).', language)}`}</p>
          {spent !== null ? <p className='probe-asp-spent'><Check size={16} />{t('{amount} AsP spent.', language).replace('{amount}', () => String(spent))}
             {life > 0 && ` + ${life} ${t('LeP', language)}`}</p>

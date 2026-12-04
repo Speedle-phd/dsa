@@ -1,3 +1,5 @@
+import { qualityLevel } from './skillCheck'
+
 // Client mirror of server/src/utils/alchemy.ts (S. 270–272) plus the failure table for the brewing dialog.
 export const laboratories = ['Archaisches Labor', 'Hexenküche', 'Alchemistenlabor'] as const
 export type Laboratory = typeof laboratories[number]
@@ -14,6 +16,48 @@ export function laboratoryModifier(owned: Laboratory | null, needed: Laboratory)
    const difference = laboratories.indexOf(owned) - laboratories.indexOf(needed)
    return difference <= -2 ? null : difference === -1 ? -3 : difference
 }
+
+// Why an elixir can't be brewed yet (S. 270–271: recipe, ingredients and a lab; two lab levels too low is impossible)
+export type BrewBlocker = 'recipe' | 'no-lab' | 'lab-too-low'
+export function brewBlocker(known: boolean, owned: Laboratory | null, needed: Laboratory): BrewBlocker | null {
+   if (!known) return 'recipe'
+   if (!owned) return 'no-lab'
+   return laboratoryModifier(owned, needed) === null ? 'lab-too-low' : null
+}
+
+// Mirrors server/src/utils/alchemy.ts splitIngredients / isTypicalIngredient (an AdK recipe's ingredient text as entries;
+// an owned item matches when a word of the entry starts with its name, names under 4 letters never)
+export const splitIngredients = (text: string | null | undefined) =>
+   (text ?? '').split(/,|;| oder | und | mit /).map((part) => part.trim()).filter(Boolean)
+export function isTypicalIngredient(ingredients: readonly string[], item: string) {
+   const name = item.trim().toLocaleLowerCase('de')
+   if (name.length < 4) return false
+   return ingredients.some((entry) => {
+      const text = entry.toLocaleLowerCase('de')
+      return text.startsWith(name) || text.split(/\s+/).some((word) => word.startsWith(name))
+   })
+}
+
+// Mirrors server/src/utils/alchemy.ts ingredientValue: one application's book price (raw for a raw plant, processed
+// otherwise); null = no price in the books. Owned ingredients pay this toward the level cost (user decision, Nov 2026).
+export function ingredientValue(herbs: ReadonlyArray<{ key: string; price: { raw: number | null; processed: number | null } }>, item: string,
+   form?: 'raw' | 'preserved' | 'product' | null) {
+   const herb = herbs.find((entry) => entry.key === item)
+   if (!herb) return null
+   return form === 'raw' ? herb.price.raw ?? herb.price.processed : herb.price.processed ?? herb.price.raw
+}
+
+// The ingredient cost of a brew: level × cost per level, minus the Äquivalenzlehre saving (AdK S. 297), minus the value of
+// the owned ingredients used; never below 0, in Heller (0.1 S). Mirrors server brewPlan.
+export const brewCost = (level: number, costPerLevel: number, substitution: number, ownedValue: number) =>
+   Math.max(0, Math.round((level * costPerLevel * (10 - substitution) / 10 - ownedValue) * 10) / 10)
+
+// The best QS the Alchimie FW can reach (all FP left, S. 23); the ingredient level caps it (S. 271)
+export const reachableQuality = (talentValue: number) => qualityLevel(Math.max(0, talentValue))
+
+// The purse in Silbertaler (1 D = 10 S, 1 S = 10 H, 1 H = 10 K; S. 364)
+export const purseInSilver = (purse: { dukaten: number; silbertaler: number; heller: number; kreuzer: number }) =>
+   purse.dukaten * 10 + purse.silbertaler + purse.heller / 10 + purse.kreuzer / 100
 
 // source: DSA5 Regelwerk, S. 272 (analysis: half the Brauschwierigkeit, rounded toward the harder side; lab −2 / ±0 / +1; recipe known +1)
 export function analysisModifiers(difficulty: number, laboratory: Laboratory | null, recipeKnown: boolean) {

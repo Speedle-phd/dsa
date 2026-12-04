@@ -83,9 +83,13 @@ export async function finishCreationDraft(req: Request, res: Response) {
    const draft = await findDraft(req)
    const data = creationDraftSchema.parse(draft.data) as CreationDraftData
    const ledger = creationLedger(data)
-   if (ledger.violations.length) throw new BadRequestError(`The hero is not complete yet: ${ledger.violations.length} open points.`)
+   // With "GM approved" only the AP account and the hero's essentials still block (creationLedger.waivable)
+   if (ledger.blocking.length) throw new BadRequestError(`The hero is not complete yet: ${ledger.blocking.length} open points.`)
    const hero = finishedHero(data, ledger)
-   const char = await Char.create({ ...hero.char, userId })
+   const creationApproval = ledger.waived.length
+      ? { approvedAt: new Date(), points: ledger.waived.map(({ message, values }) => ({ message, ...(values ? { values } : {}) })) }
+      : null
+   const char = await Char.create({ ...hero.char, creationApproval, userId })
    try {
       const stats = new Stats({ ...hero.stats, userId, charId: char._id })
       await saveStats(stats)

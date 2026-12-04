@@ -28,6 +28,7 @@ source: DSA5 Regelwerk, S. 34, 227–234, 278–280, 354–362
 
 - Server: `utils/companionCatalog.ts` (species, probes, familiar bonus, tricks), `utils/companionRules.ts` (effective values, Schmerz, check targets, available tricks), `controllers/companionController.ts`, `validations/companionValidation.ts`. Stored in their own collection (`models/companion.model.ts`, by `statsId` + `userId`; base values, familiar bonuses are added in the controller's view as `effective`).
 - Endpoints: `GET /api/stats/companion-reference`; `PUT /api/stats/add-companion|update-companion|companion-resources|companion-trick|remove-companion-trick|remove-companion/:id`.
+- Alrauniger Homunculus (AdK, Phase 7): a companion created by an alchemical brew, with its own abilities bought from its AP and blood upkeep; see [../herbs/plant-creatures.md](../herbs/plant-creatures.md).
 - Client: Companions tab (`HeroCompanions.tsx`): cards with LeP/AsP meters (−/+), Schmerz, attributes, combat values, attacks (`CompanionAttackDialog`: AT with Bestätigungswurf, damage, crit ×2), talents (shared `ProbeDialog` with the companion's attributes, no Schips, Schmerz as modifier), familiar tricks with the familiar's AP pool (header AP switch applies), edit dialog for all base values.
 - Not automated: defense rolls (GM-driven), advancement cost tables for familiars (values edited by hand), trick AsP costs (adjust AsP manually), Patzer consequences, death/replacement waiting time.
 
@@ -35,6 +36,8 @@ source: DSA5 Regelwerk, S. 34, 227–234, 278–280, 354–362
 
 - Book animals + custom animals with hand-entered values. User decision, Nov 2026.
 - Familiars: bonuses automatic, tricks bought from the familiar's own AP pool, other raised values edited by hand (no animal advancement cost engine). User decision, Nov 2026.
+- Familiar AP (S. 279: ¼ of the AP the witch gains after creation, not taken from her): credited automatically when the hero's adventure AP (`experience.gathered`) change (experience dialog, GM award, sheet edit). User decision, Nov 2026: familiars only; ordinary animal companions keep hand-entered AP, a homunculus gets none (AdK S. 245).
+  - App choices: counted from the familiar's arrival (`apShare.since`); existing familiars start counting at their next award (no retroactive AP); rounded down on the running total (`apShare.granted`), so no fractions are lost; a lowered total takes the share back, never below the AP the familiar spent. Code: `companionRules.familiarApUpdate`, `companionController.syncFamiliarAp`.
 - Rollable: talents, attacks and damage. User decision, Nov 2026.
 - App choice, not a user decision: companion checks offer no Schips (the stat blocks, S. 360–362, and the familiar rules, S. 278–280, list no Schicksalspunkte). Confirm with the user if this should change.
 - Schmerz: printed species table for normal book animals; hero rule (S. 34: ¾, ½, ¼ of max LeP and ≤ 5 LeP) for familiars (+10 LeP makes the printed table unfit) and custom animals. User decision, Nov 2026.

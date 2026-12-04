@@ -1,5 +1,6 @@
 import { Artifact } from '@/models/artifact.model'
 import { ActiveEffect } from '@/models/activeEffect.model'
+import { Disease } from '@/models/disease.model'
 import type { Request, Response } from 'express'
 import type {
    LoginInput,
@@ -102,6 +103,7 @@ export async function deleteCurrentUser(req: Request, res: Response) {
       Summon.deleteMany({ userId: user._id }),
       Artifact.deleteMany({ userId: user._id }),
       ActiveEffect.deleteMany({ userId: user._id }),
+      Disease.deleteMany({ userId: user._id }),
       removeUserFromParties(user._id),
    ])
    await user.deleteOne()

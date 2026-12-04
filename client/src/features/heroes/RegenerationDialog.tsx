@@ -1,4 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useOptionalRules } from '@/features/books/bookApi'
+import { OptionalRuleNotes } from '@/features/books/OptionalRuleNotes'
 import { Dices, Minus, Moon, Plus, X } from 'lucide-react'
 import { useId, useState, type CSSProperties } from 'react'
 import { activeEffectsKey, useActiveEffects } from './activeEffectsApi'
@@ -43,20 +45,11 @@ const situationOptions = {
 } as const
 const situationLegends = { campsite: 'Campsite', interruption: 'Night\'s rest', environment: 'Environment' } as const
 
-const reducedRuleKey = 'dsa:regeneration:reduced-health'
 const initialSituation: RegenerationSituation = {
    campsite: 'normal', interruption: 'none', environment: 'normal', poisonedOrSick: false,
    ironStone: 0, treatmentQuality: 0, otherModifier: 0, reducedHealth: false,
 }
 const signed = (value: number) => value > 0 ? `+${value}` : `${value}`
-
-function readReducedRule() {
-   try {
-      return localStorage.getItem(reducedRuleKey) === 'true'
-   } catch {
-      return false
-   }
-}
 
 function Stepper({ label, value, min, max, step = 1, onChange }: {
    label: string; value: number; min: number; max: number; step?: number; onChange: (value: number) => void
@@ -83,8 +76,10 @@ export function RegenerationDialog({ stats, onClose, campsite }: {
    const available = energies.filter(({ key }) => key === 'health' || (key === 'mana' ? stats.isSorcerer : stats.isConsecratedPerson))
    const [selected, setSelected] = useState(() => available.filter(({ key }) => stats[key].current < stats[key].max).map(({ key }) => key))
    // source: DSA5 Regelwerk, S. 36 (status Vergiftet/Krank: no normal regeneration; the server enforces it too)
+   // Weniger Regeneration (S. 340) is the GM's optional rule (user decision, Nov 2026)
+   const reducedHealth = useOptionalRules(stats._id).reducedRegeneration
    const sickStatus = stats.statuses.find((status) => status === 'Vergiftet' || status === 'Krank')
-   const [situation, setSituation] = useState<RegenerationSituation>(() => ({ ...initialSituation, ...(campsite ? { campsite } : {}), reducedHealth: readReducedRule(), poisonedOrSick: sickStatus !== undefined }))
+   const [situation, setSituation] = useState<RegenerationSituation>(() => ({ ...initialSituation, ...(campsite ? { campsite } : {}), poisonedOrSick: sickStatus !== undefined }))
    const [rolling, setRolling] = useState(false)
    const [result, setResult] = useState<Partial<Record<RegenerationResource, RegenerationOutcome>> | null>(null)
    const [before, setBefore] = useState<Partial<Record<RegenerationResource, number>>>({})
@@ -95,7 +90,7 @@ export function RegenerationDialog({ stats, onClose, campsite }: {
    const medicus = Math.max(0, ...running.map((effect) => effect.values.treatmentQuality ?? 0))
 
    const mutation = useMutation({
-      mutationFn: (rolls: Partial<Record<RegenerationResource, number>>) => regenerate(stats._id, { ...situation, rolls }),
+      mutationFn: (rolls: Partial<Record<RegenerationResource, number>>) => regenerate(stats._id, { ...situation, reducedHealth, rolls }),
       onSuccess: ({ stats: next, regeneration }) => {
          queryClient.setQueryData(['stats', stats.charId], next)
          void queryClient.invalidateQueries({ queryKey: activeEffectsKey(stats._id) })
@@ -106,13 +101,6 @@ export function RegenerationDialog({ stats, onClose, campsite }: {
 
    function update<K extends keyof RegenerationSituation>(key: K, value: RegenerationSituation[K]) {
       setSituation((current) => ({ ...current, [key]: value }))
-      if (key === 'reducedHealth') {
-         try {
-            localStorage.setItem(reducedRuleKey, String(value))
-         } catch {
-            // The optional rule simply is not remembered.
-         }
-      }
    }
 
    async function rest() {
@@ -162,7 +150,7 @@ export function RegenerationDialog({ stats, onClose, campsite }: {
                      {outcome && <div className='regen-outcome'>
                         <span className='regen-gain'>+{outcome.gained} <small>{short}</small></span>
                         <ul className='regen-steps'>
-                           <li><span>{situation.reducedHealth && key === 'health' ? t('1W3 (from W6 {roll})', language).replace('{roll}', () => String(outcome.roll)) : t('1W6', language)}</span><strong>{outcome.base}</strong></li>
+                           <li><span>{reducedHealth && key === 'health' ? t('1W3 (from W6 {roll})', language).replace('{roll}', () => String(outcome.roll)) : t('1W6', language)}</span><strong>{outcome.base}</strong></li>
                            {outcome.modifiers.map((step) => <li key={step.label} className={step.ignored ? 'is-ignored' : undefined}>
                               <span lang='de'>{translateRuleLabel(step.label, language)}</span><strong>{signed(step.value)}</strong>
                            </li>)}
@@ -218,10 +206,7 @@ export function RegenerationDialog({ stats, onClose, campsite }: {
                      <span><strong>{t('Other modifier', language)}</strong><small>{t('Further GM bonuses or penalties for all energies.', language)}</small></span>
                      <Stepper label={t('Other modifier', language)} value={situation.otherModifier} min={-10} max={10} onChange={(value) => update('otherModifier', value)} />
                   </div>
-                  {resting('health') && <label className='regen-toggle'>
-                     <input type='checkbox' checked={situation.reducedHealth} onChange={(event) => update('reducedHealth', event.target.checked)} />
-                     <span><strong>{t('Optional rule: Weniger Regeneration', language)}</strong><small>{t('LeP regenerate with 1W3 and without bonus points.', language)}</small></span>
-                  </label>}
+                  {resting('health') && <OptionalRuleNotes statsId={stats._id} rules={['reducedRegeneration']} />}
                </fieldset>
 
                {owned.length > 0 && <p className='regen-owned'>

@@ -22,6 +22,8 @@ source: DSA5 Regelwerk, S. 200, 205, 262–265, 300, 353–362
 - App choice, not a user decision: Verbeißen: the bite that holds gets +0 TP, the next KR +1, then +2 …; the held state lives in the attack dialog only.
 - App choice, not a user decision: a running Kampf-against-several or Wache keeps the summoned creature until it is dismissed; Wache ignores sunrise.
 
+- Archiv der Kräuter (Phase 7): the plant creatures, the rules of fey and the manoeuvres Klammergriff / Schwanzschwung are added with `book: 'AdK'` and shown only with the book on; see [../herbs/plant-creatures.md](../herbs/plant-creatures.md).
+
 ## Code
 
 - Server: `utils/bestiaryCatalog.ts` (creatures — animals reuse `companionSpecies` —, creature rules, summoning tables), `utils/summonRules.ts` (services, improvements, sunrise), `utils/magicRules.ts` `missingRitualPrerequisite`, model `models/summon.model.ts` (`statsId` + `userId`), `controllers/summonController.ts`, `validations/summonValidation.ts`. Endpoints: `GET /api/stats/bestiary-reference`, `GET summons/:id`, `PUT add-summon/:id`, `PUT summon-action/:id` (service / sunrise / dismiss / join-fight / fight-over / health). Tests: `bestiaryCatalog.test.ts`.

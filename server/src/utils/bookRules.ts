@@ -1,8 +1,12 @@
 // Optional rules and content of expansion books. User decision, Nov 2026: the GM switches them per party; a hero
 // without a party has its own switches. Off = the core rules. "Fokusregeln" build on each other (Stufe I → II).
-// source: Archiv der Kräuter (AdK), S. 275, 278 (Kräutersuche I, Regionen II), S. 284 (Haltbarmachung I, Pflanzenteile II), S. 301 (Sucht I)
+// source: Archiv der Kräuter (AdK), S. 275, 278 (Kräutersuche I, Regionen II), S. 284 (Haltbarmachung I, Pflanzenteile II), S. 301 (Sucht I), S. 291 (Alltagsarzneien I)
+// The core rulebook's optional rules are switches here too (user decision, Nov 2026: the GM decides per party): DSA5 Regelwerk,
+// S. 184 (Talentgruppenprobe), S. 185 (Verrechnung bei Routine), S. 252 (Merkmalsproben), S. 258 (Patzertabelle für Zauber),
+// S. 231–244 (Patzertabellen im Kampf), S. 340 (Weniger Regeneration)
 
-export const bookRuleKeys = ['adk', 'herbSearch', 'herbSearchRegions', 'shelfLife', 'shelfLifeParts', 'addiction'] as const
+export const bookRuleKeys = ['adk', 'herbSearch', 'herbSearchRegions', 'shelfLife', 'shelfLifeParts', 'addiction', 'everydayRemedies',
+   'talentGroupProbe', 'routineTrade', 'propertyProbes', 'spellPatzer', 'combatPatzer', 'reducedRegeneration'] as const
 export type BookRuleKey = (typeof bookRuleKeys)[number]
 export type BookRules = Record<BookRuleKey, boolean>
 
@@ -14,9 +18,16 @@ export const bookRuleRequirements: Record<BookRuleKey, BookRuleKey | null> = {
    shelfLife: 'adk',
    shelfLifeParts: 'shelfLife',
    addiction: 'adk',
+   everydayRemedies: 'adk',
+   talentGroupProbe: null,
+   routineTrade: null,
+   propertyProbes: null,
+   spellPatzer: null,
+   combatPatzer: null,
+   reducedRegeneration: null,
 }
 
-export const defaultBookRules: BookRules = { adk: false, herbSearch: false, herbSearchRegions: false, shelfLife: false, shelfLifeParts: false, addiction: false }
+export const defaultBookRules = Object.fromEntries(bookRuleKeys.map((key) => [key, false])) as BookRules
 
 // The switches stored on a party or hero (also a Mongoose subdocument): known keys only, as chosen
 export function storedBookRules(value: unknown): Partial<BookRules> {

@@ -46,6 +46,8 @@ export type EquipmentEntry = {
    quality?: number
    // Plants and plant products (Archiv der Kräuter): raw, preserved or made; in-game days (bookApi.ts)
    herb?: HerbItemState
+   // Magic wood of a tradition artefact (Archiv der Kräuter S. 307–310)
+   wood?: string
 }
 
 export type EquipmentPurchaseInput = {
@@ -165,6 +167,8 @@ export type Stats = {
    entryCredits: Array<{ key: string; ap: number }>
    entryEffects: Record<string, EntryEffect>
    combatConditions: Record<string, number>
+   // Drug doses and addictions (Archiv der Kräuter, S. 301–302): doses as in-game days
+   addictions: Array<{ drug: string; doses: Array<number | null>; addicted: boolean; nextDoseBy: number | null; checkPending: boolean }>
    statuses: string[]
    // From Blind/Taub/Stumm (S. 171, 178): always on, not stored
    permanentStatuses: string[]
@@ -190,9 +194,18 @@ export type Stats = {
       artifacts: string; artifactItems: string[]; guildSpell: string | null
       // Bound Magierstab (S. 275–278) and the witch's flying device (S. 281)
       staffItem: string | null; staffActive: string | null; staffInHand: boolean; flyingDevice: string | null
+      // Wood of the linked staff / flying device (AdK S. 307–310): the link is the item name plus its wood
+      staffWood: string | null; flyingDeviceWood: string | null; flyingDeviceInHand: boolean
    }
+   // Brewing without ingredient cost, granted by the party GM (or a solo player for its own hero)
+   freeBrewing: boolean
    isSorcerer: boolean
    isConsecratedPerson: boolean
+}
+
+// Free brewing (server: alchemyController.ts setFreeBrewing): the GM for a member, a solo player for its hero
+export async function setFreeBrewing(statsId: string, freeBrewing: boolean) {
+   return (await axiosInstance.put<{ stats: Stats }>(`/api/stats/free-brewing/${statsId}`, { freeBrewing })).data.stats
 }
 
 export type UpdateStatsInput = {

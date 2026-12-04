@@ -21,6 +21,7 @@ import { talentDetails } from './talentDetails'
 import { applicationLabel } from './talentApplicationGlosses'
 import { DetailInput, SuggestionChips } from './SuggestedDetail'
 import { entryAvailability } from './entryOwnership'
+import { entryDisplayName } from './entryNames'
 
 const titles: Record<EntryCategory, string> = {
    advantages: 'Advantages', disadvantages: 'Disadvantages', generalSpecialAbilities: 'Special abilities',
@@ -46,13 +47,6 @@ function readableName(value: string, language: 'de' | 'en'): string {
    return talent ? translateRuleLabel(talent.label, language) : translateRuleLabel(value, language)
 }
 
-// Stored entries keep the talent key ("Fertigkeitsspezialisierung (goetterUndKulte: Praios)"); show the talent's name instead.
-function entryName(name: string, language: 'de' | 'en'): string {
-   const specialization = /^(.*) \(([^:()]+): (.+)\)$/.exec(name)
-   const talent = specialization && talentCatalog.find((entry) => entry.key === specialization[2])
-   if (specialization && talent) return `${translateRuleLabel(specialization[1], language)} (${translateRuleLabel(talent.label, language)}: ${specialization[3]})`
-   return translateRuleLabel(name, language)
-}
 
 function translateEntryProblem(
    problem: string,
@@ -83,9 +77,9 @@ function translateEntryProblem(
 
 function EntryHint({ effect, name, language }: { effect?: EntryEffect; name: string; language: 'de' | 'en' }) {
    return <Tooltip clickToToggle className='tooltip-icon-wrapper' lang={language}
-      content={effect ? `${entryName(name, language)}:${effect[language]} · ${t(effect.book === 'AdK' ? 'Archiv der Kräuter' : 'DSA5 Rulebook', language)}, ${t('S.', language)} ${effect.page}`
+      content={effect ? `${entryDisplayName(name, language)}:${effect[language]} · ${t(effect.book === 'AdK' ? 'Archiv der Kräuter' : 'DSA5 Rulebook', language)}, ${t('S.', language)} ${effect.page}`
          : t('No verified rule description for this custom entry.', language)}>
-      <Info size={16} aria-label={`${t('Ability effect', language)}: ${entryName(name, language)}`} />
+      <Info size={16} aria-label={`${t('Ability effect', language)}: ${entryDisplayName(name, language)}`} />
    </Tooltip>
 }
 
@@ -206,11 +200,12 @@ function AddEntryDialog({ stats, category, reference, initial, onClose }: {
                   <select value={detail} required disabled={mutation.isPending} onChange={(event) => setDetail(event.target.value)}>
                      <option value=''>{t('Choose a subject', language)}</option>
                      {(entry.choices ?? (entry.parameter === 'technique' ? reference.techniques : reference.talents)).filter((key) => !open?.takenSubjects.has(key)).map((key) =>
-                        <option key={key} value={key}>{translateRuleLabel(key, language)}</option>)}
+                        <option key={key} value={key}>{readableName(key, language)}</option>)}
                   </select> : <DetailInput value={detail} onChange={setDetail} hasSuggestions={Boolean(entry.suggestions?.length)} disabled={mutation.isPending} language={language} />}
             </label>}
-            {!custom && entry?.parameter === 'text' && <SuggestionChips suggestions={entry.suggestions ?? []} value={detail} disabled={mutation.isPending} language={language}
-               onPick={(suggestion) => { setDetail(suggestion.value); if (suggestion.level) setLevel(suggestion.level) }} />}
+            {!custom && (entry?.parameter === 'text' || entry?.parameter === 'immunity') && <SuggestionChips
+               suggestions={(entry.suggestions ?? []).filter((suggestion) => !suggestion.book || adk)} value={detail} disabled={mutation.isPending} language={language}
+               onPick={(suggestion) => { setDetail(suggestion.value); if (suggestion.level) setLevel(suggestion.level); if (suggestion.potency) setPotency(String(suggestion.potency)) }} />}
             {!custom && entry?.parameter === 'specialization' && <label className='field-group'>
                <span>{t('Talent application', language)}</span>
                {/* source: DSA5 Regelwerk, S. 216 (the talent's listed applications; the lists are not closed) */}
@@ -285,7 +280,7 @@ function RemoveEntryDialog({ stats, category, name, onClose }: {
       onError: (error) => toast.error(getErrorMessage(error)),
    })
    const blocked = mutation.isPending || quote.isFetching || !quote.data || quote.data.dependents.length > 0
-   return <EntryDialog title={`${t('Remove', language)} · ${entryName(name, language)}`} onClose={onClose}>
+   return <EntryDialog title={`${t('Remove', language)} · ${entryDisplayName(name, language)}`} onClose={onClose}>
       <APToggle heroId={stats.charId} disabled={mutation.isPending} />
       {quote.isPending && <p role='status'>{t('Checking entry...', language)}</p>}
       {quote.isError && <div role='alert'>
@@ -376,9 +371,9 @@ export function CharacterEntryList({ stats, category, title, catalogKeys: keys, 
       </div>}
       {entries.length ? <ul className='tag-list combat-ability-list character-entry-tags'>
          {entries.map((name, index) => <li key={`${name}-${index}`}>
-            <span>{stats.entryEffects?.[`${category}:${name}`] ? entryName(name, language) : name}</span>
+            <span>{stats.entryEffects?.[`${category}:${name}`] ? entryDisplayName(name, language) : name}</span>
             <EntryHint effect={stats.entryEffects?.[`${category}:${name}`]} name={name} language={language} />
-            <button className='icon-button' type='button' aria-label={`${t('Remove', language)} ${entryName(name, language)}`} onClick={() => setRemoving(name)}>
+            <button className='icon-button' type='button' aria-label={`${t('Remove', language)} ${entryDisplayName(name, language)}`} onClick={() => setRemoving(name)}>
                <Trash2 size={14} />
             </button>
          </li>)}

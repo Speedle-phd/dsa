@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { HeroDateChip } from '@/features/books/DateChip'
 import { ArrowLeft } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { DashboardHeader } from '../components/DashboardHeader'
@@ -77,6 +78,7 @@ export function HeroPage() {
                         {t(heroQuery.data.status, language)}
                      </span>
                   </header>
+                  <HeroDateChip charId={heroQuery.data._id} />
                   <ActiveEffectsStrip heroId={heroQuery.data._id} />
                   <HeroTabs hero={heroQuery.data} />
                   <FightQuicklink heroId={heroQuery.data._id} />

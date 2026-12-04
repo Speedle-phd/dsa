@@ -3,6 +3,7 @@ import { Settings as SettingsIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { DashboardHeader } from '@/components/DashboardHeader'
 import { useDiceSettings } from '@/components/diceSettings'
+import { useMotionSettings } from '@/components/motionSettings'
 import { useThemeStore, type ThemePreference } from '@/theme/themeStore'
 import { themes } from '@/theme/themes'
 import { PageHeading } from '@/components/PageHeading'
@@ -36,6 +37,8 @@ export function Settings() {
    const quick = useDiceSettings((state) => state.quick)
    const setQuick = useDiceSettings((state) => state.setQuick)
    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+   const animations = useMotionSettings((state) => state.animations)
+   const setAnimations = useMotionSettings((state) => state.setAnimations)
    const mutation = useMutation({
       mutationFn: updateSettings,
       onSuccess: (settings) => {
@@ -73,6 +76,15 @@ export function Settings() {
                      <small>{t(hint, language)}</small></span>
                </label>)}
             </fieldset>
+         </section>
+         <section className='overview-section'>
+            <header className='section-heading'><h2>{t('Animations', language)}</h2></header>
+            <label className='settings-option'>
+               <input type='checkbox' checked={animations} onChange={(event) => setAnimations(event.target.checked)} />
+               <span><strong>{t('Interface animations', language)}</strong>
+                  <small>{t(reducedMotion ? 'Your system asks for reduced motion, so animations only fade, without movement. Turn them off here to stop them completely. Saved in this browser.'
+                     : 'Lists, panels and bars move smoothly when they change. Turn off for instant changes. Saved in this browser.', language)}</small></span>
+            </label>
          </section>
          <section className='overview-section'>
             <header className='section-heading'><h2>{t('Dice', language)}</h2></header>

@@ -13,6 +13,10 @@ export interface IExtendedCheckDocument extends Document {
    collected: number
    penalty: number
    status: ExtendedStatus
+   // A fixed check modifier for every attempt (e.g. the wood of a tradition artefact, AdK S. 306)
+   modifier: number
+   // Crafting a wooden tradition artefact (AdK S. 306–307): the item is added when the check succeeds
+   craft?: { object: string; wood: string } | null
    createdAt: Date
    updatedAt: Date
 }
@@ -40,6 +44,11 @@ const extendedCheckSchema = new Schema<IExtendedCheckDocument>(
       collected: { type: Number, default: 0, min: 0 },
       penalty: { type: Number, default: 0, min: 0 },
       status: { type: String, enum: ['open', 'done', 'failed'], default: 'open' },
+      modifier: { type: Number, default: 0, min: -10, max: 10 },
+      craft: {
+         type: new Schema({ object: { type: String, required: true, maxlength: 80 }, wood: { type: String, required: true, maxlength: 40 } }, { _id: false }),
+         default: null,
+      },
    },
    { timestamps: true },
 )

@@ -1,11 +1,14 @@
 import { Leaf, Search, Sprout } from 'lucide-react'
 import { useDeferredValue, useState } from 'react'
+import { Pagination } from '@/components/Pagination'
+import { usePagination } from '@/components/usePagination'
 import { useLanguageStore } from '@/locales/languageStore'
 import { t } from '@/locales/translation'
 import { getErrorMessage } from '@/utils/errorHandling'
 import type { Stats } from '@/features/heroes/statsApi'
 import { routeLabels, useHerbReference, type Herb } from './herbApi'
 import { HerbSearchDialog } from './HerbSearchDialog'
+import { WildFoodTable } from './WildFood'
 
 const signed = (value: number) => (value > 0 ? `+${value}` : value === 0 ? '±0' : `−${Math.abs(value)}`)
 const silver = (value: number | null) => (value === null ? '—' : `${String(value).replace('.', ',')} S`)
@@ -20,6 +23,9 @@ export function Herbarium({ stats, searchEnabled }: { stats: Stats; searchEnable
    const [effectType, setEffectType] = useState('')
    const [landscape, setLandscape] = useState('')
    const search = useDeferredValue(query.trim().toLowerCase())
+   const shown = (reference.data?.herbs ?? []).filter((herb) => (!search || herb.key.toLowerCase().includes(search))
+      && (!effectType || herb.effectTypes.includes(effectType)) && (!landscape || herb.landscapes.includes(landscape)))
+   const pagination = usePagination(shown)
    // null: closed; '': a general search; a plant name: a specific search for it
    const [searching, setSearching] = useState<string | null>(null)
 
@@ -27,28 +33,28 @@ export function Herbarium({ stats, searchEnabled }: { stats: Stats; searchEnable
       <button className='quiet-button' type='button' onClick={() => void reference.refetch()}>{t('Try again', language)}</button></section>
    if (!reference.data) return <section className='overview-section'><p>{t('Loading...', language)}</p></section>
    const { herbs, effectTypes, landscapes } = reference.data
-   const shown = herbs.filter((herb) => (!search || herb.key.toLowerCase().includes(search))
-      && (!effectType || herb.effectTypes.includes(effectType)) && (!landscape || herb.landscapes.includes(landscape)))
 
    return <section className='overview-section herbarium' data-nav-label={t('Herbarium', language)}>
       <header className='section-heading'><Leaf size={19} aria-hidden='true' /><div><p className='eyebrow'>Archiv der Kräuter · AdK S. 11–142</p><h2>{t('Herbarium', language)}</h2></div>
          {searchEnabled && <button className='quiet-button section-action' type='button' onClick={() => setSearching('')}><Sprout size={16} aria-hidden='true' />{t('Search for herbs', language)}</button>}</header>
       <div className='toolbar-row'>
          <label className='search-field search-field--wide'><Search size={17} aria-hidden='true' />
-            <input type='search' value={query} placeholder={t('Plant name', language)} aria-label={t('Search plants', language)} onChange={(event) => setQuery(event.target.value)} /></label>
-         <select value={effectType} aria-label={t('Effect type', language)} onChange={(event) => setEffectType(event.target.value)}>
+            <input type='search' value={query} placeholder={t('Plant name', language)} aria-label={t('Search plants', language)} onChange={(event) => { setQuery(event.target.value); pagination.setPage(1) }} /></label>
+         <select value={effectType} aria-label={t('Effect type', language)} onChange={(event) => { setEffectType(event.target.value); pagination.setPage(1) }}>
             <option value=''>{t('All effect types', language)}</option>
             {effectTypes.map((type) => <option key={type} value={type}>{t(type, language)}</option>)}
          </select>
-         <select value={landscape} aria-label={t('Landscape', language)} onChange={(event) => setLandscape(event.target.value)}>
+         <select value={landscape} aria-label={t('Landscape', language)} onChange={(event) => { setLandscape(event.target.value); pagination.setPage(1) }}>
             <option value=''>{t('All landscapes', language)}</option>
             {landscapes.map((entry) => <option key={entry} value={entry}>{entry}</option>)}
          </select>
       </div>
       <p className='party-muted' role='status'>{t('{count} of {total} plants', language).replace('{count}', String(shown.length)).replace('{total}', String(herbs.length))}</p>
-      {shown.length ? <ul className='herb-grid'>{shown.map((herb) => <li key={herb.key}><HerbCard herb={herb}
+      {shown.length ? <ul className='herb-grid'>{pagination.items.map((herb) => <li key={herb.key}><HerbCard herb={herb}
          onSearch={searchEnabled && herb.search !== null && herb.distribution?.some((value) => value !== null) ? () => setSearching(herb.key) : undefined} /></li>)}</ul>
          : <p className='combat-empty'>{t('No plant matches these filters.', language)}</p>}
+      <Pagination page={pagination.page} totalPages={pagination.totalPages} onPageChange={pagination.setPage} />
+      <WildFoodTable statsId={stats._id} />
       {searching !== null && <HerbSearchDialog stats={stats} initialPlant={searching || undefined} onClose={() => setSearching(null)} />}
    </section>
 }

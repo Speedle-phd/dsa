@@ -1,7 +1,9 @@
 import type { Request, Response } from 'express'
 import type { BestiaryReferenceResponse } from '@/types/apiContracts'
 import { Summon, type ISummonDocument } from '@/models/summon.model'
-import { NotFoundError, UnauthorizedError } from '@/utils/appError'
+import { BadRequestError, NotFoundError, UnauthorizedError } from '@/utils/appError'
+import { bookContext } from '@/utils/bookContext'
+import { chimeraImprovements } from '@/utils/herbs/plantCreatures'
 import {
    animalWisdomTable, bestiary, counterElements, creatureManeuvers, creatureRules, demonSpells, summonImprovements, summonServices, summoningFailures, summoningRituals,
 } from '@/utils/bestiaryCatalog'
@@ -15,6 +17,7 @@ export function getBestiaryReference(_req: Request, res: Response) {
    const reference: BestiaryReferenceResponse = {
       creatures: bestiary, creatureRules, counterElements, animalWisdomTable, creatureManeuvers, demonSpells,
       summoningRituals, summonImprovements: [...summonImprovements], summonServices: [...summonServices], summoningFailures,
+      chimeraImprovements,
    }
    res.json(reference)
 }
@@ -49,7 +52,9 @@ export async function getSummons(req: Request, res: Response) {
 export async function addSummon(req: Request, res: Response) {
    const { stat, userId } = await owner(req)
    const input = addSummonSchema.parse(req.body)
-   assertSummon(stat, input)
+   const creature = assertSummon(stat, input)
+   // Creatures of Archiv der Kräuter (Kah-Thurak-Arfai, AdK S. 252) need the book switched on
+   if (creature.book === 'AdK' && !(await bookContext(stat)).rules.adk) throw new BadRequestError('This creature is from Archiv der Kräuter, which is not switched on for this hero.')
    await Summon.create({ ...input, services: servicesFor(input.quality, input.improvements.length), task: null, statsId: stat._id, userId })
    res.json(await listFor(stat._id, userId))
 }

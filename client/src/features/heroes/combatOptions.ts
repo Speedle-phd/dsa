@@ -1,5 +1,7 @@
 import { resolvePlacement } from './containers'
-import { combatStoreItems, damageBonus, unarmedWeapon, type StoreWeapon } from './combatGear'
+import { combatStoreItems, damageBonus, improvisedWeapons, unarmedWeapon, type StoreWeapon } from './combatGear'
+import type { HerbReference } from '@/features/herbs/herbApi'
+import { woodDamage } from '@/features/herbs/woodRules'
 import { weaponEffects, type ActiveEffect } from './activeEffectsApi'
 import { crampedModifier, parseDamage, type DamageDice } from './combatRoll'
 import { canGripTwoHanded, isTwoHanded, passiveParryBonus, reloadActions, type Reach } from './combatSituation'
@@ -27,7 +29,8 @@ export type DefenseOption = {
 // source: DSA5 Regelwerk, S. 374 (Scheiden hold a weapon ready for Schnellziehen)
 const sheaths = ['Dolchscheide', 'Schwertscheide']
 
-export function gearOptions(stats: Stats, effects: readonly ActiveEffect[]) {
+// `woods`: the herb reference's woods and artefact objects (AdK S. 309–310: +1 TP of Eisenbaum and Steineiche); without them no wood bonus
+export function gearOptions(stats: Stats, effects: readonly ActiveEffect[], woods?: Pick<HerbReference, 'woods' | 'artefactObjects'>) {
    const attack: AttackOption[] = []
    const defense: DefenseOption[] = []
    const statuses = stats.statuses ?? []
@@ -37,14 +40,14 @@ export function gearOptions(stats: Stats, effects: readonly ActiveEffect[]) {
       if ((entry.carriedOn !== 'Equipped' && !sheathed) || entry.amount <= 0) return []
       const item = combatStoreItems.find((candidate) => candidate.name === entry.item)
       return item?.weapon ? [{ key: `${entry.item}-${index}`, name: entry.item, weapon: item.weapon, shield: item.kind === 'shield',
-         slot: { index, item: entry.item }, condition: entry.condition, sheathed }] : []
+         slot: { index, item: entry.item }, condition: entry.condition, sheathed, woodDamage: woods ? woodDamage(woods, stats.magicSettings, entry.item, entry.wood) : 0 }] : []
    })
    const held = equipped.filter((entry) => entry.weapon.reach !== 'ranged' && !entry.sheathed)
       .map((entry) => ({ name: entry.name, technique: entry.weapon.combatTechnique, parryModifier: entry.weapon.parryModifier, shield: entry.shield }))
    // source: DSA5 Regelwerk, S. 247 (Einhändiger Kampf: only one weapon, no shield, Parierwaffe or second weapon)
    const single = held.length === 1 && ['Fechtwaffen', 'Schwerter'].includes(held[0].technique) && stats.combatSpecialAbilities.includes('Einhändiger Kampf')
    const add = (key: string, label: string, weapon: StoreWeapon, shield: boolean, unarmed = false,
-      slot: AttackOption['slot'] = null, condition?: AttackOption['condition'], sheathed = false) => {
+      slot: AttackOption['slot'] = null, condition?: AttackOption['condition'], sheathed = false, wood = 0) => {
       const values = stats.combatValues.find((value) => value.key === weapon.combatTechnique)
       if (!values) return
       const ranged = weapon.reach === 'ranged'
@@ -53,11 +56,14 @@ export function gearOptions(stats: Stats, effects: readonly ActiveEffect[]) {
       const rage = statuses.includes('Blutrausch') && !ranged ? 2 : 0
       // source: DSA5 Regelwerk, S. 274 (Waffenbalsam from QS 3: +1 TP), S. 270 (artifact weapons count as magical)
       const balm = unarmed ? { damageBonus: 0, magical: false, poisoned: [] } : weaponEffects(effects, label)
-      const parsed = parseDamage(weapon.damage, (damageBonus(weapon, stats) ?? 0) + rage + balm.damageBonus)
+      const parsed = parseDamage(weapon.damage, (damageBonus(weapon, stats) ?? 0) + rage + balm.damageBonus + wood)
       const notes = [
          ...(sheathed ? [stats.combatSpecialAbilities.includes('Schnellziehen') ? 'In the sheath: draw it with a free action (Schnellziehen, S. 249).'
             : 'In the sheath: drawing it takes one action (S. 249).'] : []),
          ...(balm.damageBonus ? [`Waffenbalsam +${balm.damageBonus} TP`] : []),
+         // every wood TP bonus of the book is +1 (Eisenbaum, Steineiche)
+         ...(wood ? ['Magic wood: +1 TP (AdK S. 309–310).'] : []),
+         ...(improvisedWeapons.includes(label) ? ['Improvised weapon: a 19 already needs a botch confirmation, the defender gets +2 (AdK S. 312).'] : []),
          ...(balm.magical || combatStoreItems.find((item) => item.name === label)?.magical ? ['magical weapon'] : []),
          ...balm.poisoned.map((poison) => `poisoned: ${poison}`),
       ]
@@ -78,7 +84,7 @@ export function gearOptions(stats: Stats, effects: readonly ActiveEffect[]) {
             cramped: cramped?.parry ?? null, shield, unarmed, oneHanded, slot, condition, gripAllowed })
       }
    }
-   for (const entry of equipped) add(entry.key, entry.name, entry.weapon, entry.shield, false, entry.slot, entry.condition, entry.sheathed)
+   for (const entry of equipped) add(entry.key, entry.name, entry.weapon, entry.shield, false, entry.slot, entry.condition, entry.sheathed, entry.woodDamage)
    add('unarmed', 'Unarmed', unarmedWeapon, false, true)
    // source: DSA5 Regelwerk, S. 277 (Flammenschwert: Langschwert values with 1W6+7 TP, a magical weapon; 1 AsP per KR, 2 when flying;
    // a botch turns it back into the staff)

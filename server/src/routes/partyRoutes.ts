@@ -14,9 +14,10 @@ import {
    setVisibility,
    updateParty,
    updatePartyCalendar,
+   updatePartyLocation,
    updatePartyRules,
 } from '@/controllers/partyController'
-import { calendarActionSchema, partyRulesSchema } from '@/validations/bookValidation'
+import { calendarActionSchema, locationSchema, partyRulesSchema } from '@/validations/bookValidation'
 import { assignHerbFind, dismissHerbFind, listHerbFinds } from '@/controllers/herbSearchController'
 import { herbFindAssignSchema } from '@/validations/herbSearchValidation'
 import { createPartySchema, joinPartySchema, memberVisibilitySchema, updatePartySchema } from '@/validations/partyValidation'
@@ -48,6 +49,7 @@ router.post('/:id/invite-code', rotateInviteCode)
 // Book rules and in-game date (GM)
 router.put('/:id/rules', validateRequest(partyRulesSchema), updatePartyRules)
 router.post('/:id/calendar', validateRequest(calendarActionSchema), updatePartyCalendar)
+router.put('/:id/location', validateRequest(locationSchema), updatePartyLocation)
 router.post('/:id/members/:charId/:answer', answerRequest)
 router.patch('/:id/members/:charId', validateRequest(memberVisibilitySchema), setVisibility)
 router.delete('/:id/members/:charId', removeMember)

@@ -38,13 +38,6 @@ export function useSettings(stats: Stats) {
 }
 
 // Optional rule, remembered per browser like the other optional rules.
-const patzerKey = 'dsa:fight:patzer-tables'
-export function readPatzerTables() {
-   try { return localStorage.getItem(patzerKey) === 'true' } catch { return false }
-}
-export function writePatzerTables(value: boolean) {
-   try { localStorage.setItem(patzerKey, String(value)) } catch { /* storage unavailable */ }
-}
 
 export const roundStarted = (fight: Fight) => fight.log.some((entry) => entry.round === fight.round && !entry.key.startsWith('Schip:') &&
    entry.key !== 'Combat round {round} begins' && !entry.key.startsWith('Fight started') && !entry.key.startsWith('Stance:'))

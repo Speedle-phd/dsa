@@ -4943,10 +4943,6 @@
       "de": "Weitere Boni oder Mali des Meisters für alle Energien.",
       "en": "Further GM bonuses or penalties for all energies."
    },
-   "Optional rule: Weniger Regeneration": {
-      "de": "Optionalregel: Weniger Regeneration",
-      "en": "Optional rule: Weniger Regeneration"
-   },
    "LeP regenerate with 1W3 and without bonus points.": {
       "de": "LeP regenerieren mit 1W3 und ohne Bonuspunkte.",
       "en": "LeP regenerate with 1d3 and without bonus points."
@@ -5571,10 +5567,6 @@
       "de": "AP (gesamt)",
       "en": "AP (total)"
    },
-   "¼ of the witch’s AP gained after creation; not deducted from her.": {
-      "de": "¼ der AP, die die Hexe nach der Erschaffung erhält; wird ihr nicht abgezogen.",
-      "en": "¼ of the witch’s AP gained after creation; not deducted from her."
-   },
    "Record the AP your GM awards. The core rules give own AP only to familiars.": {
       "de": "Trage die AP ein, die die Spielleitung vergibt. Das Grundregelwerk gibt nur Vertrauten eigene AP.",
       "en": "Record the AP your GM awards. The core rules give own AP only to familiars."
@@ -6042,10 +6034,6 @@
    "2 · silhouette (fog, moonlight)": {
       "de": "2 · Silhouette (Nebel, Mondlicht)",
       "en": "2 · silhouette (fog, moonlight)"
-   },
-   "2W6 tables instead of 1W6+2 SP (S. 231, 234, 243, 244). Remembered in this browser.": {
-      "de": "2W6-Tabellen statt 1W6+2 SP (S. 231, 234, 243, 244). Wird in diesem Browser gemerkt.",
-      "en": "2W6 tables instead of 1W6+2 SP (p. 231, 234, 243, 244). Remembered in this browser."
    },
    "3 · shadowy (dense fog, starlight)": {
       "de": "3 · schemenhaft (starker Nebel, Sternenlicht)",
@@ -8227,14 +8215,6 @@
       "de": "Nur nach einer misslungenen Probe.",
       "en": "Only after a failed check."
    },
-   "Optional rule: Talentgruppenprobe (one probe per talent group)": {
-      "de": "Optionalregel: Talentgruppenprobe (eine Probe je Talentgruppe)",
-      "en": "Optional rule: Talentgruppenprobe (one probe per talent group)"
-   },
-   "Optional rule: routine with attributes below 13 (+3 FW per missing point)": {
-      "de": "Optionalregel: Routine mit Eigenschaften unter 13 (+3 FW je fehlendem Punkt)",
-      "en": "Optional rule: routine with attributes below 13 (+3 FW per missing point)"
-   },
    "Poor tools": {
       "de": "Unzureichendes Werkzeug",
       "en": "Poor tools"
@@ -8589,7 +8569,7 @@
    },
    "Merkmalsfokus": {
       "de": "Merkmalsfokus",
-      "en": "Merkmalsfokus"
+      "en": "Merkmal focus"
    },
    "No Alraune in the inventory.": {
       "de": "Keine Alraune im Inventar.",
@@ -8779,10 +8759,6 @@
       "de": "Geeignete Gerätschaften (+1)",
       "en": "Suitable equipment (+1)"
    },
-   "Take off (1 AsP)": {
-      "de": "Starten (1 AsP)",
-      "en": "Take off (1 AsP)"
-   },
    "The Flammenschwert is available as a weapon in the fight panel.": {
       "de": "Das Flammenschwert steht im Kampfpanel als Waffe bereit.",
       "en": "The Flammenschwert is available as a weapon in the fight panel."
@@ -8835,10 +8811,6 @@
       "de": "Auslöser (Schlüsselwort oder -geste)",
       "en": "Trigger (key word or gesture)"
    },
-   "Up to 50 Meilen/h and 25 Stein besides the witch. Fliegen checks only for fast flights, unusual manoeuvres and fights. Only the anointing witch can fly it; the salve lasts a year.": {
-      "de": "Bis 50 Meilen/h und 25 Stein neben der Hexe. Proben auf Fliegen nur bei schnellem Flug, ausgefallenen Manövern und im Kampf. Nur die salbende Hexe kann es fliegen; die Salbe hält ein Jahr.",
-      "en": "Up to 50 Meilen/h and 25 Stein besides the witch. Fliegen checks only for fast flights, unusual manoeuvres and fights. Only the anointing witch can fly it; the salve lasts a year."
-   },
    "Usable QS: {qs}": {
       "de": "Nutzbare QS: {qs}",
       "en": "Usable QS: {qs}"
@@ -8858,10 +8830,6 @@
    "at least 1 AsP per spell (S. 285).": {
       "de": "mindestens 1 AsP je Zauber (S. 285).",
       "en": "at least 1 AsP per spell (p. 285)."
-   },
-   "from the purse": {
-      "de": "aus dem Geldbeutel",
-      "en": "from the purse"
    },
    "impossible": {
       "de": "unmöglich",
@@ -13051,21 +13019,9 @@
       "de": "Spielwelt",
       "en": "Game world"
    },
-   "Date and book rules": {
-      "de": "Datum und Buchregeln",
-      "en": "Date and book rules"
-   },
-   "Book rules": {
-      "de": "Buchregeln",
-      "en": "Book rules"
-   },
    "Fokusregel": {
       "de": "Fokusregel",
       "en": "Fokusregel"
-   },
-   "Not built yet.": {
-      "de": "Noch nicht umgesetzt.",
-      "en": "Not built yet."
    },
    "Needs {rule}.": {
       "de": "Benötigt {rule}.",
@@ -13074,10 +13030,6 @@
    "Search herbs with Pflanzenkunde and Sinnesschärfe by landscape.": {
       "de": "Kräuter mit Pflanzenkunde und Sinnesschärfe nach Landschaft suchen.",
       "en": "Search herbs with Pflanzenkunde and Sinnesschärfe by landscape."
-   },
-   "Search modifiers per region instead of per landscape.": {
-      "de": "Suchmodifikatoren je Region statt je Landschaftstyp.",
-      "en": "Search modifiers per region instead of per landscape."
    },
    "Shelf life by a Pflanzenkunde check instead of a flat three months.": {
       "de": "Haltbarkeit per Pflanzenkunde-Probe statt pauschal drei Monate.",
@@ -13135,17 +13087,9 @@
       "de": "Gilt für alle Helden der Gruppe.",
       "en": "These apply to every hero of the party."
    },
-   "The GM sets the date and the book rules.": {
-      "de": "Die Spielleitung legt Datum und Buchregeln fest.",
-      "en": "The GM sets the date and the book rules."
-   },
    "Set by the GM of {party}.": {
       "de": "Festgelegt von der Spielleitung von {party}.",
       "en": "Set by the GM of {party}."
-   },
-   "This hero plays without a party: you set the date and the book rules.": {
-      "de": "Dieser Held spielt ohne Gruppe: Du legst Datum und Buchregeln fest.",
-      "en": "This hero plays without a party: you set the date and the book rules."
    },
    "This hero plays in a party: its GM sets the rules and the date.": {
       "de": "Dieser Held spielt in einer Gruppe: Die Spielleitung legt Regeln und Datum fest.",
@@ -13158,10 +13102,6 @@
    "This date is out of range.": {
       "de": "Dieses Datum liegt außerhalb des gültigen Bereichs.",
       "en": "This date is out of range."
-   },
-   "Herbarium in the Alchemy tab, the book’s plants in the store, plant knowledge after Pflanzenkunde.": {
-      "de": "Herbarium im Alchimie-Tab, die Pflanzen des Bandes im Laden, Pflanzenwissen nach Pflanzenkunde.",
-      "en": "Herbarium in the Alchemy tab, the book’s plants in the store, plant knowledge after Pflanzenkunde."
    },
    "Herbarium": {
       "de": "Herbarium",
@@ -13290,14 +13230,6 @@
    "Archiv der Kraeuter": {
       "de": "Archiv der Kräuter",
       "en": "Archiv der Kräuter"
-   },
-   "Create a hero first: date and book rules belong to a hero or its party.": {
-      "de": "Lege zuerst einen Helden an: Datum und Buchregeln gehören zu einem Helden oder seiner Gruppe.",
-      "en": "Create a hero first: date and book rules belong to a hero or its party."
-   },
-   "More plants and recipes: switch on Archiv der Kräuter under Settings → Date and book rules (for a party: the GM on the party page).": {
-      "de": "Mehr Pflanzen und Rezepte: Archiv der Kräuter unter Einstellungen → Datum und Buchregeln einschalten (in einer Gruppe: die Spielleitung auf der Gruppenseite).",
-      "en": "More plants and recipes: switch on Archiv der Kräuter under Settings → Date and book rules (for a party: the GM on the party page)."
    },
    "Search for herbs": {
       "de": "Kräuter suchen",
@@ -13934,5 +13866,1605 @@
    "This recipe is not made with that talent.": {
       "de": "Dieses Rezept wird nicht mit diesem Talent hergestellt.",
       "en": "This recipe is not made with that talent."
+   },
+   "Alchemy sections": {
+      "de": "Alchimie-Bereiche",
+      "en": "Alchemy sections"
+   },
+   "Search elixirs": {
+      "de": "Elixiere suchen",
+      "en": "Search elixirs"
+   },
+   "{count} of {total} elixirs": {
+      "de": "{count} von {total} Elixieren",
+      "en": "{count} of {total} elixirs"
+   },
+   "No elixir matches this search.": {
+      "de": "Kein Elixier passt zu dieser Suche.",
+      "en": "No elixir matches this search."
+   },
+   "Page {page} of {total}": {
+      "de": "Seite {page} von {total}",
+      "en": "Page {page} of {total}"
+   },
+   "The hero knows no recipe yet: learn one with “Learn” (a Berufsgeheimnis).": {
+      "de": "Der Held kennt noch kein Rezept: Mit „Erlernen“ eines lernen (ein Berufsgeheimnis).",
+      "en": "The hero knows no recipe yet: learn one with “Learn” (a Berufsgeheimnis)."
+   },
+   "Page {page}": {
+      "de": "Seite {page}",
+      "en": "Page {page}"
+   },
+   "Intoxication and addiction": {
+      "de": "Rausch und Sucht",
+      "en": "Intoxication and addiction"
+   },
+   "Zechen −{n}. Wears off by one level every 2 hours; a new in-game day ends it.": {
+      "de": "Zechen −{n}. Baut sich alle 2 Stunden um eine Stufe ab; ein neuer Spieltag beendet ihn.",
+      "en": "Zechen −{n}. Wears off by one level every 2 hours; a new in-game day ends it."
+   },
+   "2 hours passed (−1)": {
+      "de": "2 Stunden vergangen (−1)",
+      "en": "2 hours passed (−1)"
+   },
+   "{count} doses recorded": {
+      "de": "{count} Anwendungen erfasst",
+      "en": "{count} doses recorded"
+   },
+   "next dose by": {
+      "de": "nächste Anwendung bis",
+      "en": "next dose by"
+   },
+   "Withdrawal: all attributes −2 for 1W6 + level days, then −1 for level days (S. 302).": {
+      "de": "Entzug: alle Eigenschaften −2 für 1W6 + Stufe Tage, danach −1 für Stufe Tage (S. 302).",
+      "en": "Withdrawal: all attributes −2 for 1W6 + level days, then −1 for level days (S. 302)."
+   },
+   "Withdrawal: all attributes −2 for 1W6+{level} days, then −1 for {level} days (S. 302).": {
+      "de": "Entzug: alle Eigenschaften −2 für 1W6+{level} Tage, danach −1 für {level} Tage (S. 302).",
+      "en": "Withdrawal: all attributes −2 for 1W6+{level} days, then −1 for {level} days (S. 302)."
+   },
+   "Poison check against a target (RW S. 341)": {
+      "de": "Giftprobe gegen ein Ziel (RW S. 341)",
+      "en": "Poison check against a target (RW S. 341)"
+   },
+   "Target's {resistance}": {
+      "de": "{resistance} des Ziels",
+      "en": "Target's {resistance}"
+   },
+   "Roll the poison check": {
+      "de": "Giftprobe würfeln",
+      "en": "Roll the poison check"
+   },
+   "Level {level}: three checks on {target}, FW {level}.": {
+      "de": "Stufe {level}: drei Proben auf {target}, FW {level}.",
+      "en": "Level {level}: three checks on {target}, FW {level}."
+   },
+   "Earlier doses": {
+      "de": "Bisherige Anwendungen",
+      "en": "Earlier doses"
+   },
+   "Full effect": {
+      "de": "Volle Wirkung",
+      "en": "Full effect"
+   },
+   "Weaker effect": {
+      "de": "Abgeschwächte Wirkung",
+      "en": "Weaker effect"
+   },
+   "Overdose": {
+      "de": "Überdosierung",
+      "en": "Overdose"
+   },
+   "Drug": {
+      "de": "Rauschmittel",
+      "en": "Drug"
+   },
+   "Full / weaker effect": {
+      "de": "Volle / abgeschwächte Wirkung",
+      "en": "Full / weaker effect"
+   },
+   "The drug is still working: another dose is an overdose (no checks; see the summary).": {
+      "de": "Das Rauschmittel wirkt noch: eine weitere Anwendung ist eine Überdosierung (ohne Proben; siehe Zusammenfassung).",
+      "en": "The drug is still working: another dose is an overdose (no checks; see the summary)."
+   },
+   "The hero is addicted: only the weaker effect and the side effects remain (S. 302).": {
+      "de": "Der Held ist süchtig: Es bleiben nur die abgeschwächte Wirkung und die Nebenwirkungen (S. 302).",
+      "en": "The hero is addicted: only the weaker effect and the side effects remain (S. 302)."
+   },
+   "Roll Zechen first: its QS raise the resistance for the poison check, a failure lowers it by 1. A successful poison check means the full effect. Or skip both and take the full effect.": {
+      "de": "Zuerst Zechen würfeln: Die QS erhöhen den Widerstand für die Giftprobe, ein Misslingen senkt ihn um 1. Gelingt die Giftprobe, gilt die volle Wirkung. Oder auf beide Proben verzichten und die volle Wirkung hinnehmen.",
+      "en": "Roll Zechen first: its QS raise the resistance for the poison check, a failure lowers it by 1. A successful poison check means the full effect. Or skip both and take the full effect."
+   },
+   "failed": {
+      "de": "misslungen",
+      "en": "failed"
+   },
+   "succeeded": {
+      "de": "gelungen",
+      "en": "succeeded"
+   },
+   "Poison check": {
+      "de": "Giftprobe",
+      "en": "Poison check"
+   },
+   "against": {
+      "de": "gegen",
+      "en": "against"
+   },
+   "Conditions now": {
+      "de": "Zustände jetzt",
+      "en": "Conditions now"
+   },
+   "No conditions.": {
+      "de": "Keine Zustände.",
+      "en": "No conditions."
+   },
+   "The effect runs in the active effects; end it there when it is over.": {
+      "de": "Die Wirkung läuft bei den aktiven Effekten; dort beenden, wenn sie vorbei ist.",
+      "en": "The effect runs in the active effects; end it there when it is over."
+   },
+   "The hero is addicted to this drug.": {
+      "de": "Der Held ist nach diesem Rauschmittel süchtig.",
+      "en": "The hero is addicted to this drug."
+   },
+   "Addiction check due: addicted on {from}–{to} on 1W20.": {
+      "de": "Suchtprobe fällig: süchtig bei {from}–{to} auf 1W20.",
+      "en": "Addiction check due: addicted on {from}–{to} on 1W20."
+   },
+   "Addiction check due: Selbstbeherrschung, harder by the earlier doses.": {
+      "de": "Suchtprobe fällig: Selbstbeherrschung, erschwert um die bisherigen Anwendungen.",
+      "en": "Addiction check due: Selbstbeherrschung, harder by the earlier doses."
+   },
+   "Full effect without checks": {
+      "de": "Volle Wirkung ohne Proben",
+      "en": "Full effect without checks"
+   },
+   "Take": {
+      "de": "Einnehmen",
+      "en": "Take"
+   },
+   "Roll Zechen": {
+      "de": "Zechen würfeln",
+      "en": "Roll Zechen"
+   },
+   "Roll the addiction check": {
+      "de": "Suchtprobe würfeln",
+      "en": "Roll the addiction check"
+   },
+   "Roll Selbstbeherrschung": {
+      "de": "Selbstbeherrschung würfeln",
+      "en": "Roll Selbstbeherrschung"
+   },
+   "Addicted": {
+      "de": "Süchtig",
+      "en": "Addicted"
+   },
+   "Not addicted": {
+      "de": "Nicht süchtig",
+      "en": "Not addicted"
+   },
+   "Addicted. The hero needs regular doses or suffers withdrawal (S. 302).": {
+      "de": "Süchtig. Der Held braucht regelmäßig Anwendungen, sonst folgt der Entzug (S. 302).",
+      "en": "Addicted. The hero needs regular doses or suffers withdrawal (S. 302)."
+   },
+   "Not addicted.": {
+      "de": "Nicht süchtig.",
+      "en": "Not addicted."
+   },
+   "Drugs and addiction (Archiv der Kräuter) are not switched on for this hero.": {
+      "de": "Rauschmittel und Sucht (Archiv der Kräuter) sind für diesen Helden nicht eingeschaltet.",
+      "en": "Drugs and addiction (Archiv der Kräuter) are not switched on for this hero."
+   },
+   "This item is not a drug of Archiv der Kräuter.": {
+      "de": "Dieser Gegenstand ist kein Rauschmittel aus dem Archiv der Kräuter.",
+      "en": "This item is not a drug of Archiv der Kräuter."
+   },
+   "The level of this drug is unknown (it needs a QS).": {
+      "de": "Die Stufe dieses Rauschmittels ist unbekannt (es braucht eine QS).",
+      "en": "The level of this drug is unknown (it needs a QS)."
+   },
+   "Roll Zechen and the poison check first, or take the full effect.": {
+      "de": "Zuerst Zechen und die Giftprobe würfeln oder die volle Wirkung hinnehmen.",
+      "en": "Roll Zechen and the poison check first, or take the full effect."
+   },
+   "Roll three W20 for the poison check.": {
+      "de": "Für die Giftprobe drei W20 würfeln.",
+      "en": "Roll three W20 for the poison check."
+   },
+   "No addiction check is due for this drug.": {
+      "de": "Für dieses Rauschmittel ist keine Suchtprobe fällig.",
+      "en": "No addiction check is due for this drug."
+   },
+   "Roll a W20 for the addiction check.": {
+      "de": "Für die Suchtprobe einen W20 würfeln.",
+      "en": "Roll a W20 for the addiction check."
+   },
+   "Roll Selbstbeherrschung for the addiction check.": {
+      "de": "Für die Suchtprobe Selbstbeherrschung würfeln.",
+      "en": "Roll Selbstbeherrschung for the addiction check."
+   },
+   "Sold in": {
+      "de": "Erhältlich",
+      "en": "Sold in"
+   },
+   "Illegal: finding a dealer the first time in a town takes Gassenwissen −{n} (S. 302).": {
+      "de": "Illegal: einen Hehler zu finden erfordert beim ersten Mal in einer Stadt Gassenwissen −{n} (S. 302).",
+      "en": "Illegal: finding a dealer the first time in a town takes Gassenwissen −{n} (S. 302)."
+   },
+   "Diseases": {
+      "de": "Krankheiten",
+      "en": "Diseases"
+   },
+   "Add disease": {
+      "de": "Krankheit hinzufügen",
+      "en": "Add disease"
+   },
+   "No diseases.": {
+      "de": "Keine Krankheiten.",
+      "en": "No diseases."
+   },
+   "No in-game date is set: each “day” click counts as one day of the disease.": {
+      "de": "Kein Spieldatum gesetzt: Jeder Klick auf „Tag“ zählt als ein Krankheitstag.",
+      "en": "No in-game date is set: each “day” click counts as one day of the disease."
+   },
+   "lower of SK/ZK": {
+      "de": "niedrigere von SK/ZK",
+      "en": "lower of SK/ZK"
+   },
+   "Baumartig: the hero has turned into a tree (AdK S. 304).": {
+      "de": "Baumartig: Der Held hat sich in einen Baum verwandelt (AdK S. 304).",
+      "en": "Baumartig: the hero has turned into a tree (AdK S. 304)."
+   },
+   "Disease check due: level {level} against {resistance}.": {
+      "de": "Krankheitsprobe fällig: Stufe {level} gegen {resistance}.",
+      "en": "Disease check due: level {level} against {resistance}."
+   },
+   "Incubation: breaks out on {date}.": {
+      "de": "Inkubation: bricht am {date} aus.",
+      "en": "Incubation: breaks out on {date}."
+   },
+   "Incubation: {n} days.": {
+      "de": "Inkubation: {n} Tage.",
+      "en": "Incubation: {n} days."
+   },
+   "Day {day} of {length}": {
+      "de": "Tag {day} von {length}",
+      "en": "Day {day} of {length}"
+   },
+   "Day {day}": {
+      "de": "Tag {day}",
+      "en": "Day {day}"
+   },
+   "ends on {date}": {
+      "de": "endet am {date}",
+      "en": "ends on {date}"
+   },
+   "{n} symptom-free days (Belmart)": {
+      "de": "{n} symptomfreie Tage (Belmart)",
+      "en": "{n} symptom-free days (Belmart)"
+   },
+   "Day without symptoms": {
+      "de": "Tag ohne Symptome",
+      "en": "Day without symptoms"
+   },
+   "Day {day}: roll {dice} SP": {
+      "de": "Tag {day}: {dice} SP würfeln",
+      "en": "Day {day}: roll {dice} SP"
+   },
+   "Day {day} passes": {
+      "de": "Tag {day} vergeht",
+      "en": "Day {day} passes"
+   },
+   "by the GM": {
+      "de": "von der Spielleitung",
+      "en": "by the GM"
+   },
+   "from a cause": {
+      "de": "durch eine Ursache",
+      "en": "from a cause"
+   },
+   "Check pending": {
+      "de": "Probe offen",
+      "en": "Check pending"
+   },
+   "Conditions from the disease": {
+      "de": "Zustände durch die Krankheit",
+      "en": "Conditions from the disease"
+   },
+   "Roll the disease check": {
+      "de": "Krankheitsprobe würfeln",
+      "en": "Roll the disease check"
+   },
+   "The GM decides": {
+      "de": "Die Spielleitung entscheidet",
+      "en": "The GM decides"
+   },
+   "Full course": {
+      "de": "Schwerer Verlauf",
+      "en": "Full course"
+   },
+   "Weaker course": {
+      "de": "Leichter Verlauf",
+      "en": "Weaker course"
+   },
+   "Breaks out now": {
+      "de": "Bricht jetzt aus",
+      "en": "Breaks out now"
+   },
+   "1 hour: {dice} SP": {
+      "de": "1 Stunde: {dice} SP",
+      "en": "1 hour: {dice} SP"
+   },
+   "The next repeat of the disease check is due 3 days after the last one.": {
+      "de": "Die nächste Wiederholung der Krankheitsprobe ist 3 Tage nach der letzten fällig.",
+      "en": "The next repeat of the disease check is due 3 days after the last one."
+   },
+   "Cured (GM decision)": {
+      "de": "Geheilt (Meisterentscheid)",
+      "en": "Cured (GM decision)"
+   },
+   "Today’s disease day is applied; the next one opens when the in-game date advances.": {
+      "de": "Der heutige Krankheitstag ist angewandt; der nächste öffnet sich, wenn das Spieldatum weiterrückt.",
+      "en": "Today’s disease day is applied; the next one opens when the in-game date advances."
+   },
+   "Treatment (by hand)": {
+      "de": "Behandlung (von Hand)",
+      "en": "Treatment (by hand)"
+   },
+   "Heilkunde Krankheiten (harder by the level) reveals treatments and antidotes (RW S. 343).": {
+      "de": "Heilkunde Krankheiten (erschwert um die Stufe) offenbart Behandlungen und Gegenmittel (RW S. 343).",
+      "en": "Heilkunde Krankheiten (harder by the level) reveals treatments and antidotes (RW S. 343)."
+   },
+   "{name}: the hero has turned into a tree (Baumartig).": {
+      "de": "{name}: Der Held hat sich in einen Baum verwandelt (Baumartig).",
+      "en": "{name}: the hero has turned into a tree (Baumartig)."
+   },
+   "{name} is over.": {
+      "de": "{name} ist überstanden.",
+      "en": "{name} is over."
+   },
+   "This disease strikes once in a life: add the advantage Immunität gegen Krankheit ({name}) without AP.": {
+      "de": "Diese Krankheit befällt einen nur einmal im Leben: Trage den Vorteil Immunität gegen Krankheit ({name}) ohne AP ein.",
+      "en": "This disease strikes once in a life: add the advantage Immunität gegen Krankheit ({name}) without AP."
+   },
+   "A day without symptoms (Belmart): it does not count towards the duration.": {
+      "de": "Ein Tag ohne Symptome (Belmart): Er zählt nicht zur Dauer.",
+      "en": "A day without symptoms (Belmart): it does not count towards the duration."
+   },
+   "Day {day}: {damage} SP.": {
+      "de": "Tag {day}: {damage} SP.",
+      "en": "Day {day}: {damage} SP."
+   },
+   "Day {day} passed.": {
+      "de": "Tag {day} ist vergangen.",
+      "en": "Day {day} passed."
+   },
+   "{damage} SP damage.": {
+      "de": "{damage} SP Schaden.",
+      "en": "{damage} SP damage."
+   },
+   "Disease check against {target}: {result}.": {
+      "de": "Krankheitsprobe auf {target}: {result}.",
+      "en": "Disease check against {target}: {result}."
+   },
+   "until every other disease is healed, then 3 days": {
+      "de": "bis jede andere Krankheit geheilt ist, dann 3 Tage",
+      "en": "until every other disease is healed, then 3 days"
+   },
+   "no end date (until cured)": {
+      "de": "ohne Ende (bis zur Heilung)",
+      "en": "no end date (until cured)"
+   },
+   "Alltagsarzneien": {
+      "de": "Alltagsarzneien",
+      "en": "Alltagsarzneien"
+   },
+   "Everyday plants have no fixed values. Their recipes are regional lore: known to anyone who passes Pflanzenkunde, Sagen & Legenden or sometimes Götter & Kulte for the region with QS 1+. The base recipes need no check.": {
+      "de": "Alltagspflanzen haben keine festen Werte. Ihre Rezepte sind regionales Kulturgut: Sie kennt, wer für die Gegend eine Probe auf Pflanzenkunde, Sagen & Legenden oder manchmal Götter & Kulte mit mindestens 1 QS besteht. Die Grundrezepte brauchen keine Probe.",
+      "en": "Everyday plants have no fixed values. Their recipes are regional lore: known to anyone who passes Pflanzenkunde, Sagen & Legenden or sometimes Götter & Kulte for the region with QS 1+. The base recipes need no check."
+   },
+   "Possible effects (GM’s choice)": {
+      "de": "Mögliche Wirkungen (nach Wahl der Spielleitung)",
+      "en": "Possible effects (GM’s choice)"
+   },
+   "per day": {
+      "de": "pro Tag",
+      "en": "per day"
+   },
+   "per hour": {
+      "de": "pro Stunde",
+      "en": "per hour"
+   },
+   "every {n} days": {
+      "de": "alle {n} Tage",
+      "en": "every {n} days"
+   },
+   "from day {n}": {
+      "de": "ab Tag {n}",
+      "en": "from day {n}"
+   },
+   "day {n}": {
+      "de": "Tag {n}",
+      "en": "day {n}"
+   },
+   "no damage": {
+      "de": "kein Schaden",
+      "en": "no damage"
+   },
+   "permanent / until cured": {
+      "de": "permanent / bis zur Heilung",
+      "en": "permanent / until cured"
+   },
+   "{n} days": {
+      "de": "{n} Tage",
+      "en": "{n} days"
+   },
+   "turns into a tree in {dice} days": {
+      "de": "Verwandlung in einen Baum in {dice} Tagen",
+      "en": "turns into a tree in {dice} days"
+   },
+   "Disease": {
+      "de": "Krankheit",
+      "en": "Disease"
+   },
+   "Incubation": {
+      "de": "Inkubation",
+      "en": "Incubation"
+   },
+   "at once": {
+      "de": "sofort",
+      "en": "at once"
+   },
+   "Causes": {
+      "de": "Ursachen",
+      "en": "Causes"
+   },
+   "on 1W20": {
+      "de": "auf 1W20",
+      "en": "on 1W20"
+   },
+   "Roll W20": {
+      "de": "W20 würfeln",
+      "en": "Roll W20"
+   },
+   "W20: {roll}. Not infected.": {
+      "de": "W20: {roll}. Nicht angesteckt.",
+      "en": "W20: {roll}. Not infected."
+   },
+   "Disease check": {
+      "de": "Krankheitsprobe",
+      "en": "Disease check"
+   },
+   "W20: {roll}. Infected: roll the disease check in the disease card.": {
+      "de": "W20: {roll}. Angesteckt: Würfle die Krankheitsprobe in der Karte der Krankheit.",
+      "en": "W20: {roll}. Infected: roll the disease check in the disease card."
+   },
+   "Infected: roll the disease check in the disease card.": {
+      "de": "Angesteckt: Würfle die Krankheitsprobe in der Karte der Krankheit.",
+      "en": "Infected: roll the disease check in the disease card."
+   },
+   "Success = the full course, failure = the weaker one.": {
+      "de": "Gelungen = schwerer Verlauf, misslungen = leichter Verlauf.",
+      "en": "Success = the full course, failure = the weaker one."
+   },
+   "Side effects of a plant (2 × 1W20)": {
+      "de": "Nebenwirkungen einer Pflanze (2 × 1W20)",
+      "en": "Side effects of a plant (2 × 1W20)"
+   },
+   "Roll 2W20": {
+      "de": "2W20 würfeln",
+      "en": "Roll 2W20"
+   },
+   "The effects last only a short time and give no AP for the “disadvantages”; the GM may strengthen a disadvantage the hero already has.": {
+      "de": "Die Wirkungen halten nur kurz an und geben keine AP für die „Nachteile“; einen Nachteil, den der Held schon hat, kann die Spielleitung verstärken.",
+      "en": "The effects last only a short time and give no AP for the “disadvantages”; the GM may strengthen a disadvantage the hero already has."
+   },
+   "Belmart no longer works while the hero has Belmartfieber.": {
+      "de": "Belmart wirkt nicht mehr, solange der Held Belmartfieber hat.",
+      "en": "Belmart no longer works while the hero has Belmartfieber."
+   },
+   "Belmart: {n} diseases pause for 24 hours (the next disease day has no symptoms).": {
+      "de": "Belmart: {n} Krankheiten setzen 24 Stunden aus (der nächste Krankheitstag ist symptomfrei).",
+      "en": "Belmart: {n} diseases pause for 24 hours (the next disease day has no symptoms)."
+   },
+   "No in-game date is set: Belmart doses are not counted for Belmartfieber.": {
+      "de": "Kein Spieldatum gesetzt: Belmart-Anwendungen werden für Belmartfieber nicht gezählt.",
+      "en": "No in-game date is set: Belmart doses are not counted for Belmartfieber."
+   },
+   "{doses} doses this week, W20: {roll}. Belmartfieber! Roll its disease check in the disease card.": {
+      "de": "{doses} Anwendungen diese Woche, W20: {roll}. Belmartfieber! Würfle seine Krankheitsprobe in der Karte der Krankheit.",
+      "en": "{doses} doses this week, W20: {roll}. Belmartfieber! Roll its disease check in the disease card."
+   },
+   "{doses} doses this week, W20: {roll}. No Belmartfieber.": {
+      "de": "{doses} Anwendungen diese Woche, W20: {roll}. Kein Belmartfieber.",
+      "en": "{doses} doses this week, W20: {roll}. No Belmartfieber."
+   },
+   "Purpursucht check {rolls}: addicted. Roll the disease check in the disease card.": {
+      "de": "Purpursucht-Probe {rolls}: süchtig. Würfle die Krankheitsprobe in der Karte der Krankheit.",
+      "en": "Purpursucht check {rolls}: addicted. Roll the disease check in the disease card."
+   },
+   "Purpursucht check {rolls}: no 6, not addicted.": {
+      "de": "Purpursucht-Probe {rolls}: keine 6, nicht süchtig.",
+      "en": "Purpursucht check {rolls}: no 6, not addicted."
+   },
+   "This addiction is a disease (S. 302): roll its disease check in the disease card (Overview).": {
+      "de": "Diese Sucht ist eine Krankheit (S. 302): Würfle ihre Krankheitsprobe in der Karte der Krankheit (Übersicht).",
+      "en": "This addiction is a disease (S. 302): roll its disease check in the disease card (Overview)."
+   },
+   "Infect": {
+      "de": "Anstecken",
+      "en": "Infect"
+   },
+   "Touching": {
+      "de": "Berührung",
+      "en": "Touching"
+   },
+   "Inhaling": {
+      "de": "Einatmung",
+      "en": "Inhaling"
+   },
+   "Eating": {
+      "de": "Verzehr",
+      "en": "Eating"
+   },
+   "Base recipes of everyday plants and the side-effect tables for touching, inhaling or eating a plant.": {
+      "de": "Grundrezepte für Alltagspflanzen und die Nebenwirkungstabellen für Berührung, Einatmung und Verzehr einer Pflanze.",
+      "en": "Base recipes of everyday plants and the side-effect tables for touching, inhaling or eating a plant."
+   },
+   "Infected: the player rolls the disease check.": {
+      "de": "Angesteckt: Die Krankheitsprobe wird beim Helden gewürfelt.",
+      "en": "Infected: the player rolls the disease check."
+   },
+   "Day {day}: {dice} SP": {
+      "de": "Tag {day}: {dice} SP",
+      "en": "Day {day}: {dice} SP"
+   },
+   "{n} typical ingredients owned": {
+      "de": "{n} typische Zutaten vorhanden",
+      "en": "{n} typical ingredients owned"
+   },
+   "At most QS {qs}": {
+      "de": "Höchstens QS {qs}",
+      "en": "At most QS {qs}"
+   },
+   "Your Alchimie FW {fw} can reach QS {reach}, but ingredients of level {level} cap the elixir at QS {level} (S. 271).": {
+      "de": "Dein Alchimie-FW {fw} kann QS {reach} erreichen, aber Ingredienzien der Stufe {level} begrenzen das Elixier auf QS {level} (S. 271).",
+      "en": "Your Alchimie FW {fw} can reach QS {reach}, but ingredients of level {level} cap the elixir at QS {level} (S. 271)."
+   },
+   "{cost} S from the purse": {
+      "de": "{cost} S aus dem Geldbeutel",
+      "en": "{cost} S from the purse"
+   },
+   "The Alraune only carries the AsP: the check gets +1 per 4 AsP (at most +2). It does not improve the elixir (S. 271).": {
+      "de": "Die Alraune trägt nur die AsP: Die Probe ist je 4 AsP um 1 erleichtert (höchstens +2). Das Elixier wird dadurch nicht besser (S. 271).",
+      "en": "The Alraune only carries the AsP: the check gets +1 per 4 AsP (at most +2). It does not improve the elixir (S. 271)."
+   },
+   "One elixir per day.": {
+      "de": "Ein Elixier pro Tag.",
+      "en": "One elixir per day."
+   },
+   "Rolled QS {rolled} → QS {qs}: the ingredient level caps it (S. 271).": {
+      "de": "Gewürfelt QS {rolled} → QS {qs}: Die Ingredienzienstufe begrenzt sie (S. 271).",
+      "en": "Rolled QS {rolled} → QS {qs}: the ingredient level caps it (S. 271)."
+   },
+   "QS {qs}": {
+      "de": "QS {qs}",
+      "en": "QS {qs}"
+   },
+   "Needs the recipe (Learn).": {
+      "de": "Braucht das Rezept (Lernen).",
+      "en": "Needs the recipe (Learn)."
+   },
+   "Needs a laboratory in the inventory.": {
+      "de": "Braucht ein Labor im Inventar.",
+      "en": "Needs a laboratory in the inventory."
+   },
+   "Your laboratory is two levels too low.": {
+      "de": "Dein Labor ist zwei Stufen zu niedrig.",
+      "en": "Your laboratory is two levels too low."
+   },
+   "Ingredient level {level} × {rate} S per level": {
+      "de": "Ingredienzienstufe {level} × {rate} S pro Stufe",
+      "en": "Ingredient level {level} × {rate} S per level"
+   },
+   "{value} S own ingredients": {
+      "de": "{value} S eigene Zutaten",
+      "en": "{value} S own ingredients"
+   },
+   "Your ingredients are worth more than the cost; the rest is not refunded.": {
+      "de": "Deine Zutaten sind mehr wert als die Kosten; der Rest wird nicht erstattet.",
+      "en": "Your ingredients are worth more than the cost; the rest is not refunded."
+   },
+   "Own ingredients": {
+      "de": "Eigene Zutaten",
+      "en": "Own ingredients"
+   },
+   "no price in the books: cannot pay for ingredients": {
+      "de": "kein Preis in den Büchern: kann keine Zutaten bezahlen",
+      "en": "no price in the books: cannot pay for ingredients"
+   },
+   "{value} S per application": {
+      "de": "{value} S pro Anwendung",
+      "en": "{value} S per application"
+   },
+   "The cost per level buys the whole set (RW S. 271–272); an owned typical ingredient pays its book price toward it and is used up, also on a failure.": {
+      "de": "Die Kosten pro Stufe kaufen den ganzen Zutatensatz (RW S. 271–272); eine eigene typische Zutat zahlt ihren Buchpreis darauf an und wird verbraucht, auch bei Misslingen.",
+      "en": "The cost per level buys the whole set (RW S. 271–272); an owned typical ingredient pays its book price toward it and is used up, also on a failure."
+   },
+   "Plants": {
+      "de": "Pflanzen",
+      "en": "Plants"
+   },
+   "Supernatural beings": {
+      "de": "Übernatürliche Wesen",
+      "en": "Supernatural beings"
+   },
+   "Fey": {
+      "de": "Feen",
+      "en": "Fey"
+   },
+   "The rules of fey apply (see below).": {
+      "de": "Es gelten die Regeln für Feen (siehe unten).",
+      "en": "The rules of fey apply (see below)."
+   },
+   "The creatures of the core rules and the Pflanzenwesen of Archiv der Kräuter. More animals and monsters are in other books; enter them as custom companions.": {
+      "de": "Die Wesen des Regelwerks und die Pflanzenwesen aus dem Archiv der Kräuter. Weitere Tiere und Ungeheuer stehen in anderen Büchern; trage sie als eigene Begleiter ein.",
+      "en": "The creatures of the core rules and the Pflanzenwesen of Archiv der Kräuter. More animals and monsters are in other books; enter them as custom companions."
+   },
+   "Improvements (one per dose of Zurbarans Pflanzentinktur, at most 3; AdK S. 256–258)": {
+      "de": "Verbesserungen (eine je Dosis Zurbarans Pflanzentinktur, höchstens 3; AdK S. 256–258)",
+      "en": "Improvements (one per dose of Zurbarans Pflanzentinktur, at most 3; AdK S. 256–258)"
+   },
+   "Chimera type": {
+      "de": "Chimärentyp",
+      "en": "Chimera type"
+   },
+   "Poison plants": {
+      "de": "Giftpflanzen",
+      "en": "Poison plants"
+   },
+   "Healing plants": {
+      "de": "Heilpflanzen",
+      "en": "Healing plants"
+   },
+   "Useful plants": {
+      "de": "Nutzpflanzen",
+      "en": "Useful plants"
+   },
+   "A long-lived chimera takes no further improvements.": {
+      "de": "Eine langlebige Chimäre erhält keine weiteren Verbesserungen.",
+      "en": "A long-lived chimera takes no further improvements."
+   },
+   "{n} of 3 chosen.": {
+      "de": "{n} von 3 gewählt.",
+      "en": "{n} of 3 chosen."
+   },
+   "Homunculus abilities": {
+      "de": "Homunculusfähigkeiten",
+      "en": "Homunculus abilities"
+   },
+   "AP from the creation QS, spent at once; a homunculus gets no AP later (AdK S. 245).": {
+      "de": "AP aus der QS der Erschaffung, sofort zu verteilen; später erhält ein Homunculus keine AP (AdK S. 245).",
+      "en": "AP from the creation QS, spent at once; a homunculus gets no AP later (AdK S. 245)."
+   },
+   "Paid with the homunculus’ AsP (and LeP where stated); learned with its AP.": {
+      "de": "Bezahlt mit den AsP des Homunculus (und LeP, wo angegeben); erlernt mit seinen AP.",
+      "en": "Paid with the homunculus’ AsP (and LeP where stated); learned with its AP."
+   },
+   "Disobedient": {
+      "de": "Ungehorsam",
+      "en": "Disobedient"
+   },
+   "Blood bath: the creator loses 6 LeP; the homunculus regenerates.": {
+      "de": "Blutbad: Der Erschaffer verliert 6 LeP; der Homunculus regeneriert.",
+      "en": "Blood bath: the creator loses 6 LeP; the homunculus regenerates."
+   },
+   "Decay: the homunculus loses {n} LeP.": {
+      "de": "Verfall: Der Homunculus verliert {n} LeP.",
+      "en": "Decay: the homunculus loses {n} LeP."
+   },
+   "Blood and decay": {
+      "de": "Blut und Verfall",
+      "en": "Blood and decay"
+   },
+   "No blood bath recorded yet.": {
+      "de": "Noch kein Blutbad eingetragen.",
+      "en": "No blood bath recorded yet."
+   },
+   "Last blood bath: {date}.": {
+      "de": "Letztes Blutbad: {date}.",
+      "en": "Last blood bath: {date}."
+   },
+   "It regenerates only in its creator’s blood and needs a bath every week.": {
+      "de": "Er regeneriert nur im Blut seines Erschaffers und braucht jede Woche ein Bad.",
+      "en": "It regenerates only in its creator’s blood and needs a bath every week."
+   },
+   "{n} full weeks without a blood bath: it loses 1W3 LeP per week.": {
+      "de": "{n} volle Wochen ohne Blutbad: Er verliert 1W3 LeP pro Woche.",
+      "en": "{n} full weeks without a blood bath: it loses 1W3 LeP per week."
+   },
+   "No in-game date is set: the weekly decay cannot be tracked.": {
+      "de": "Kein Spieldatum gesetzt: Der wöchentliche Verfall kann nicht verfolgt werden.",
+      "en": "No in-game date is set: the weekly decay cannot be tracked."
+   },
+   "Blood bath (creator −6 LeP, +1W6 LeP)": {
+      "de": "Blutbad (Erschaffer −6 LeP, +1W6 LeP)",
+      "en": "Blood bath (creator −6 LeP, +1W6 LeP)"
+   },
+   "Roll the decay ({n} × 1W3)": {
+      "de": "Verfall würfeln ({n} × 1W3)",
+      "en": "Roll the decay ({n} × 1W3)"
+   },
+   "Recipe: {name} (20 AP, Alchimie 12)": {
+      "de": "Rezept: {name} (20 AP, Alchimie 12)",
+      "en": "Recipe: {name} (20 AP, Alchimie 12)"
+   },
+   "Special ability Homunculusbindung (30 AP), bought before the brew": {
+      "de": "Sonderfertigkeit Homunculusbindung (30 AP), vor der Brauprobe erworben",
+      "en": "Special ability Homunculusbindung (30 AP), bought before the brew"
+   },
+   "A laboratory (archaic or better)": {
+      "de": "Ein Labor (archaisch oder besser)",
+      "en": "A laboratory (archaic or better)"
+   },
+   "A fresh Alraune resembling the creator": {
+      "de": "Eine frische Alraune, die dem Erschaffer ähnelt",
+      "en": "A fresh Alraune resembling the creator"
+   },
+   "No familiar and no other homunculus bound": {
+      "de": "Kein Vertrautentier und kein anderer Homunculus gebunden",
+      "en": "No familiar and no other homunculus bound"
+   },
+   "Create a homunculus": {
+      "de": "Homunculus erschaffen",
+      "en": "Create a homunculus"
+   },
+   "An alchemical brew that brings a mandrake to life as a servant: Alchimie −4, 500 S per ingredient level, the creator’s blood and power. It takes talents, LeP and KL from its creator by QS.": {
+      "de": "Ein alchimistisches Gebräu, das eine Alraune als Diener belebt: Alchimie −4, 500 S je Ingredienzienstufe, Blut und Kraft des Erschaffers. Er übernimmt nach QS Talente, LeP und KL seines Erschaffers.",
+      "en": "An alchemical brew that brings a mandrake to life as a servant: Alchimie −4, 500 S per ingredient level, the creator’s blood and power. It takes talents, LeP and KL from its creator by QS."
+   },
+   "Met": {
+      "de": "Erfüllt",
+      "en": "Met"
+   },
+   "Missing": {
+      "de": "Fehlt",
+      "en": "Missing"
+   },
+   "The blood would cost the creator too many LeP (AdK S. 244).": {
+      "de": "Das Blut würde den Erschaffer zu viele LeP kosten (AdK S. 244).",
+      "en": "The blood would cost the creator too many LeP (AdK S. 244)."
+   },
+   "Not enough AsP for the alchimica of this level (AdK S. 244).": {
+      "de": "Nicht genug AsP für die Alchimika dieser Stufe (AdK S. 244).",
+      "en": "Not enough AsP for the alchimica of this level (AdK S. 244)."
+   },
+   "{talents} % of your talents, +{health} % of your LeP, +{wisdom} % of your KL, {ap} AP to spend.": {
+      "de": "{talents} % deiner Talentwerte, +{health} % deiner LeP, +{wisdom} % deiner KL, {ap} AP zu verteilen.",
+      "en": "{talents} % of your talents, +{health} % of your LeP, +{wisdom} % of your KL, {ap} AP to spend."
+   },
+   "I give the caster’s blood myself (another 2W6+6 LeP per level)": {
+      "de": "Ich gebe das Zaubererblut selbst (weitere 2W6+6 LeP je Stufe)",
+      "en": "I give the caster’s blood myself (another 2W6+6 LeP per level)"
+   },
+   "Per level: own blood 2W6+6 LeP, a caster’s blood (yours or someone else’s), alchimica worth 2W6 AsP{caster}.": {
+      "de": "Je Stufe: Eigenblut 2W6+6 LeP, Blut eines Zauberers (deins oder fremdes), Alchimika im Wert von 2W6 AsP{caster}.",
+      "en": "Per level: own blood 2W6+6 LeP, a caster’s blood (yours or someone else’s), alchimica worth 2W6 AsP{caster}."
+   },
+   " (part of the bought ingredients for a non-caster)": {
+      "de": " (bei Nichtzauberern Teil der gekauften Zutaten)",
+      "en": " (part of the bought ingredients for a non-caster)"
+   },
+   "Blood: −{health} LeP": {
+      "de": "Blut: −{health} LeP",
+      "en": "Blood: −{health} LeP"
+   },
+   "Power: −{power} AsP": {
+      "de": "Kraft: −{power} AsP",
+      "en": "Power: −{power} AsP"
+   },
+   "Roll blood and power": {
+      "de": "Blut und Kraft würfeln",
+      "en": "Roll blood and power"
+   },
+   "Create the homunculus (QS {qs})": {
+      "de": "Homunculus erschaffen (QS {qs})",
+      "en": "Create the homunculus (QS {qs})"
+   },
+   "Botch: it lives, but disobeys and flees": {
+      "de": "Patzer: Er lebt, gehorcht aber nicht und flieht",
+      "en": "Botch: it lives, but disobeys and flees"
+   },
+   "The homunculus lives, but it refuses to obey and tries to flee (AdK S. 245).": {
+      "de": "Der Homunculus lebt, verweigert aber jeden Gehorsam und versucht zu fliehen (AdK S. 245).",
+      "en": "The homunculus lives, but it refuses to obey and tries to flee (AdK S. 245)."
+   },
+   "The homunculus lives (QS {qs}); it is in the Companions tab.": {
+      "de": "Der Homunculus lebt (QS {qs}); du findest ihn im Reiter Begleiter.",
+      "en": "The homunculus lives (QS {qs}); it is in the Companions tab."
+   },
+   "This creature is from Archiv der Kräuter, which is not switched on for this hero.": {
+      "de": "Dieses Wesen stammt aus dem Archiv der Kräuter, das für diesen Helden nicht eingeschaltet ist.",
+      "en": "This creature is from Archiv der Kräuter, which is not switched on for this hero."
+   },
+   "This spell is from Archiv der Kräuter, which is not switched on for this hero.": {
+      "de": "Dieser Zauber stammt aus dem Archiv der Kräuter, das für diesen Helden nicht eingeschaltet ist.",
+      "en": "This spell is from Archiv der Kräuter, which is not switched on for this hero."
+   },
+   "The Alrauniger Homunculus is from Archiv der Kräuter, which is not switched on for this hero.": {
+      "de": "Der Alraunige Homunculus stammt aus dem Archiv der Kräuter, das für diesen Helden nicht eingeschaltet ist.",
+      "en": "The Alrauniger Homunculus is from Archiv der Kräuter, which is not switched on for this hero."
+   },
+   "Without Homunculusbindung the brew fails (AdK S. 246).": {
+      "de": "Ohne Homunculusbindung misslingt die Brauprobe (AdK S. 246).",
+      "en": "Without Homunculusbindung the brew fails (AdK S. 246)."
+   },
+   "A familiar and a homunculus cannot be bound at the same time (AdK S. 246).": {
+      "de": "Vertrautentier und Homunculus können nicht gleichzeitig gebunden sein (AdK S. 246).",
+      "en": "A familiar and a homunculus cannot be bound at the same time (AdK S. 246)."
+   },
+   "To bind another homunculus, the old one must be destroyed first (AdK S. 245).": {
+      "de": "Um einen neuen Homunculus zu binden, muss der alte erst zerstört werden (AdK S. 245).",
+      "en": "To bind another homunculus, the old one must be destroyed first (AdK S. 245)."
+   },
+   "The creation needs at least an Archaisches Labor (AdK S. 244).": {
+      "de": "Die Erschaffung braucht mindestens ein archaisches Labor (AdK S. 244).",
+      "en": "The creation needs at least an Archaisches Labor (AdK S. 244)."
+   },
+   "Roll the blood and power dice of every ingredient level (2W6 each).": {
+      "de": "Würfle Blut und Kraft für jede Ingredienzienstufe (je 2W6).",
+      "en": "Roll the blood and power dice of every ingredient level (2W6 each)."
+   },
+   "The creation needs a fresh Alraune resembling the creator (AdK S. 244).": {
+      "de": "Die Erschaffung braucht eine frische Alraune, die dem Erschaffer ähnelt (AdK S. 244).",
+      "en": "The creation needs a fresh Alraune resembling the creator (AdK S. 244)."
+   },
+   "The bath would cost the creator too many LeP (6 LeP, AdK S. 245).": {
+      "de": "Das Bad würde den Erschaffer zu viele LeP kosten (6 LeP, AdK S. 245).",
+      "en": "The bath would cost the creator too many LeP (6 LeP, AdK S. 245)."
+   },
+   "This homunculus is not recorded.": {
+      "de": "Dieser Homunculus ist nicht eingetragen.",
+      "en": "This homunculus is not recorded."
+   },
+   "Roll 1W3 for each full week without a blood bath.": {
+      "de": "Würfle 1W3 für jede volle Woche ohne Blutbad.",
+      "en": "Roll 1W3 for each full week without a blood bath."
+   },
+   "This disease is not available with the book rules of this hero.": {
+      "de": "Diese Krankheit ist mit den Buchregeln dieses Helden nicht verfügbar.",
+      "en": "This disease is not available with the book rules of this hero."
+   },
+   "This cause has no W20 chance.": {
+      "de": "Diese Ursache hat keine W20-Chance.",
+      "en": "This cause has no W20 chance."
+   },
+   "Roll three W20 for the disease check.": {
+      "de": "Würfle drei W20 für die Krankheitsprobe.",
+      "en": "Roll three W20 for the disease check."
+   },
+   "Disease not found": {
+      "de": "Krankheit nicht gefunden",
+      "en": "Disease not found"
+   },
+   "The disease check of this disease is done.": {
+      "de": "Die Krankheitsprobe dieser Krankheit ist schon abgelegt.",
+      "en": "The disease check of this disease is done."
+   },
+   "This disease cannot break out now.": {
+      "de": "Diese Krankheit kann jetzt nicht ausbrechen.",
+      "en": "This disease cannot break out now."
+   },
+   "The incubation is not over yet.": {
+      "de": "Die Inkubationszeit ist noch nicht vorbei.",
+      "en": "The incubation is not over yet."
+   },
+   "This disease has no day to apply.": {
+      "de": "Diese Krankheit hat keinen Tag anzuwenden.",
+      "en": "This disease has no day to apply."
+   },
+   "This day of the disease is already applied; advance the in-game date first.": {
+      "de": "Dieser Krankheitstag ist schon angewandt; rücke zuerst das Spieldatum weiter.",
+      "en": "This day of the disease is already applied; advance the in-game date first."
+   },
+   "Roll the damage dice of this day first.": {
+      "de": "Würfle zuerst den Schaden dieses Tages.",
+      "en": "Roll the damage dice of this day first."
+   },
+   "This disease has no damage per hour.": {
+      "de": "Diese Krankheit hat keinen Schaden pro Stunde.",
+      "en": "This disease has no damage per hour."
+   },
+   "Roll the damage dice first.": {
+      "de": "Würfle zuerst den Schaden.",
+      "en": "Roll the damage dice first."
+   },
+   "This treatment has no effect the app can apply.": {
+      "de": "Diese Behandlung hat keine Wirkung, die die App anwenden kann.",
+      "en": "This treatment has no effect the app can apply."
+   },
+   "This disease cannot be treated now.": {
+      "de": "Diese Krankheit kann jetzt nicht behandelt werden.",
+      "en": "This disease cannot be treated now."
+   },
+   "The hero is immune to this disease (Immunität).": {
+      "de": "Der Held ist gegen diese Krankheit immun (Immunität).",
+      "en": "The hero is immune to this disease (Immunität)."
+   },
+   "The hero already has this disease.": {
+      "de": "Der Held hat diese Krankheit bereits.",
+      "en": "The hero already has this disease."
+   },
+   "Learnable abilities": {
+      "de": "Erlernbare Fähigkeiten",
+      "en": "Learnable abilities"
+   },
+   "Blood bath": {
+      "de": "Blutbad",
+      "en": "Blood bath"
+   },
+   "A bath costs the creator 6 LeP and gives it 1W6 LeP.": {
+      "de": "Ein Bad kostet den Erschaffer 6 LeP und gibt ihm 1W6 LeP.",
+      "en": "A bath costs the creator 6 LeP and gives it 1W6 LeP."
+   },
+   "Gets ¼ of the witch’s adventure AP automatically, counted from its arrival; not deducted from her.": {
+      "de": "Erhält automatisch ¼ der Abenteuerpunkte der Hexe, gezählt ab seiner Ankunft; sie werden ihr nicht abgezogen.",
+      "en": "Gets ¼ of the witch’s adventure AP automatically, counted from its arrival; not deducted from her."
+   },
+   "The roll is binding: a failure destroys the ingredients (S. 271); only a Schip reroll changes it.": {
+      "de": "Der Wurf ist bindend: Ein Misslingen zerstört die Zutaten (S. 271); nur ein Schicksalspunkt (Neuer Wurf) ändert ihn.",
+      "en": "The roll is binding: a failure destroys the ingredients (S. 271); only a Schip reroll changes it."
+   },
+   "Woods": {
+      "de": "Hölzer",
+      "en": "Woods"
+   },
+   "Magic woods and tradition artefacts": {
+      "de": "Magische Hölzer und Traditionsartefakte",
+      "en": "Magic woods and tradition artefacts"
+   },
+   "The wood of a Magierstab or a witch's flying device changes its volume, AsP costs and checks while it is held. Pick the wood of a linked artefact on the Arcana tab; artefacts of other traditions are listed for reference.": {
+      "de": "Das Holz eines Magierstabs oder des Fluggeräts einer Hexe verändert Volumen, AsP-Kosten und Proben, solange es gehalten wird. Das Holz eines verknüpften Artefakts wählst du im Tab Arkanes; Artefakte anderer Traditionen stehen nur zum Nachschlagen hier.",
+      "en": "The wood of a Magierstab or a witch's flying device changes its volume, AsP costs and checks while it is held. Pick the wood of a linked artefact on the Arcana tab; artefacts of other traditions are listed for reference."
+   },
+   "Artefact types: interval and complexity (AdK S. 307)": {
+      "de": "Traditionsartefakttypen: Intervall und Komplexität (AdK S. 307)",
+      "en": "Artefact types: interval and complexity (AdK S. 307)"
+   },
+   "Artefact": {
+      "de": "Artefakt",
+      "en": "Artefact"
+   },
+   "Interval": {
+      "de": "Intervall",
+      "en": "Interval"
+   },
+   "Complexity": {
+      "de": "Komplexität",
+      "en": "Complexity"
+   },
+   "Primitive: the talent is enough; simple: needs the application (usually a special ability); complex: also a Berufsgeheimnis. The book lists the Flöte as simple on S. 307 and complex on S. 311.": {
+      "de": "Primitiv: das Talent genügt; einfach: braucht das Anwendungsgebiet (meist eine Sonderfertigkeit); komplex: zusätzlich ein Berufsgeheimnis. Das Buch führt die Flöte auf S. 307 als einfach und auf S. 311 als komplex.",
+      "en": "Primitive: the talent is enough; simple: needs the application (usually a special ability); complex: also a Berufsgeheimnis. The book lists the Flöte as simple on S. 307 and complex on S. 311."
+   },
+   "Herstellung-Probe": {
+      "de": "Herstellung-Probe",
+      "en": "Crafting check"
+   },
+   "Price per Stein": {
+      "de": "Preis pro Stein",
+      "en": "Price per Stein"
+   },
+   "Affinities": {
+      "de": "Affinitäten",
+      "en": "Affinities"
+   },
+   "Other tradition artefacts": {
+      "de": "Andere Traditionsartefakte",
+      "en": "Other tradition artefacts"
+   },
+   "Sammelprobe started: roll it under Sammelproben on the Talents tab.": {
+      "de": "Sammelprobe begonnen: würfle sie unter Sammelproben im Tab Talente.",
+      "en": "Extended check started: roll it under Sammelproben on the Talents tab."
+   },
+   "The artefact lies in the inventory (Other).": {
+      "de": "Das Artefakt liegt im Inventar (Sonstiges).",
+      "en": "The artefact lies in the inventory (Other)."
+   },
+   "Wood": {
+      "de": "Holz",
+      "en": "Wood"
+   },
+   "Make it: Holzbearbeitung (FW {value}) Sammelprobe, {attempts} attempts every {hours} hours, check {modifier}; the wood costs {material} S and is paid at the start.": {
+      "de": "Selbst bauen: Sammelprobe auf Holzbearbeitung (FW {value}), {attempts} Versuche alle {hours} Stunden, Probe {modifier}; das Holz kostet {material} S und wird zu Beginn bezahlt.",
+      "en": "Make it: Holzbearbeitung (FW {value}) extended check, {attempts} attempts every {hours} hours, check {modifier}; the wood costs {material} S and is paid at the start."
+   },
+   "Order it: about {surcharge} S + {material} S material = {price} S; enter another agreed price if needed.": {
+      "de": "In Auftrag geben: etwa {surcharge} S + {material} S Material = {price} S; trag bei Bedarf einen anderen vereinbarten Preis ein.",
+      "en": "Order it: about {surcharge} S + {material} S material = {price} S; enter another agreed price if needed."
+   },
+   "Start crafting ({price} S)": {
+      "de": "Bau beginnen ({price} S)",
+      "en": "Start crafting ({price} S)"
+   },
+   "Order ({price} S)": {
+      "de": "In Auftrag geben ({price} S)",
+      "en": "Order ({price} S)"
+   },
+   "Enter a price of 0 or more.": {
+      "de": "Gib einen Preis von 0 oder mehr ein.",
+      "en": "Enter a price of 0 or more."
+   },
+   "Magic wood (GM decision)": {
+      "de": "Magisches Holz (Entscheidung der Spielleitung)",
+      "en": "Magic wood (GM decision)"
+   },
+   "No magic wood": {
+      "de": "Kein magisches Holz",
+      "en": "No magic wood"
+   },
+   "The wood works on magic only while the artefact is held (AdK S. 308).": {
+      "de": "Das Holz wirkt auf Magie nur, solange das Artefakt gehalten wird (AdK S. 308).",
+      "en": "The wood works on magic only while the artefact is held (AdK S. 308)."
+   },
+   "The staff spells need more volume than this staff holds; talk to your GM.": {
+      "de": "Die Stabzauber brauchen mehr Volumen, als dieser Stab fasst; sprich mit der Spielleitung.",
+      "en": "The staff spells need more volume than this staff holds; talk to your GM."
+   },
+   "Not on a staff of this wood (AdK S. 309).": {
+      "de": "Nicht auf einem Stab aus diesem Holz (AdK S. 309).",
+      "en": "Not on a staff of this wood (AdK S. 309)."
+   },
+   "Flying device in hand": {
+      "de": "Fluggerät in der Hand",
+      "en": "Flying device in hand"
+   },
+   "Up to {speed} Meilen/h and {load} Stein besides the witch. Fliegen checks only for fast flights, unusual manoeuvres and fights. Only the anointing witch can fly it; the salve lasts a year.": {
+      "de": "Bis {speed} Meilen/h und {load} Stein neben der Hexe. Proben auf Fliegen nur bei schnellem Flug, ausgefallenen Manövern und im Kampf. Nur die salbende Hexe kann es fliegen; die Salbe hält ein Jahr.",
+      "en": "Up to {speed} Meilen/h and {load} Stein besides the witch. Fliegen checks only for fast flights, unusual manoeuvres and fights. Only the anointing witch can fly it; the salve lasts a year."
+   },
+   "Fliegen checks +{value} while the device is held (AdK S. 309).": {
+      "de": "Proben auf Fliegen +{value}, solange das Fluggerät gehalten wird (AdK S. 309).",
+      "en": "Fliegen checks +{value} while the device is held (AdK S. 309)."
+   },
+   "Take off ({asp} AsP)": {
+      "de": "Starten ({asp} AsP)",
+      "en": "Take off ({asp} AsP)"
+   },
+   "{item} is finished and lies in the inventory (Other).": {
+      "de": "{item} ist fertig und liegt im Inventar (Sonstiges).",
+      "en": "{item} is finished and lies in the inventory (Other)."
+   },
+   "The artefact's wood: a {value} or higher counts as a 20 for botches (AdK S. 309).": {
+      "de": "Holz des Artefakts: eine {value} oder höher zählt für Patzer als 20 (AdK S. 309).",
+      "en": "The artefact's wood: a {value} or higher counts as a 20 for botches (AdK S. 309)."
+   },
+   "Element of the spell (wood of the artefact, AdK S. 309)": {
+      "de": "Element des Zaubers (Holz des Artefakts, AdK S. 309)",
+      "en": "Element of the spell (wood of the artefact, AdK S. 309)"
+   },
+   "Another element": {
+      "de": "Ein anderes Element",
+      "en": "Another element"
+   },
+   "Check modifier": {
+      "de": "Probenmodifikator",
+      "en": "Check modifier"
+   },
+   "Magic wood: +1 TP (AdK S. 309–310).": {
+      "de": "Magisches Holz: +1 TP (AdK S. 309–310).",
+      "en": "Magic wood: +1 TP (AdK S. 309–310)."
+   },
+   "Improvised weapon: a 19 already needs a botch confirmation, the defender gets +2 (AdK S. 312).": {
+      "de": "Improvisierte Waffe: schon eine 19 verlangt einen Bestätigungswurf für den Patzer, der Verteidiger erhält +2 (AdK S. 312).",
+      "en": "Improvised weapon: a 19 already needs a botch confirmation, the defender gets +2 (AdK S. 312)."
+   },
+   "Landscapes": {
+      "de": "Landschaften",
+      "en": "Landscapes"
+   },
+   "Current location": {
+      "de": "Aktueller Ort",
+      "en": "Current location"
+   },
+   "Not set": {
+      "de": "Nicht gesetzt",
+      "en": "Not set"
+   },
+   "Landscape (herb search)": {
+      "de": "Landschaft (Kräutersuche)",
+      "en": "Landscape (herb search)"
+   },
+   "Region (wild food)": {
+      "de": "Region (Nahrung aus der Wildnis)",
+      "en": "Region (wild food)"
+   },
+   "Belebte Landschaft (GM only)": {
+      "de": "Belebte Landschaft (nur Spielleitung)",
+      "en": "Belebte Landschaft (GM only)"
+   },
+   "Full moon": {
+      "de": "Vollmond",
+      "en": "Full moon"
+   },
+   "New moon": {
+      "de": "Neumond",
+      "en": "New moon"
+   },
+   "GM material": {
+      "de": "Material für die Spielleitung",
+      "en": "GM material"
+   },
+   "Belebte Landschaften": {
+      "de": "Belebte Landschaften",
+      "en": "Belebte Landschaften"
+   },
+   "Plants with rules": {
+      "de": "Pflanzen mit Regeln",
+      "en": "Plants with rules"
+   },
+   "Where": {
+      "de": "Wuchsort",
+      "en": "Where"
+   },
+   "Effect or feature": {
+      "de": "Wirkung/Besonderheit",
+      "en": "Effect or feature"
+   },
+   "Everyday plants": {
+      "de": "Alltagspflanzen",
+      "en": "Everyday plants"
+   },
+   "Through the year": {
+      "de": "Im Lauf des Jahres",
+      "en": "Through the year"
+   },
+   "Set an in-game date to mark the current month.": {
+      "de": "Setze ein Spieldatum, um den aktuellen Monat zu markieren.",
+      "en": "Set an in-game date to mark the current month."
+   },
+   "now": {
+      "de": "jetzt",
+      "en": "now"
+   },
+   "Variants": {
+      "de": "Varianten",
+      "en": "Variants"
+   },
+   "Everyday poisonous mushrooms (AdK S. 214)": {
+      "de": "Alltägliche Giftpilze (AdK S. 214)",
+      "en": "Everyday poisonous mushrooms (AdK S. 214)"
+   },
+   "Roll 2W6 for an effect, or pick effects for a mushroom: (poison level / 2) × 2W6.": {
+      "de": "Würfle 2W6 für eine Wirkung oder wähle Wirkungen für einen Pilz: (Giftstufe / 2) × 2W6.",
+      "en": "Roll 2W6 for an effect, or pick effects for a mushroom: (poison level / 2) × 2W6."
+   },
+   "Roll 2W6": {
+      "de": "2W6 würfeln",
+      "en": "Roll 2W6"
+   },
+   "Mushroom": {
+      "de": "Pilz",
+      "en": "Mushroom"
+   },
+   "Poison level": {
+      "de": "Giftstufe",
+      "en": "Poison level"
+   },
+   "Sacred plants (AdK S. 229–230)": {
+      "de": "Heilige Pflanzen (AdK S. 229–230)",
+      "en": "Sacred plants (AdK S. 229–230)"
+   },
+   "Deity": {
+      "de": "Gottheit",
+      "en": "Deity"
+   },
+   "Flower, mushroom, bush": {
+      "de": "Blume/Pilz/Strauch",
+      "en": "Flower, mushroom, bush"
+   },
+   "Spice": {
+      "de": "Gewürz",
+      "en": "Spice"
+   },
+   "Wild food in {region} (AdK S. 282–283)": {
+      "de": "Nahrung aus der Wildnis in {region} (AdK S. 282–283)",
+      "en": "Wild food in {region} (AdK S. 282–283)"
+   },
+   "Wild food (AdK S. 282–283)": {
+      "de": "Nahrung aus der Wildnis (AdK S. 282–283)",
+      "en": "Wild food (AdK S. 282–283)"
+   },
+   "Region": {
+      "de": "Region",
+      "en": "Region"
+   },
+   "All regions": {
+      "de": "Alle Regionen",
+      "en": "All regions"
+   },
+   "Group": {
+      "de": "Gruppe",
+      "en": "Group"
+   },
+   "The GM allows this hero although it breaks the rules listed here. The AP account (not negative, at most 10 AP left), species, culture and name still have to be in order. The hero sheet notes what was approved.": {
+      "de": "Die Spielleitung lässt diesen Helden zu, obwohl er die hier aufgeführten Regeln bricht. Das AP-Konto (nicht negativ, höchstens 10 AP übrig), Spezies, Kultur und Name müssen trotzdem stimmen. Der Heldenbogen vermerkt, was genehmigt wurde.",
+      "en": "The GM allows this hero although it breaks the rules listed here. The AP account (not negative, at most 10 AP left), species, culture and name still have to be in order. The hero sheet notes what was approved."
+   },
+   "Approved by the GM": {
+      "de": "Von der Spielleitung genehmigt",
+      "en": "Approved by the GM"
+   },
+   "Free brewing": {
+      "de": "Kostenloses Brauen",
+      "en": "Free brewing"
+   },
+   "your GM pays for the ingredients.": {
+      "de": "die Spielleitung zahlt die Zutaten.",
+      "en": "your GM pays for the ingredients."
+   },
+   "This hero brews without paying for ingredients; lab, recipe, AsP and the Alraune are still needed.": {
+      "de": "Dieser Held braut, ohne die Zutaten zu bezahlen; Labor, Rezept, AsP und die Alraune braucht er weiterhin.",
+      "en": "This hero brews without paying for ingredients; lab, recipe, AsP and the Alraune are still needed."
+   },
+   "Without a party you decide this as your own GM.": {
+      "de": "Ohne Gruppe entscheidest du das als deine eigene Spielleitung.",
+      "en": "Without a party you decide this as your own GM."
+   },
+   "your GM pays for the ingredients; nothing is taken from the purse or the inventory.": {
+      "de": "die Spielleitung zahlt die Zutaten; nichts wird aus Geldbeutel oder Inventar genommen.",
+      "en": "your GM pays for the ingredients; nothing is taken from the purse or the inventory."
+   },
+   "Created with GM approval": {
+      "de": "Mit Genehmigung der Spielleitung erschaffen",
+      "en": "Created with GM approval"
+   },
+   "Free brewing granted.": {
+      "de": "Kostenloses Brauen gewährt.",
+      "en": "Free brewing granted."
+   },
+   "Free brewing ended.": {
+      "de": "Kostenloses Brauen beendet.",
+      "en": "Free brewing ended."
+   },
+   "Unusual choice: {name}": {
+      "de": "Ungewöhnliche Wahl: {name}",
+      "en": "Unusual choice: {name}"
+   },
+   "Date, location and optional rules": {
+      "de": "Datum, Ort und optionale Regeln",
+      "en": "Date, location and optional rules"
+   },
+   "In-game date": {
+      "de": "Spieldatum",
+      "en": "In-game date"
+   },
+   "Set another date": {
+      "de": "Anderes Datum setzen",
+      "en": "Set another date"
+   },
+   "Region (Fokusregel II)": {
+      "de": "Region (Fokusregel II)",
+      "en": "Region (Fokusregel II)"
+   },
+   "Whole landscape": {
+      "de": "Ganze Landschaft",
+      "en": "Whole landscape"
+   },
+   "Subregion": {
+      "de": "Unterregion",
+      "en": "Subregion"
+   },
+   "Whole region": {
+      "de": "Ganze Region",
+      "en": "Whole region"
+   },
+   "{n} of {total} on": {
+      "de": "{n} von {total} aktiv",
+      "en": "{n} of {total} on"
+   },
+   "Switch the book on to choose its rules.": {
+      "de": "Schalte das Buch ein, um seine Regeln zu wählen.",
+      "en": "Switch the book on to choose its rules."
+   },
+   "The GM sets the date, the location and the optional rules.": {
+      "de": "Die Spielleitung legt Datum, Ort und optionale Regeln fest.",
+      "en": "The GM sets the date, the location and the optional rules."
+   },
+   "This hero plays without a party: you set the date, the location and the optional rules.": {
+      "de": "Dieser Held spielt ohne Gruppe: Du legst Datum, Ort und optionale Regeln fest.",
+      "en": "This hero plays without a party: you set the date, the location and the optional rules."
+   },
+   "Create a hero first: the game world belongs to a hero or its party.": {
+      "de": "Erstelle zuerst einen Helden: Die Spielwelt gehört zu einem Helden oder seiner Gruppe.",
+      "en": "Create a hero first: the game world belongs to a hero or its party."
+   },
+   "More date options": {
+      "de": "Weitere Datumsoptionen",
+      "en": "More date options"
+   },
+   "Change it in the settings under “Game world”.": {
+      "de": "Änderbar in den Einstellungen unter „Spielwelt“.",
+      "en": "Change it in the settings under “Game world”."
+   },
+   "Optional rules": {
+      "de": "Optionale Regeln",
+      "en": "Optional rules"
+   },
+   "Enter the year (BF).": {
+      "de": "Gib das Jahr (BF) ein.",
+      "en": "Enter the year (BF)."
+   },
+   "This day does not exist in that month.": {
+      "de": "Diesen Tag gibt es in diesem Monat nicht.",
+      "en": "This day does not exist in that month."
+   },
+   "on": {
+      "de": "an",
+      "en": "on"
+   },
+   "off": {
+      "de": "aus",
+      "en": "off"
+   },
+   "Checks and talents": {
+      "de": "Proben und Talente",
+      "en": "Checks and talents"
+   },
+   "Regeneration": {
+      "de": "Regeneration",
+      "en": "Regeneration"
+   },
+   "Shelf life": {
+      "de": "Haltbarkeit",
+      "en": "Shelf life"
+   },
+   "Drugs": {
+      "de": "Rauschmittel",
+      "en": "Drugs"
+   },
+   "Everyday remedies": {
+      "de": "Alltagsarzneien",
+      "en": "Everyday remedies"
+   },
+   "Herbarium, recipes, woods and GM material in the Alchemy tab; the book’s plants in the store; plant knowledge after Pflanzenkunde.": {
+      "de": "Herbarium, Rezepte, Hölzer und Spielleitungsmaterial im Alchimie-Tab; die Pflanzen des Bandes im Laden; Pflanzenwissen nach Pflanzenkunde.",
+      "en": "Herbarium, recipes, woods and GM material in the Alchemy tab; the book’s plants in the store; plant knowledge after Pflanzenkunde."
+   },
+   "The search modifier of a region or subregion replaces the landscape’s.": {
+      "de": "Der Suchmodifikator einer Region oder Unterregion ersetzt den des Landschaftstyps.",
+      "en": "The search modifier of a region or subregion replaces the landscape’s."
+   },
+   "One probe per talent group instead of each talent’s own.": {
+      "de": "Eine Probe je Talentgruppe statt der eigenen Probe jedes Talents.",
+      "en": "One probe per talent group instead of each talent’s own."
+   },
+   "Routine checks with attributes below 13: +3 FW needed per missing point.": {
+      "de": "Routineproben mit Eigenschaften unter 13: je fehlendem Punkt +3 FW nötig.",
+      "en": "Routine checks with attributes below 13: +3 FW needed per missing point."
+   },
+   "Spell checks use the attributes of the spell’s Merkmal.": {
+      "de": "Zauberproben nutzen die Eigenschaften des Merkmals.",
+      "en": "Spell checks use the attributes of the spell’s Merkmal."
+   },
+   "A spell botch rolls 2W6 on the botch table.": {
+      "de": "Ein Zauberpatzer würfelt 2W6 auf der Patzertabelle.",
+      "en": "A spell botch rolls 2W6 on the botch table."
+   },
+   "2W6 tables instead of 1W6+2 SP for a combat botch.": {
+      "de": "2W6-Tabellen statt 1W6+2 SP bei einem Kampfpatzer.",
+      "en": "2W6 tables instead of 1W6+2 SP for a combat botch."
+   },
+   "More plants and recipes: switch on Archiv der Kräuter under Settings → Game world (for a party: the GM on the party page).": {
+      "de": "Mehr Pflanzen und Rezepte: Archiv der Kräuter unter Einstellungen → Spielwelt einschalten (in einer Gruppe: die Spielleitung auf der Gruppenseite).",
+      "en": "More plants and recipes: switch on Archiv der Kräuter under Settings → Game world (for a party: the GM on the party page)."
+   },
+   "Hohe Astralkraft": {
+      "de": "Hohe Astralkraft",
+      "en": "High astral power"
+   },
+   "Hohe Karmalkraft": {
+      "de": "Hohe Karmalkraft",
+      "en": "High karma power"
+   },
+   "Hohe Lebenskraft": {
+      "de": "Hohe Lebenskraft",
+      "en": "High life force"
+   },
+   "Niedrige Astralkraft": {
+      "de": "Niedrige Astralkraft",
+      "en": "Low astral power"
+   },
+   "Niedrige Karmalkraft": {
+      "de": "Niedrige Karmalkraft",
+      "en": "Low karma power"
+   },
+   "Niedrige Lebenskraft": {
+      "de": "Niedrige Lebenskraft",
+      "en": "Low life force"
+   },
+   "Immunität gegen Gift": {
+      "de": "Immunität gegen Gift",
+      "en": "Immunity to poison"
+   },
+   "Immunität gegen Krankheit": {
+      "de": "Immunität gegen Krankheit",
+      "en": "Immunity to disease"
+   },
+   "Verbesserte Regeneration (Astralenergie)": {
+      "de": "Verbesserte Regeneration (Astralenergie)",
+      "en": "Improved regeneration (astral energy)"
+   },
+   "Verbesserte Regeneration (Karmaenergie)": {
+      "de": "Verbesserte Regeneration (Karmaenergie)",
+      "en": "Improved regeneration (karma energy)"
+   },
+   "Verbesserte Regeneration (Lebensenergie)": {
+      "de": "Verbesserte Regeneration (Lebensenergie)",
+      "en": "Improved regeneration (life energy)"
+   },
+   "Keine Flugsalbe": {
+      "de": "Keine Flugsalbe",
+      "en": "No flying ointment"
+   },
+   "Kein Vertrauter": {
+      "de": "Kein Vertrauter",
+      "en": "No familiar"
+   },
+   "Alchimistische Äquivalenzlehre": {
+      "de": "Alchimistische Äquivalenzlehre",
+      "en": "Alchemical equivalence doctrine"
+   },
+   "Homunculusbindung": {
+      "de": "Homunculusbindung",
+      "en": "Homunculus bond"
+   },
+   "Dschungelkundig": {
+      "de": "Dschungelkundig",
+      "en": "Jungle terrain"
+   },
+   "Eis- und Schneekundig": {
+      "de": "Eis- und Schneekundig",
+      "en": "Ice and snow terrain"
+   },
+   "Gebirgskundig": {
+      "de": "Gebirgskundig",
+      "en": "Mountain terrain"
+   },
+   "Höhlenkundig": {
+      "de": "Höhlenkundig",
+      "en": "Cave terrain"
+   },
+   "Kulturlandkundig": {
+      "de": "Kulturlandkundig",
+      "en": "Cultivated land terrain"
+   },
+   "Meereskundig": {
+      "de": "Meereskundig",
+      "en": "Sea terrain"
+   },
+   "Steppenkundig": {
+      "de": "Steppenkundig",
+      "en": "Steppe terrain"
+   },
+   "Sumpfkundig": {
+      "de": "Sumpfkundig",
+      "en": "Swamp terrain"
+   },
+   "Waldkundig": {
+      "de": "Waldkundig",
+      "en": "Forest terrain"
+   },
+   "Wüstenkundig": {
+      "de": "Wüstenkundig",
+      "en": "Desert terrain"
+   },
+   "Attacke verbessern": {
+      "de": "Attacke verbessern",
+      "en": "Improve attack"
+   },
+   "Ausweichen verbessern": {
+      "de": "Ausweichen verbessern",
+      "en": "Improve dodge"
+   },
+   "Eigenschaft verbessern": {
+      "de": "Eigenschaft verbessern",
+      "en": "Improve attribute"
+   },
+   "Fernkampf verbessern": {
+      "de": "Fernkampf verbessern",
+      "en": "Improve ranged combat"
+   },
+   "Parade verbessern": {
+      "de": "Parade verbessern",
+      "en": "Improve parry"
+   },
+   "Flugsalbe": {
+      "de": "Flugsalbe",
+      "en": "Flying ointment"
+   },
+   "Bindung des Stabes": {
+      "de": "Bindung des Stabes",
+      "en": "Binding of the staff"
+   },
+   "Doppeltes Maß": {
+      "de": "Doppeltes Maß",
+      "en": "Double measure"
+   },
+   "Ewige Flamme": {
+      "de": "Ewige Flamme",
+      "en": "Eternal flame"
+   },
+   "Flammenschwert": {
+      "de": "Flammenschwert",
+      "en": "Flame sword"
+   },
+   "Kraftfokus": {
+      "de": "Kraftfokus",
+      "en": "Power focus"
+   },
+   "Seil des Adepten": {
+      "de": "Seil des Adepten",
+      "en": "Adept's rope"
+   },
+   "Stab-Apport": {
+      "de": "Stab-Apport",
+      "en": "Staff recall"
+   },
+   "Strongly recommended for the species": {
+      "de": "Dringend empfohlen für die Spezies",
+      "en": "Strongly recommended for the species"
+   },
+   "Choose them, or agree with the GM why your hero does without.": {
+      "de": "Wähle sie oder sprich mit dem Meister ab, warum dein Held darauf verzichtet.",
+      "en": "Choose them, or agree with the GM why your hero does without."
+   },
+   "Skip it (GM agrees)": {
+      "de": "Weglassen (Meister stimmt zu)",
+      "en": "Skip it (GM agrees)"
+   },
+   "Chosen": {
+      "de": "Gewählt",
+      "en": "Chosen"
+   },
+   "Animations": {
+      "de": "Animationen",
+      "en": "Animations"
+   },
+   "Interface animations": {
+      "de": "Animationen der Oberfläche",
+      "en": "Interface animations"
+   },
+   "Lists, panels and bars move smoothly when they change. Turn off for instant changes. Saved in this browser.": {
+      "de": "Listen, Felder und Balken bewegen sich weich, wenn sie sich ändern. Ausschalten für sofortige Wechsel. Wird in diesem Browser gespeichert.",
+      "en": "Lists, panels and bars move smoothly when they change. Turn off for instant changes. Saved in this browser."
+   },
+   "Your system asks for reduced motion, so animations only fade, without movement. Turn them off here to stop them completely. Saved in this browser.": {
+      "de": "Dein System wünscht weniger Bewegung, daher blenden Animationen nur ein, ohne Bewegung. Hier ganz ausschalten. Wird in diesem Browser gespeichert.",
+      "en": "Your system asks for reduced motion, so animations only fade, without movement. Turn them off here to stop them completely. Saved in this browser."
+   },
+   "Name or effect…": {
+      "de": "Name oder Wirkung …",
+      "en": "Name or effect…"
+   },
+   "{count} entries": {
+      "de": "{count} Einträge",
+      "en": "{count} entries"
+   },
+   "No entry matches “{query}”.": {
+      "de": "Kein Eintrag passt zu „{query}“.",
+      "en": "No entry matches “{query}”."
+   },
+   "AP = ½ level": {
+      "de": "AP = ½ Stufe",
+      "en": "AP = ½ level"
+   },
+   "Enter the poison or disease level.": {
+      "de": "Gift- oder Krankheitsstufe eingeben.",
+      "en": "Enter the poison or disease level."
+   },
+   "Choose a specification first.": {
+      "de": "Zuerst eine Spezifizierung wählen.",
+      "en": "Choose a specification first."
    }
 }

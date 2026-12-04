@@ -1,5 +1,7 @@
 import { BookOpen, Hammer, Search } from 'lucide-react'
 import { useDeferredValue, useState } from 'react'
+import { Pagination } from '@/components/Pagination'
+import { usePagination } from '@/components/usePagination'
 import { useLanguageStore } from '@/locales/languageStore'
 import { t } from '@/locales/translation'
 import { getErrorMessage } from '@/utils/errorHandling'
@@ -21,30 +23,32 @@ export function RecipeBook({ stats, shelfLife, today }: { stats: Stats; shelfLif
    const [kind, setKind] = useState<RecipeKind | ''>('')
    const [crafting, setCrafting] = useState<Recipe | null>(null)
    const search = useDeferredValue(query.trim().toLowerCase())
+   const shown = (reference.data?.recipes ?? []).filter((recipe) => (!kind || recipe.kind === kind) && (!search || recipe.key.toLowerCase().includes(search)
+      || recipe.aliases.some((alias) => alias.toLowerCase().includes(search)) || (recipe.ingredients ?? '').toLowerCase().includes(search)))
+   const pagination = usePagination(shown)
 
    if (reference.isError) return <section className='overview-section'><p className='field-error'>{getErrorMessage(reference.error)}</p>
       <button className='quiet-button' type='button' onClick={() => void reference.refetch()}>{t('Try again', language)}</button></section>
    if (!reference.data) return <section className='overview-section'><p>{t('Loading...', language)}</p></section>
    const { recipes, shelfLife: tables } = reference.data
-   const shown = recipes.filter((recipe) => (!kind || recipe.kind === kind) && (!search || recipe.key.toLowerCase().includes(search)
-      || recipe.aliases.some((alias) => alias.toLowerCase().includes(search)) || (recipe.ingredients ?? '').toLowerCase().includes(search)))
 
    return <section className='overview-section recipe-book' data-nav-label={t('Recipes', language)}>
       <header className='section-heading'><BookOpen size={19} aria-hidden='true' /><div><p className='eyebrow'>Archiv der Kräuter · AdK S. 144–178</p><h2>{t('Recipes', language)}</h2></div></header>
       <p className='combat-note'>{t('Plant recipes are made with a Pflanzenkunde check: one application of the main plant gives one product, a failure loses the plants (S. 144). Alchemical recipes are Berufsgeheimnisse and are brewed in the laboratory table (S. 158).', language)}</p>
       <div className='toolbar-row'>
          <label className='search-field search-field--wide'><Search size={17} aria-hidden='true' />
-            <input type='search' value={query} placeholder={t('Recipe, plant or ingredient', language)} aria-label={t('Search recipes', language)} onChange={(event) => setQuery(event.target.value)} /></label>
-         <select value={kind} aria-label={t('Recipe kind', language)} onChange={(event) => setKind(event.target.value as RecipeKind | '')}>
+            <input type='search' value={query} placeholder={t('Recipe, plant or ingredient', language)} aria-label={t('Search recipes', language)} onChange={(event) => { setQuery(event.target.value); pagination.setPage(1) }} /></label>
+         <select value={kind} aria-label={t('Recipe kind', language)} onChange={(event) => { setKind(event.target.value as RecipeKind | ''); pagination.setPage(1) }}>
             <option value=''>{t('All recipe kinds', language)}</option>
             {(Object.keys(recipeKindLabels) as RecipeKind[]).map((entry) => <option key={entry} value={entry}>{t(recipeKindLabels[entry], language)}</option>)}
          </select>
       </div>
       <p className='party-muted' role='status'>{t('{count} of {total} recipes', language).replace('{count}', String(shown.length)).replace('{total}', String(recipes.length))}</p>
-      {shown.length ? <ul className='herb-grid'>{shown.map((recipe) => <li key={recipe.key}>
+      {shown.length ? <ul className='herb-grid'>{pagination.items.map((recipe) => <li key={recipe.key}>
          <RecipeCard recipe={recipe} available={isPlantRecipe(recipe) ? craftableAmount(recipe, stats.equipment, shelfLife, tables, today) : null}
             onCraft={() => setCrafting(recipe)} /></li>)}</ul>
          : <p className='combat-empty'>{t('No recipe matches these filters.', language)}</p>}
+      <Pagination page={pagination.page} totalPages={pagination.totalPages} onPageChange={pagination.setPage} />
       {crafting && <CraftHerbalDialog stats={stats} recipe={crafting} available={craftableAmount(crafting, stats.equipment, shelfLife, tables, today)}
          onClose={() => setCrafting(null)} />}
    </section>
@@ -74,6 +78,8 @@ function RecipeCard({ recipe, available, onCraft }: { recipe: Recipe; available:
       </dl>
       {poison && <p className='herb-note' lang='de'>{[poison.type, poison.resistance && `${t('Resistance', language)}: ${poison.resistance}`,
          poison.onset && `${t('Onset', language)}: ${poison.onset}`, poison.duration && `${t('Duration', language)}: ${poison.duration}`].filter(Boolean).join(' · ')}</p>}
+      {recipe.availableIn && <p className='herb-note'><strong>{t('Sold in', language)}:</strong> <span lang='de'>{recipe.availableIn}</span> (AdK {t('S.', language)} 303)
+         {recipe.legality === 'illegal' && typeof poison?.level === 'number' && ` · ${t('Illegal: finding a dealer the first time in a town takes Gassenwissen −{n} (S. 302).', language).replace('{n}', String(Math.floor(poison.level / 2)))}`}</p>}
       {recipe.ingredients && <p className='herb-landscape'><strong>{t(plant ? 'Ingredients' : 'Typical ingredients', language)}:</strong> <span lang='de'>{recipe.ingredients}</span></p>}
       {plant && recipe.tools && <p className='herb-note'><strong>{t('Typical tools', language)}:</strong> <span lang='de'>{recipe.tools}</span></p>}
       {recipe.brewPrerequisites && recipe.brewPrerequisites !== 'keine' && <p className='herb-note'><strong>{t('Brewing conditions', language)}:</strong> <span lang='de'>{recipe.brewPrerequisites}</span></p>}

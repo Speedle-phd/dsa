@@ -4,15 +4,17 @@ import { Companion, type ICompanionDocument } from '@/models/companion.model'
 import { findStatsForUser } from '@/utils/statsPersistence'
 import { BadRequestError, UnauthorizedError } from '@/utils/appError'
 import { companionSpecies, companionTalentProbes, familiarTricks, freeFamiliarTricks } from '@/utils/companionCatalog'
+import { homunculusAbilities } from '@/utils/herbs/homunculus'
 import {
-   availableTricks, companionPain, companionProbe, companionTalentTargets, customSpecies, effectiveCompanion, newCompanion, type OwnedCompanion,
+   availableTricks, companionPain, companionProbe, companionTalentTargets, customSpecies, effectiveCompanion, familiarApUpdate, newCompanion, type OwnedCompanion,
 } from '@/utils/companionRules'
 import {
    companionAddSchema, companionRemoveSchema, companionResourcesSchema, companionTrickSchema, companionUpdateSchema,
 } from '@/validations/companionValidation'
 
 export function getCompanionReference(_req: Request, res: Response) {
-   const reference: CompanionReferenceResponse = { species: companionSpecies, tricks: familiarTricks, talentKeys: Object.keys(companionTalentProbes) }
+   // Homunculus abilities (AdK S. 246–247) are offered like tricks to a homunculus only (availableTricks)
+   const reference: CompanionReferenceResponse = { species: companionSpecies, tricks: [...familiarTricks, ...homunculusAbilities], talentKeys: Object.keys(companionTalentProbes) }
    res.json(reference)
 }
 
@@ -39,6 +41,7 @@ async function owner(req: Request) {
 }
 
 // Oldest first: _id order is creation order, also for companions moved out of the stats document.
+export const companionList = (statsId: unknown, userId: string) => listFor(statsId, userId)
 async function listFor(statsId: unknown, userId: string): Promise<CompanionsResponse> {
    const companions = await Companion.find({ statsId, userId }).sort({ _id: 1 })
    return { companions: companions.map(publicCompanion) }
@@ -67,8 +70,22 @@ export async function addCompanion(req: Request, res: Response) {
          throw new BadRequestError('This core-rule species is not a familiar species (Katze, Kröte, Rabe; S. 278).')
       }
    }
-   await Companion.create({ ...newCompanion(species, name, familiar), statsId: stat._id, userId })
+   // A familiar's AP share counts from now (S. 279)
+   await Companion.create({ ...newCompanion(species, name, familiar), ...(familiar ? { apShare: { since: stat.experience.gathered ?? 0, granted: 0 } } : {}), statsId: stat._id, userId })
    res.json(await listFor(stat._id, userId))
+}
+
+// After the witch's adventure AP changed: each familiar gets ¼ of the gain (S. 279; user decision, Nov 2026: familiars only).
+// A familiar without a recorded share starts counting at the AP before this change.
+export async function syncFamiliarAp(statsId: unknown, ownerId: unknown, before: number, after: number) {
+   if (before === after) return
+   const familiars = await Companion.find({ statsId, userId: ownerId, familiar: true })
+   for (const familiar of familiars) {
+      const update = familiarApUpdate({ experience: familiar.experience, apShare: familiar.apShare ?? { since: before, granted: 0 } }, after)
+      familiar.experience.total = update.total
+      familiar.apShare = update.apShare
+      await familiar.save()
+   }
 }
 
 export async function updateCompanion(req: Request, res: Response) {

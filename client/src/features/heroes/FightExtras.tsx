@@ -7,7 +7,8 @@ import { t } from '@/locales/translation'
 import { armorProtection } from './combatGear'
 import { useEncounterLink } from './encounterLink'
 import { botchDamage, hitPoints, type DamageDice } from './combatRoll'
-import { readPatzerTables, roundStarted, rollDamage, useSettings, useWeaponCondition } from './fightHelpers'
+import { useOptionalRules } from '@/features/books/bookApi'
+import { roundStarted, rollDamage, useSettings, useWeaponCondition } from './fightHelpers'
 import { useFightStore, type Fight, type Stance } from './fightStore'
 import { patzerResult, type PatzerEntry, type PatzerTable } from './patzerTables'
 import { ProbeStepper } from './ProbeDialog'
@@ -150,7 +151,7 @@ export function PatzerResolver({ stats, heroId, fight, table, unarmed, dodge, we
    const [entry, setEntry] = useState<PatzerEntry | null>(null)
    const [done, setDone] = useState(false)
    const [falling, setFalling] = useState(false)
-   const tables = readPatzerTables()
+   const tables = useOptionalRules(stats._id).combatPatzer
 
    async function takeDefault() {
       setRolling(true)

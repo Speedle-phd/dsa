@@ -3,7 +3,8 @@ import type { CompanionAttack, CompanionTalent } from './companionApi'
 import type { TalentAttribute } from './talentCatalog'
 
 export type Localized = { de: string; en: string }
-export type CreatureKind = 'animal' | 'demon' | 'elemental'
+// plant, supernatural, fairy: Archiv der Kräuter (AdK S. 236–258)
+export type CreatureKind = 'animal' | 'demon' | 'elemental' | 'plant' | 'supernatural' | 'fairy'
 export type SummoningRitual = 'Invocatio Minor' | 'Invocatio Maior' | 'Elementarer Diener' | 'Dschinnenruf'
 export type BestiaryAttack = CompanionAttack & { parry?: number | null; perRound?: number }
 
@@ -12,6 +13,8 @@ export type BestiaryCreature = {
    key: string
    kind: CreatureKind
    page: number
+   // AdK = Archiv der Kräuter (shown only with the book switched on)
+   book?: 'AdK'
    companionSpecies: string | null
    size: string
    typus: string
@@ -42,22 +45,30 @@ export type BestiaryCreature = {
    invocation: number | null
    summonedBy: SummoningRitual | null
    extraServices: Array<{ name: string; services: number } & Localized>
-   knowledge: { talent: 'tierkunde' | 'sphaerenkunde'; application: string; facts: Array<{ qs: 1 | 2 | 3 } & Localized> }
+   // application '' = the book names none
+   knowledge: { talent: 'tierkunde' | 'sphaerenkunde' | 'pflanzenkunde' | 'magiekunde'; application: string; facts: Array<{ qs: 1 | 2 | 3 } & Localized> }
 }
 export type SummonImprovement = 'offensive' | 'defensive' | 'speed' | 'magic' | 'resistance' | 'mental' | 'physical'
 export type SummonServiceKey = 'work' | 'advice' | 'ability' | 'fight' | 'fightMany' | 'spying' | 'search' | 'guard'
 export type BestiaryReference = {
    creatures: BestiaryCreature[]
-   creatureRules: Record<'demon' | 'elemental', { page: number; rules: Localized[] }>
+   creatureRules: Record<'demon' | 'elemental' | 'fairy', { page: number; book?: 'AdK'; rules: Localized[] }>
    counterElements: Array<[string, string]>
    animalWisdomTable: Array<[number, number]>
-   creatureManeuvers: Array<{ name: string; page: number } & Localized>
+   creatureManeuvers: Array<{ name: string; page: number; book?: 'AdK' } & Localized>
    demonSpells: Array<{ name: string } & Localized>
    summoningRituals: Record<SummoningRitual, Localized>
    summonImprovements: Array<{ key: SummonImprovement; name: string } & Localized>
    summonServices: Array<{ key: SummonServiceKey; name: string; minimum: number; usesAll: boolean } & Localized>
    summoningFailures: Array<{ from: number; to: number | null } & Localized>
+   // Pflanzenchimäre improvements (AdK S. 256–258)
+   chimeraImprovements: ChimeraImprovement[]
 }
+export type ChimeraType = 'gift' | 'heil' | 'nutz'
+export type ChimeraImprovement = {
+   key: string; name: string; types: ChimeraType[]
+   change?: { attack?: BestiaryAttack; ability?: string; speed?: string; talent?: { key: string; value: number } }
+} & Localized
 export type Summon = {
    _id: string
    creature: string

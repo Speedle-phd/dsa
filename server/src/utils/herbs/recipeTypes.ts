@@ -56,4 +56,6 @@ export type Recipe = RecipeFacts & {
    // Plant recipes: the talents to choose from; secret = the recipe is a Berufsgeheimnis of its own (Liebesküchlein, S. 148)
    craftTalents: CraftTalent[]
    secret: boolean
+   // Drugs: where they are sold (AdK S. 303)
+   availableIn?: string
 }

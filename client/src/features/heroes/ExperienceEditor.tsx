@@ -52,6 +52,8 @@ export function ExperienceEditor({ stats, onClose }: StatsEditorProps) {
          await queryClient.invalidateQueries({
             queryKey: ['stats', stats.charId],
          })
+         // Familiars get ¼ of the witch's adventure AP (S. 279)
+         void queryClient.invalidateQueries({ queryKey: ['companions', stats._id] })
          toast.success(t('Experience updated', language))
          onClose()
       },

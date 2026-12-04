@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { availableTricks, companionPain, companionTalentTargets, effectiveCompanion, newCompanion } from './companionRules'
+import { availableTricks, companionPain, companionTalentTargets, effectiveCompanion, familiarApUpdate, familiarShare, newCompanion } from './companionRules'
 
 // Printed check values from the stat blocks.
 const printed: Record<string, Record<string, number[]>> = {
@@ -65,5 +65,26 @@ describe('Familiar tricks (S. 279–280)', () => {
       expect(availableTricks({ species: 'Kröte', familiar: true }).map((entry) => entry.key)).toContain('Krötenschlag')
       expect(availableTricks({ species: 'Rabe', familiar: true }).map((entry) => entry.key)).not.toContain('Tarnung')
       expect(availableTricks({ species: 'Hund', familiar: false })).toEqual([])
+   })
+})
+
+describe('Familiar AP share (S. 279: ¼ of the witch’s AP after creation)', () => {
+   const familiar = (total: number, spent: number, apShare: { since: number; granted: number } | null) => ({ experience: { total, spent }, apShare })
+   it('credits ¼ of the gain since the familiar joined, rounded down on the running total', () => {
+      // joined at 0 adventure AP; the witch gains 10 → 2 AP, then 6 more (16) → 4 in total, so +2
+      const first = familiarApUpdate(familiar(0, 0, { since: 0, granted: 0 }), 10)
+      expect(first).toEqual({ total: 2, apShare: { since: 0, granted: 2 } })
+      const second = familiarApUpdate(familiar(first.total, 0, first.apShare), 16)
+      expect(second).toEqual({ total: 4, apShare: { since: 0, granted: 4 } })
+   })
+   it('keeps hand-entered AP and counts only from the arrival', () => {
+      expect(familiarApUpdate(familiar(30, 5, { since: 100, granted: 0 }), 140)).toEqual({ total: 40, apShare: { since: 100, granted: 10 } })
+   })
+   it('a lowered witch total takes the share back, never below the AP the familiar spent', () => {
+      expect(familiarApUpdate(familiar(10, 8, { since: 0, granted: 10 }), 0)).toEqual({ total: 8, apShare: { since: 0, granted: 0 } })
+   })
+   it('familiarShare never goes below 0', () => {
+      expect(familiarShare(50, 40)).toBe(0)
+      expect(familiarShare(0, 7)).toBe(1)
    })
 })

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest"
-import { characterEntryCatalog, entryCategories, type EntrySelection } from "./characterEntryCatalog"
-import { assertEntryListsPreserved, entryEffect, quoteEntry, removalDependents, selectionFromEntry, staffVolumeUsed, type EntryState } from "./characterEntryRules"
+import { characterEntryCatalog, entryCategories, staffVolumes, type EntrySelection } from "./characterEntryCatalog"
+import { assertEntryListsPreserved, entryEffect, quoteEntry, removalDependents, selectionFromEntry, type EntryState } from "./characterEntryRules"
 import { calcExperience } from "./baseAttributes"
+import { staffVolumeWithWood } from "./herbs/woodRules"
 
 function state(): EntryState {
    return {
@@ -30,8 +31,10 @@ describe("Character entry catalog and advancement (S. 162–179, 215–224, 352)
    it("adds Archiv der Kräuter's alchemical recipes as Berufsgeheimnisse (AdK S. 159–178)", () => {
       const secret = characterEntryCatalog.find((item) => item.key === "Berufsgeheimnis (Unverwundbarkeitselixier)")
       expect(secret).toMatchObject({ ap: 8, book: "AdK", requirements: [{ talent: "alchimie", minimum: 12 }], effect: { page: 171, book: "AdK" } })
-      // 56 alchemical recipes, Liebesküchlein (S. 148) and the Alchimistische Äquivalenzlehre (S. 297)
-      expect(characterEntryCatalog.filter((item) => item.book === "AdK")).toHaveLength(58)
+      // 56 alchemical recipes, Liebesküchlein (S. 148), the Alchimistische Äquivalenzlehre (S. 297), the Homunculus recipe and its binding (S. 244, 246)
+      expect(characterEntryCatalog.filter((item) => item.book === "AdK")).toHaveLength(60)
+      expect(characterEntryCatalog.find((item) => item.key === "Berufsgeheimnis (Alrauniger Homunculus)")).toMatchObject({ ap: 20, requirements: [{ talent: "alchimie", minimum: 12 }] })
+      expect(characterEntryCatalog.find((item) => item.key === "Homunculusbindung")).toMatchObject({ ap: 30, requirements: [] })
    })
    it("Alchimistische Äquivalenzlehre needs Alchimie 10 and two of five lore talents at 10 (AdK S. 297)", () => {
       const hero = state()
@@ -132,6 +135,15 @@ describe("Character entry catalog and advancement (S. 162–179, 215–224, 352)
       const chosen = selection("Immunität gegen Gift", "advantages", { detail: "Example", potency: 5 })
       expect(quoteEntry(state(), chosen).ap).toBe(3)
       expect(() => quoteEntry(state(), { ...chosen, potency: 0 })).toThrow("verified poison/disease level")
+      expect(() => quoteEntry(state(), { ...chosen, potency: undefined })).toThrow("verified poison/disease level")
+   })
+   it("takes the Stufe of a poison or disease the book lists (S. 342–344, AdK S. 303)", () => {
+      const immunity = (key: string, detail: string) => quoteEntry(state(), selection(key, "advantages", { detail })).ap
+      expect(immunity("Immunität gegen Gift", "Tulmadron")).toBe(2) // Stufe 4
+      expect(immunity("Immunität gegen Gift", "kelmon")).toBe(1) // Stufe 2
+      expect(immunity("Immunität gegen Krankheit", "Zorganpocken")).toBe(3) // Stufe 5, rounded normally
+      expect(immunity("Immunität gegen Krankheit", "Guruk-Phaor")).toBe(3) // Stufe 6
+      expect(() => immunity("Immunität gegen Krankheit", "Ilaris-Sucht")).toThrow("verified poison/disease level")
    })
    it("blocks removing prerequisites across lists and levels, but not unrelated existing failures", () => {
       const hero = state()
@@ -301,11 +313,23 @@ describe("Magical and divine acquisition (S. 172, 275–285, 317–321)", () => 
       const hero = state()
       hero.advantages = ["Zauberer"]
       hero.generalSpecialAbilities = ["Tradition (Gildenmagier)", "Bindung des Stabes", "Kraftfokus", "Ewige Flamme", "Flammenschwert"]
-      expect(staffVolumeUsed(hero.generalSpecialAbilities)).toBe(15)
+      expect(staffVolumeWithWood(hero.generalSpecialAbilities, staffVolumes, null)).toBe(15)
       expect(quoteEntry(hero, selection("Stab-Apport")).problems).toEqual([])
       expect(quoteEntry(hero, selection("Doppeltes Maß")).problems).toEqual([])
       hero.generalSpecialAbilities.push("Stab-Apport")
       expect(quoteEntry(hero, selection("Doppeltes Maß")).problems).toContain("Staff volume: 18 + 2 exceeds 18 (S. 276).")
+   })
+   it("a staff of Blutulme holds 21, Walnussbaum 16; Dryadenholz cannot carry Flammenschwert (AdK S. 309–310)", () => {
+      const hero = state()
+      hero.advantages = ["Zauberer"]
+      hero.generalSpecialAbilities = ["Tradition (Gildenmagier)", "Bindung des Stabes", "Kraftfokus", "Ewige Flamme", "Flammenschwert", "Stab-Apport"]
+      hero.magicSettings = { guildSpell: null, staffWood: "Blutulme" }
+      expect(quoteEntry(hero, selection("Doppeltes Maß")).problems).toEqual([])
+      hero.magicSettings = { guildSpell: null, staffWood: "Walnussbaum" }
+      expect(quoteEntry(hero, selection("Doppeltes Maß")).problems).toContain("Staff volume: 18 + 2 exceeds 16 (Walnussbaum, AdK S. 309–310).")
+      hero.generalSpecialAbilities = ["Tradition (Gildenmagier)", "Bindung des Stabes"]
+      hero.magicSettings = { guildSpell: null, staffWood: "Dryadenholz" }
+      expect(quoteEntry(hero, selection("Flammenschwert")).problems).toContain("A staff of Dryadenholz cannot carry Flammenschwert (AdK S. 309).")
    })
    it("needs the witch tradition for Flugsalbe and keeps elven songs with the elven tradition (S. 281, 283)", () => {
       const hero = state()

@@ -4,9 +4,11 @@ import { findStatsForActor, findStatsForUser, saveStats } from '@/utils/statsPer
 import { buildStatResponse } from '@/views/statsView'
 import { BadRequestError, UnauthorizedError } from '@/utils/appError'
 import { activatableStaffSpells, magicSpells, magicTricks, magicTraditions } from '@/utils/magicCatalog'
+import { bookContext } from '@/utils/bookContext'
 import { assertMagicUser, missingRitualPrerequisite, spellMaximum, spellRemovalDependents } from '@/utils/magicRules'
 import { advancementCost, assertAffordable } from '@/utils/advancement'
 import { characterEntryCatalog, staffCapacity, staffVolumes } from '@/utils/characterEntryCatalog'
+import { woodEffect } from '@/utils/herbs/woodRules'
 import { magicRemoveSchema, magicSettingsSchema, manaAdjustmentSchema, permanentManaSchema, spellChangeSchema, spellNotesSchema } from '@/validations/magicValidation'
 import { permanentBuybackCost, permanentEnergyLoss } from '@/utils/energyRules'
 import { ActiveEffect } from '@/models/activeEffect.model'
@@ -23,12 +25,16 @@ export function getMagicReference(_req: Request, res: Response) {
    res.json(reference)
 }
 
+const knowsSpell = (stat: { spells: Array<{ key: string }> }, key: string) => stat.spells.some((entry) => entry.key === key)
+
 export async function changeSpell(req: Request, res: Response) {
    if (!req.user) throw new UnauthorizedError('User not authenticated')
    const stat = await findStatsForUser(req.params.id, req.user._id)
    const { key, value, spendAP } = spellChangeSchema.parse(req.body)
    const spell = magicSpells.find((entry) => entry.key === key)
    if (!spell) throw new BadRequestError('Choose a verified spell or ritual.')
+   // Spells of Archiv der Kräuter (PANDAEMONIUM, AdK S. 250–251) need the book switched on for this hero
+   if (spell.book === 'AdK' && !knowsSpell(stat, key) && !(await bookContext(stat)).rules.adk) throw new BadRequestError('This spell is from Archiv der Kräuter, which is not switched on for this hero.')
    // source: DSA5 Regelwerk, S. 278, 281 (curses are taught only between witches)
    if (spell.kind === 'Hexenfluch' && !stat.generalSpecialAbilities.includes('Tradition (Hexe)')) {
       throw new BadRequestError('Hexenflüche require Tradition (Hexe) (S. 278, 281).')
@@ -133,19 +139,31 @@ export async function updateMagicSettings(req: Request, res: Response) {
       throw new BadRequestError('Choose an owned foreign Zauberspruch for the guild creation exception (S. 275).')
    }
    const owns = (key: string) => stat.generalSpecialAbilities.includes(key)
-   const carried = (name: string) => stat.equipment.some((item) => item.item === name && item.amount > 0)
+   // A link names the item and its magic wood (AdK S. 307–310): an entry of that name with that wood must be carried
+   const carried = (name: string, wood: string | null = null) =>
+      stat.equipment.some((item) => item.item === name && (item.wood ?? null) === wood && item.amount > 0)
    // source: DSA5 Regelwerk, S. 275–276 (only the bound staff carries staff spells; one active staff spell at a time)
-   if (payload.staffItem && (!owns('Bindung des Stabes') || !carried(payload.staffItem))) {
+   if (payload.staffItem && (!owns('Bindung des Stabes') || !carried(payload.staffItem, payload.staffWood ?? null))) {
       throw new BadRequestError('Link the bound staff to an inventory item (needs Bindung des Stabes, S. 276).')
    }
    if (payload.staffActive && (!owns('Bindung des Stabes') || !owns(payload.staffActive) || !activatableStaffSpells.includes(payload.staffActive))) {
       throw new BadRequestError('Only an owned staff spell of the bound staff can be activated (S. 276).')
    }
+   // source: Archiv der Kräuter, S. 309 (Ewige Flamme and Flammenschwert cannot be put on a staff of Dryadenholz)
+   const staffWood = payload.staffItem !== undefined ? payload.staffWood ?? null : stat.magicSettings.staffWood ?? null
+   if (payload.staffActive && woodEffect(staffWood, 'staff').blockedSpells?.includes(payload.staffActive)) {
+      throw new BadRequestError(`A staff of ${staffWood} cannot carry ${payload.staffActive} (AdK S. 309).`)
+   }
    // source: DSA5 Regelwerk, S. 281 (Flugsalbe turns one wooden object into the witch's flying device)
-   if (payload.flyingDevice && (!owns('Flugsalbe') || !carried(payload.flyingDevice))) {
+   if (payload.flyingDevice && (!owns('Flugsalbe') || !carried(payload.flyingDevice, payload.flyingDeviceWood ?? null))) {
       throw new BadRequestError('The flying device needs Flugsalbe and an inventory item (S. 281).')
    }
-   if (payload.staffItem !== undefined) stat.magicSettings.staffItem = payload.staffItem
+   if (payload.staffItem !== undefined) {
+      stat.magicSettings.staffItem = payload.staffItem
+      stat.magicSettings.staffWood = payload.staffItem ? payload.staffWood ?? null : null
+   }
+   if (payload.flyingDevice !== undefined) stat.magicSettings.flyingDeviceWood = payload.flyingDevice ? payload.flyingDeviceWood ?? null : null
+   if (payload.flyingDeviceInHand !== undefined) stat.magicSettings.flyingDeviceInHand = payload.flyingDeviceInHand
    if (payload.staffActive !== undefined) stat.magicSettings.staffActive = payload.staffActive
    if (payload.staffInHand !== undefined) stat.magicSettings.staffInHand = payload.staffInHand
    if (payload.flyingDevice !== undefined) stat.magicSettings.flyingDevice = payload.flyingDevice

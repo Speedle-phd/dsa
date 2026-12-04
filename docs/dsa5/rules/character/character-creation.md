@@ -62,6 +62,11 @@ Traditions (S. 53–54), AP: Elfen 125, Gildenmagier 155, Hexen 135; Boron 130, 
 
 ### Decisions
 
+- Species recommendations (S. 91, 94), Dec 2026 (user request: improve the step): the advantages step lists them in their own card, each added with one click (subject and Stufe filled) or skipped with a "GM agrees" box. An entry the book recommends for the species needs no further GM approval (Dunkelsicht's "only if automatic or recommended", the Tulmadron immunity). App choice, not a user decision: a higher level meets a recommended level (Dunkelsicht II counts for Dunkelsicht I); the higher level itself still needs the GM.
+- User decision, Nov 2026: **"GM approved" on the Finish step.** With the box ticked, the hero can be created despite rule points (maximums, requirements, attribute sum, the 80 AP limits, unapproved unusual choices, missing choices).
+   - Still blocking: the AP account (negative or more than 10 AP left, S. 38, 56). App choice: species, culture and name are still required, and entries unknown to the catalog cannot be turned into a hero.
+   - The ledger returns `blocking` (what stops "Create hero") and `waived`; unapproved unusual choices read "Unusual choice: …" once waived. The hero keeps the waived points (`char.creationApproval`), shown in the Chronicle as "Created with GM approval".
+   - Code: `creationLedger.waivable`, `draft.gmApproved`, `creationController.finishCreationDraft`; tests in `creationLedger.test.ts`.
 - User decisions, Nov 2026: server-side draft; all species, cultures and professions in phases (own profession from the start); a liturgy catalog for priests; culture bonuses and profession values add up (archetype Allacaya: Fährtensuchen 7 + 1 = 8), every value stays editable and lowering refunds (S. 45), EG caps apply to the total.
 - App choices, not user decisions:
    - FW cap during creation = the lower of the EG maximum and highest check attribute + 2 (S. 39); the same for spells (spell maximum) and combat techniques (Leiteigenschaft + 2).

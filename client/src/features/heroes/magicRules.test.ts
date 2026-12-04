@@ -1,13 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { analysisQualityCap, arcanoviPlan, artifactPrice, sideEffectFor, spellPatzerTable, staffFoci, staffVolume, withPowerFocus } from './magicRules'
+import { analysisQualityCap, arcanoviPlan, artifactPrice, sideEffectFor, spellPatzerTable, staffFoci, withPowerFocus } from './magicRules'
 
-const settings = { artifacts: '', artifactItems: [], guildSpell: null, staffItem: 'Magierstab', staffActive: null, staffInHand: true, flyingDevice: null }
+const settings = { artifacts: '', artifactItems: [], guildSpell: null, staffItem: 'Magierstab', staffActive: null, staffInHand: true, flyingDevice: null,
+   staffWood: null, flyingDeviceWood: null, flyingDeviceInHand: false }
 
 describe('Magierstab (S. 276–277)', () => {
-   it('counts the volume of owned staff spells', () => {
-      expect(staffVolume(['Bindung des Stabes', 'Kraftfokus', 'Merkmalsfokus (Elementar)', 'Merkmalsfokus (Antimagie)', 'Fallen entschärfen'],
-         { 'Bindung des Stabes': 0, Kraftfokus: 6, Merkmalsfokus: 8 })).toBe(22)
-   })
    it('uses the foci only while the staff is held and untransformed', () => {
       const owned = ['Bindung des Stabes', 'Kraftfokus', 'Merkmalsfokus (Elementar)']
       expect(staffFoci({ generalSpecialAbilities: owned, magicSettings: settings })).toEqual({ usable: true, powerFocus: true, properties: ['Elementar'] })

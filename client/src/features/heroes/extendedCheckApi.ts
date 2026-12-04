@@ -12,8 +12,12 @@ export type ExtendedCheck = {
    collected: number
    penalty: number
    status: 'open' | 'done' | 'failed'
+   // A fixed modifier for every attempt; crafting a wooden tradition artefact (AdK S. 306–307) adds the item on success
+   modifier: number
+   craft: { object: string; wood: string } | null
 }
 export type NewExtendedCheck = Pick<ExtendedCheck, 'name' | 'skill' | 'interval' | 'maxAttempts'>
+export type AttemptResponse = { checks: ExtendedCheck[]; crafted: string | null }
 
 // source: DSA5 Regelwerk, S. 26–27 (6 QS = Teilerfolg, 10 QS = Aufgabe erfüllt; attempts 5 schwer / 7 durchschnitt / 10 leicht)
 export const partialQuality = 6
@@ -41,8 +45,8 @@ export async function addExtendedCheck(statsId: string, check: NewExtendedCheck)
    return response.data.checks
 }
 export async function recordExtendedAttempt(statsId: string, checkId: string, outcome: ExtendedOutcome, quality: number, by: string | null = null) {
-   const response = await axiosInstance.put<ChecksResponse>(`/api/stats/extended-check-attempt/${statsId}`, { checkId, outcome, quality, by })
-   return response.data.checks
+   const response = await axiosInstance.put<AttemptResponse>(`/api/stats/extended-check-attempt/${statsId}`, { checkId, outcome, quality, by })
+   return response.data
 }
 export async function removeExtendedCheck(statsId: string, checkId: string) {
    const response = await axiosInstance.put<ChecksResponse>(`/api/stats/remove-extended-check/${statsId}`, { checkId })

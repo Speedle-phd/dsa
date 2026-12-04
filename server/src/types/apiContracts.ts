@@ -83,6 +83,8 @@ export type PublicChar = {
       children?: string[]
       notes?: string
    }
+   // Created with "GM approved": the rule points the GM waived (message templates, translated by the client)
+   creationApproval?: { approvedAt: string; points: Array<{ message: string; values?: Record<string, string | number> }> }
    status: CharacterStatus
    createdAt: string
    updatedAt: string
@@ -136,6 +138,7 @@ export type Equipments = {
    description?: string
    quality?: number
    herb?: HerbItemState
+   wood?: string
 }
 
 export type TalentEntry = {
@@ -166,6 +169,7 @@ export type BestiaryReferenceResponse = {
    summonImprovements: Array<typeof import('../utils/bestiaryCatalog').summonImprovements[number]>
    summonServices: Array<typeof import('../utils/bestiaryCatalog').summonServices[number]>
    summoningFailures: typeof import('../utils/bestiaryCatalog').summoningFailures
+   chimeraImprovements: typeof import('../utils/herbs/plantCreatures').chimeraImprovements
 }
 export type CompanionsResponse = {
    companions: PublicCompanion[]
@@ -284,6 +288,7 @@ export type PublicStats = {
    entryCredits: import('../utils/characterEntryCatalog').EntryCredit[]
    entryEffects: Record<string, import('../utils/characterEntryCatalog').EntryEffect>
    combatConditions: Record<string, number>
+   addictions: Array<{ drug: string; doses: Array<number | null>; addicted: boolean; nextDoseBy: number | null; checkPending: boolean }>
    statuses: import('../utils/statusRules').StatusName[]
    // Statuses given permanently by disadvantages (Blind, Taub, Stumm); not stored, cannot be switched off.
    permanentStatuses: import('../utils/statusRules').StatusName[]
@@ -306,6 +311,8 @@ export type PublicStats = {
    magicSettings: import('../utils/magicCatalog').MagicSettings
    liturgies: import('../utils/karmaCatalog').OwnedLiturgy[]
    blessings: import('../utils/karmaCatalog').OwnedBlessing[]
+   // Brewing without ingredient cost, granted by the GM (or a solo player)
+   freeBrewing: boolean
    isSorcerer: boolean
    isConsecratedPerson: boolean
    createdAt: string

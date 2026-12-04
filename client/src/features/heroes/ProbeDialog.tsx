@@ -18,7 +18,7 @@ import {
    type OpposedResult, type OpposedRole, type SkillCheckOutcome, type SkillCheckResult,
 } from './skillCheck'
 import { getAttributeAbbreviation, type TalentAttribute, type TalentCriticalRule } from './talentCatalog'
-import { useTalentOptions } from './talentOptions'
+import { useOptionalRules } from '@/features/books/bookApi'
 
 // source: DSA5 Regelwerk, S. 22 (Schnellerer Fertigkeitsprobenwurf: red/blue/green for the 1st/2nd/3rd attribute)
 const dieColors = ['#c0392b', '#2563eb', '#15803d'] as const
@@ -61,7 +61,8 @@ const noCheck = { total: 0, skillPoints: 0, blocked: [], unresolved: [], sources
 
 // `attributes` replaces the hero's values (e.g. a companion); without `check` no hero modifier profile applies; `fate` shows Schips.
 // `routine` offers the Routineprobe (talents, S. 184); `criticalRule` is the talent's own Kritischer Erfolg (S. 189–212).
-export function ProbeDialog({ stats, eyebrow, title, probe, value, check, attributes, fate = true, extraSources = [], setup, criticalBonus = false, botchFrom = 20, opposedRole, routine: allowRoutine = false, criticalRule, examples, blocked = [], extraSkillPoints = [], renderResult, onReset, onClose }: {
+// `binding`: no "Roll again" (a failed brew destroys the ingredients, S. 271); a Schip reroll stays (S. 30).
+export function ProbeDialog({ stats, eyebrow, title, probe, value, check, attributes, fate = true, extraSources = [], setup, criticalBonus = false, botchFrom = 20, opposedRole, routine: allowRoutine = false, criticalRule, examples, blocked = [], extraSkillPoints = [], renderResult, onReset, onClose, binding = false }: {
    stats: Stats; eyebrow: string; title: string; probe: TalentAttribute[]; value: number; check?: ReturnType<typeof useCheckState>
    attributes?: Record<TalentAttribute, number>; fate?: boolean
    // Wilde Magie: 19 counts as 20 for the botch (S. 179)
@@ -75,6 +76,7 @@ export function ProbeDialog({ stats, eyebrow, title, probe, value, check, attrib
    // FP added by the caller, e.g. an Elfenlied pre-check (S. 283)
    extraSkillPoints?: ProbeExtraSource[]
    renderResult?: (state: ProbeResultState) => ReactNode; onReset?: () => void; onClose: () => void
+   binding?: boolean
 }) {
    const language = useLanguageStore((state) => state.language)
    const queryClient = useQueryClient()
@@ -102,7 +104,7 @@ export function ProbeDialog({ stats, eyebrow, title, probe, value, check, attrib
    const [pickingImprove, setPickingImprove] = useState(false)
    // Falschspielen repeat or Rosstäuscher second roll, once per check (S. 216, 218)
    const [secondRoll, setSecondRoll] = useState<{ before: number[]; kept: 'first' | 'second' | null } | null>(null)
-   const routineTrade = useTalentOptions((state) => state.routineTrade)
+   const routineTrade = useOptionalRules(stats._id).routineTrade
 
    const base = probe.map((attribute) => (attributes ?? stats)[attribute])
    const checkState = check ?? noCheck
@@ -546,7 +548,7 @@ export function ProbeDialog({ stats, eyebrow, title, probe, value, check, attrib
             <footer className='editor-actions'>
                {evaluated && !rolling
                   ? <>
-                     <button className='quiet-button' type='button' onClick={newAttempt}><Dices size={18} />{t('Roll again', language)}</button>
+                     {!binding && <button className='quiet-button' type='button' onClick={newAttempt}><Dices size={18} />{t('Roll again', language)}</button>}
                      <button className='primary-button' type='button' autoFocus onClick={onClose}>{t('Done', language)}</button>
                   </>
                   : <>

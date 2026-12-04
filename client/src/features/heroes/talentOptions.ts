@@ -1,29 +1,11 @@
-import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
+import { useOptionalRules } from '@/features/books/bookApi'
 import type { Stats } from './statsApi'
 import { talentGroupProbes, type TalentDefinition } from './talentCatalog'
 
-// Optional talent rules, remembered per browser like the Patzer tables.
-type TalentOptions = {
-   // source: DSA5 Regelwerk, S. 185 (Verrechnung von Eigenschaften bei Routine)
-   routineTrade: boolean
-   // source: DSA5 Regelwerk, S. 184 (Talentgruppenprobe)
-   groupProbe: boolean
-   // source: DSA5 Regelwerk, S. 252 (Merkmalsproben), S. 258 (Patzertabelle für Zaubersprüche)
-   propertyProbe: boolean
-   spellPatzer: boolean
-   set: (options: Partial<Pick<TalentOptions, 'routineTrade' | 'groupProbe' | 'propertyProbe' | 'spellPatzer'>>) => void
-}
-
-export const useTalentOptions = create<TalentOptions>()(persist((set) => ({
-   routineTrade: false, groupProbe: false, propertyProbe: false, spellPatzer: false, set: (options) => set(options),
-}), {
-   name: 'dsa5.talent-options',
-   partialize: ({ routineTrade, groupProbe, propertyProbe, spellPatzer }) => ({ routineTrade, groupProbe, propertyProbe, spellPatzer }),
-}))
-
-export function useTalentProbe(talent: TalentDefinition) {
-   const groupProbe = useTalentOptions((state) => state.groupProbe)
+// source: DSA5 Regelwerk, S. 184 (optional rule Talentgruppenprobe: one probe per talent group). User decision (Nov 2026):
+// the GM switches it for the party (a solo hero for itself) in the optional rules.
+export function useTalentProbe(talent: TalentDefinition, stats: Pick<Stats, '_id'>) {
+   const groupProbe = useOptionalRules(stats._id).talentGroupProbe
    return groupProbe ? talentGroupProbes[talent.category] : talent.probe
 }
 

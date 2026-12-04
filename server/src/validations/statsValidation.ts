@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { attributeNames, statsRules } from './statsRules'
 import { herbForms } from '@/utils/herbItem'
+import { woodKeys } from '@/utils/herbs/woodCatalog'
 import { maxCalendarDay } from '@/utils/bookRules'
 
 const nonEmptyString = z.string().trim().min(1)
@@ -92,6 +93,7 @@ const equipmentSchema = z.object({
    condition: z.enum(['damaged', 'broken']).optional(),
    quality: z.number().int().min(1).max(6).optional(),
    herb: herbItemSchema.optional(),
+   wood: z.enum(woodKeys).optional(),
 })
 const equipmentArraySchema = z.array(equipmentSchema)
 
@@ -255,5 +257,6 @@ export const regenerationSchema = z.object({
    ironStone: z.number().min(0).max(1000),
    treatmentQuality: z.number().int().min(0).max(6),
    otherModifier: z.number().int().min(-10).max(10),
-   reducedHealth: z.boolean(),
+   // Ignored: the optional rule comes from the party/hero switches (bookRules.reducedRegeneration)
+   reducedHealth: z.boolean().default(false),
 })

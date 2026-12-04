@@ -1,4 +1,5 @@
 import { axiosInstance } from '@/axios/axios'
+import type { Stats } from './statsApi'
 import type { TalentAttribute } from './talentCatalog'
 
 export type CompanionAttack = { name: string; attack: number; damage: string; reach: string }
@@ -27,6 +28,8 @@ export type Companion = {
    experience: { total: number; spent: number }
    loyalty: number | null
    notes: string
+   // Alrauniger Homunculus (AdK S. 241–247): creation QS, last blood bath (in-game day), disobedient after a botch
+   homunculus?: { quality: number; lastBathDay: number | null; rebellious: boolean } | null
    effective: {
       attributes: Record<TalentAttribute, number>
       maxHealth: number
@@ -100,8 +103,31 @@ export async function updateCompanions(statsId: string, input: CompanionAction) 
    return (await axiosInstance.put<{ companions: Companion[] }>(`/api/stats/${action}/${statsId}`, payload)).data.companions
 }
 
-// source: DSA5 Regelwerk, S. 279–280 (species-specific tricks; UX mirror, the server validates)
+export const homunculusSpecies = 'Alrauniger Homunculus'
+
+// source: DSA5 Regelwerk, S. 279–280 (species-specific tricks); AdK S. 246–247 (a homunculus buys its abilities the same way).
+// UX mirror, the server validates
 export const companionTricks = (reference: CompanionReference, companion: Pick<Companion, 'species' | 'familiar'>) =>
-   companion.familiar ? reference.tricks.filter((entry) => entry.species === 'all' || entry.species.includes(companion.species)) : []
+   companion.species === homunculusSpecies ? reference.tricks.filter((entry) => entry.species !== 'all' && entry.species.includes(homunculusSpecies))
+   : companion.familiar ? reference.tricks.filter((entry) => entry.species === 'all' || entry.species.includes(companion.species)) : []
+
+// Full weeks without a blood bath (AdK S. 246); mirrors server utils/herbs/homunculus.ts weeksWithoutBath
+export const weeksWithoutBath = (lastBathDay: number | null, today: number | null) =>
+   lastBathDay === null || today === null ? null : Math.max(0, Math.floor((today - lastBathDay) / 7))
+
+// Alrauniger Homunculus endpoints (server homunculusController.ts)
+export type CreateHomunculusInput = {
+   name: string; level: number; ownCasterBlood: boolean; bloodRolls: number[]; powerRolls: number[]; success: boolean; quality: number; botch: boolean
+}
+export async function createHomunculus(statsId: string, input: CreateHomunculusInput) {
+   return (await axiosInstance.post<{ stats: Stats; companions: Companion[]; outcome: { quality: number | null; rebellious: boolean; health: number; power: number | null } }>(
+      `/api/stats/homunculus/${statsId}`, input)).data
+}
+export async function homunculusBath(statsId: string, companionId: string, roll: number) {
+   return (await axiosInstance.post<{ stats: Stats; companions: Companion[] }>(`/api/stats/homunculus-bath/${statsId}`, { companionId, roll })).data
+}
+export async function homunculusDecay(statsId: string, companionId: string, rolls: number[]) {
+   return (await axiosInstance.post<{ companions: Companion[]; loss: number }>(`/api/stats/homunculus-decay/${statsId}`, { companionId, rolls })).data
+}
 
 export const displayDamage = (damage: string) => damage.replace(/-(\d)/, '−$1')

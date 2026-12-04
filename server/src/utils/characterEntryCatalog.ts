@@ -220,6 +220,21 @@ entries.push({
    requirements: [talent("lebensmittelbearbeitung", 4), needs("Tradition (Hexe)", "generalSpecialAbilities")],
    approval: approval("Lehrmeister erforderlich.", "Requires a teacher."),
 })
+// source: Archiv der Kräuter (AdK), S. 243–244, 246 (Alrauniger Homunculus: the recipe and the binding it needs before the brew)
+entries.push({
+   key: "Berufsgeheimnis (Alrauniger Homunculus)", category: "generalSpecialAbilities", ap: 20, book: "AdK",
+   effect: { page: 244, book: "AdK", de: "Erlaubt die Erschaffung eines Alraunigen Homunculus (Alchimie −4, archaisches Labor, 500 S je Stufe).", en: "Allows creating an Alrauniger Homunculus (Alchimie −4, archaic lab, 500 S per level)." },
+   requirements: [talent("alchimie", 12)],
+   approval: approval("Codex Rei Cogitantis (Alchimie 12, Magiekunde 10, Pflanzenkunde 12, Sagen & Legenden 10) oder vor 1042 BF verstreute Manuskripte (AdK S. 243).",
+      "Codex Rei Cogitantis (Alchimie 12, Magiekunde 10, Pflanzenkunde 12, Sagen & Legenden 10) or, before 1042 BF, scattered manuscripts (AdK p. 243)."),
+})
+entries.push({
+   key: "Homunculusbindung", category: "generalSpecialAbilities", ap: 30, book: "AdK",
+   effect: { page: 246, book: "AdK", de: "Bindet einen erschaffenen Homunculus; muss vor der Brauprobe erworben sein, sonst misslingt sie. Nicht zugleich ein Vertrautentier binden.",
+      en: "Binds a created homunculus; must be bought before the brewing check, or it fails. A familiar cannot be bound at the same time." },
+   requirements: [],
+   approval: approval("Nicht für die Heldenerschaffung empfohlen (AdK S. 246).", "Not recommended at hero creation (AdK p. 246)."),
+})
 // source: Archiv der Kräuter (AdK), S. 159–178: each alchemical recipe is a Berufsgeheimnis with its AP value and Alchimie minimum
 for (const recipe of alchemicalRecipes) {
    if (!recipe.secretAp) continue
@@ -358,7 +373,7 @@ function entryGroup(entry: CatalogEntry): EntryGroup {
 }
 for (const entry of entries) if (entry.category === "generalSpecialAbilities") entry.group = entryGroup(entry)
 
-for (const entry of entries) if (entry.parameter === "text" && entrySuggestions[entry.key]) entry.suggestions = entrySuggestions[entry.key]
+for (const entry of entries) if ((entry.parameter === "text" || entry.parameter === "immunity") && entrySuggestions[entry.key]) entry.suggestions = entrySuggestions[entry.key]
 export const characterEntryCatalog = entries
 export const entryRomans = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
 export const entryTalents = talentCatalog.map(({ key }) => key)

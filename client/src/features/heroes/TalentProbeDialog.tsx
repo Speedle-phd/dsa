@@ -15,13 +15,15 @@ type Tools = 'proper' | 'poor' | 'none'
 
 // `extraSources` / `renderResult`: used by a running Sammelprobe (penalty, "Record attempt").
 // `fixedApplication`: the caller needs exactly this application (store haggling = Feilschen); no picker is shown.
-export function TalentProbeDialog({ stats, talent, value, extraSources = [], opposedRole, fixedApplication, renderResult, onClose }: {
+export function TalentProbeDialog({ stats, talent, value, extraSources = [], opposedRole, fixedApplication, renderResult, onClose, binding = false }: {
    stats: Stats; talent: TalentDefinition; value: number; extraSources?: ProbeExtraSource[]; opposedRole?: OpposedRole
    fixedApplication?: string; renderResult?: (state: ProbeResultState) => ReactNode; onClose: () => void
+   // The result cannot be rolled again (brewing, S. 271)
+   binding?: boolean
 }) {
    const language = useLanguageStore((state) => state.language)
    const burdenLevel = getTalentBurdenLevel(talent.key)
-   const probe = useTalentProbe(talent)
+   const probe = useTalentProbe(talent, stats)
    const check = useCheckState(stats, 'talent', talent.key, {
       burden: burdenLevel === 'maybe' ? 'maybe' : burdenLevel === 'yes', complex: talent.category === 'knowledge',
    })
@@ -123,5 +125,5 @@ export function TalentProbeDialog({ stats, talent, value, extraSources = [], opp
    return <ProbeDialog stats={stats} eyebrow='Skill check' title={t(talent.label, language)} probe={probe}
       value={value} routine criticalRule={talentCriticalRules[talent.key]} check={check} extraSources={sources} blocked={blocked}
       examples={{ page: details.page, rows: details.examples }} setup={setup} opposedRole={opposedRole}
-      renderResult={(state) => <>{notes(state)}<TalentResultActions stats={stats} talentKey={talent.key} state={state} />{renderResult?.(state)}</>} onClose={onClose} />
+      renderResult={(state) => <>{notes(state)}<TalentResultActions stats={stats} talentKey={talent.key} state={state} />{renderResult?.(state)}</>} onClose={onClose} binding={binding} />
 }
