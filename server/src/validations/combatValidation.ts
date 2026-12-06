@@ -41,6 +41,11 @@ export const combatSettingsSchema = z.object({
 export const useAmmunitionSchema = z.object({ item: z.enum(ammunitionItems) })
 const weaponTarget = { index: z.number().int().min(0), item: z.string().trim().min(1).max(200) }
 export const weaponConditionSchema = z.object({ ...weaponTarget, condition: z.enum([...weaponConditions, 'destroyed']) })
+// Thrown items (S. 246): one equipped item to the ground; items on the ground picked up or lost
+export const throwItemSchema = z.object(weaponTarget)
+export const groundItemsSchema = z.object({
+   items: z.array(z.object({ ...weaponTarget, action: z.enum(['pickUp', 'lost']) })).min(1).max(100),
+})
 const coins = z.object({
    dukaten: z.number().int().min(0).default(0), silbertaler: z.number().int().min(0).default(0),
    heller: z.number().int().min(0).default(0), kreuzer: z.number().int().min(0).default(0),

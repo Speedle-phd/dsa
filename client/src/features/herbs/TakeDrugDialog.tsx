@@ -76,12 +76,12 @@ export function TakeDrugDialog({ stats, entry, index, recipe, onClose }: { stats
    })
 
    async function rollPoison() {
-      const dice = await throwColoredDice(20, dieColors)
+      const dice = await throwColoredDice(20, dieColors, { title: `${name} · ${t('Poison check', language)}`, detail: `${t('Level', language)} ${level}` })
       setRolls(dice)
       take.mutate({ mode: 'checks', zechen: zechenResult ?? { success: false, quality: 0 }, poisonRolls: dice })
    }
    async function rollAddiction() {
-      const [roll] = await throwColoredDice(20, ['#9b2c2c'])
+      const [roll] = await throwColoredDice(20, ['#9b2c2c'], { title: `${name} · ${t('Addiction check', language)}` })
       check.mutate({ roll })
    }
 

@@ -11183,10 +11183,6 @@
       "de": "Dein System wünscht reduzierte Bewegung, daher wird ohne Animation gewürfelt.",
       "en": "Your system asks for reduced motion, so dice roll without animation."
    },
-   "Roll instantly without the 3D dice animation. Saved in this browser.": {
-      "de": "Sofort würfeln, ohne 3D-Würfelanimation. In diesem Browser gespeichert.",
-      "en": "Roll instantly without the 3D dice animation. Saved in this browser."
-   },
    "Stand next to an opponent on the board to attack in melee (diagonals count).": {
       "de": "Stelle dich auf ein Feld neben einem Gegner, um im Nahkampf anzugreifen (diagonal zählt).",
       "en": "Stand next to an opponent on the board to attack in melee (diagonals count)."
@@ -15554,5 +15550,189 @@
    "Show": {
       "de": "Anzeigen",
       "en": "Show"
+   },
+   "Thrown": {
+      "de": "Am Boden (geworfen)",
+      "en": "On the ground (thrown)"
+   },
+   "GM modifier": {
+      "de": "Modifikator des Meisters",
+      "en": "GM modifier"
+   },
+   "Nothing left to throw: it lies on the ground.": {
+      "de": "Nichts mehr zu werfen: Es liegt am Boden.",
+      "en": "Nothing left to throw: it lies on the ground."
+   },
+   "Enter the TP the GM decided (e.g. 1W6).": {
+      "de": "Trage die TP ein, die der Meister festlegt (z. B. 1W6).",
+      "en": "Enter the TP the GM decided (e.g. 1W6)."
+   },
+   "Enter the range the GM decided (near/medium/far, e.g. 2/10/15).": {
+      "de": "Trage die Reichweite ein, die der Meister festlegt (nah/mittel/weit, z. B. 2/10/15).",
+      "en": "Enter the range the GM decided (near/medium/far, e.g. 2/10/15)."
+   },
+   "{weapon} thrown: it lies on the ground": {
+      "de": "{weapon} geworfen: liegt am Boden",
+      "en": "{weapon} thrown: it lies on the ground"
+   },
+   "Throw": {
+      "de": "Werfen",
+      "en": "Throw"
+   },
+   "The thrown item lands on the ground; pick it up after the fight.": {
+      "de": "Der geworfene Gegenstand landet am Boden; heb ihn nach dem Kampf auf.",
+      "en": "The thrown item lands on the ground; pick it up after the fight."
+   },
+   "Improvised throw": {
+      "de": "Improvisierter Wurf",
+      "en": "Improvised throw"
+   },
+   "GM decision, no book values.": {
+      "de": "Meisterentscheid, keine Regelwerte.",
+      "en": "GM decision, no book values."
+   },
+   "AdK S. 311–312 (i): improvised weapons need a botch confirmation from a 19, the defender gets +2. Applied only if the GM says so.": {
+      "de": "AdK S. 311–312 (i): Improvisierte Waffen brauchen schon bei einer 19 einen Bestätigungswurf für den Patzer, der Verteidiger erhält +2. Gilt nur, wenn der Meister es sagt.",
+      "en": "AdK S. 311–312 (i): improvised weapons need a botch confirmation from a 19, the defender gets +2. Applied only if the GM says so."
+   },
+   "GM decision, no book values: the GM names TP, range and a modifier. The check is your Wurfwaffen FK.": {
+      "de": "Meisterentscheid, keine Regelwerte: Der Meister nennt TP, Reichweite und einen Modifikator. Geprobt wird auf deinen Wurfwaffen-FK.",
+      "en": "GM decision, no book values: the GM names TP, range and a modifier. The check is your Wurfwaffen FK."
+   },
+   "Like a Stein": {
+      "de": "Wie ein Stein",
+      "en": "Like a Stein"
+   },
+   "TP as dice, e.g. 1W6 or 1W6+2.": {
+      "de": "TP als Würfel, z. B. 1W6 oder 1W6+2.",
+      "en": "TP as dice, e.g. 1W6 or 1W6+2."
+   },
+   "Range as near/medium/far in paces, e.g. 2/10/15.": {
+      "de": "Reichweite als nah/mittel/weit in Schritt, z. B. 2/10/15.",
+      "en": "Range as near/medium/far in paces, e.g. 2/10/15."
+   },
+   "Removed from the inventory.": {
+      "de": "Aus dem Inventar entfernt.",
+      "en": "Removed from the inventory."
+   },
+   "Picked up.": {
+      "de": "Aufgehoben.",
+      "en": "Picked up."
+   },
+   "Items on the ground": {
+      "de": "Gegenstände am Boden",
+      "en": "Items on the ground"
+   },
+   "On the ground (thrown)": {
+      "de": "Am Boden (geworfen)",
+      "en": "On the ground (thrown)"
+   },
+   "Pick everything up": {
+      "de": "Alles aufheben",
+      "en": "Pick everything up"
+   },
+   "Back to": {
+      "de": "Zurück nach",
+      "en": "Back to"
+   },
+   "Gone for good?": {
+      "de": "Endgültig weg?",
+      "en": "Gone for good?"
+   },
+   "Lost": {
+      "de": "Verloren",
+      "en": "Lost"
+   },
+   "Leave it": {
+      "de": "Liegen lassen",
+      "en": "Leave it"
+   },
+   "Items you leave stay on the ground; pick them up later in the inventory.": {
+      "de": "Liegen gelassene Gegenstände bleiben am Boden; du kannst sie später im Inventar aufheben.",
+      "en": "Items you leave stay on the ground; pick them up later in the inventory."
+   },
+   "Only an equipped item can be thrown (no containers or armor).": {
+      "de": "Nur ein angelegter Gegenstand kann geworfen werden (keine Behälter oder Rüstungen).",
+      "en": "Only an equipped item can be thrown (no containers or armor)."
+   },
+   "This item is no longer on the ground.": {
+      "de": "Dieser Gegenstand liegt nicht mehr am Boden.",
+      "en": "This item is no longer on the ground."
+   },
+   "Effects": {
+      "de": "Wirkung",
+      "en": "Effects"
+   },
+   "Effect by quality level": {
+      "de": "Wirkung je Qualitätsstufe",
+      "en": "Effect by quality level"
+   },
+   "your bottle": {
+      "de": "deine Flasche",
+      "en": "your bottle"
+   },
+   "3D dice": {
+      "de": "3D-Würfel",
+      "en": "3D dice"
+   },
+   "The app throws animated dice.": {
+      "de": "Die App wirft animierte Würfel.",
+      "en": "The app throws animated dice."
+   },
+   "The app rolls instantly without the 3D dice animation.": {
+      "de": "Die App würfelt sofort, ohne 3D-Würfelanimation.",
+      "en": "The app rolls instantly without the 3D dice animation."
+   },
+   "Own dice": {
+      "de": "Eigene Würfel",
+      "en": "Own dice"
+   },
+   "Roll your own dice at the table and enter the results; the app evaluates them.": {
+      "de": "Würfle am Tisch mit deinen eigenen Würfeln und gib die Ergebnisse ein; die App wertet sie aus.",
+      "en": "Roll your own dice at the table and enter the results; the app evaluates them."
+   },
+   "Saved in this browser.": {
+      "de": "In diesem Browser gespeichert.",
+      "en": "Saved in this browser."
+   },
+   "Own dice: you enter the results of your rolls.": {
+      "de": "Eigene Würfel: Du gibst die Ergebnisse deiner Würfe ein.",
+      "en": "Own dice: you enter the results of your rolls."
+   },
+   "{position} of {total}": {
+      "de": "{position} von {total}",
+      "en": "{position} of {total}"
+   },
+   "Roll {dice}": {
+      "de": "{dice} würfeln",
+      "en": "Roll {dice}"
+   },
+   "Roll {dice} and enter what you rolled.": {
+      "de": "Würfle {dice} und gib ein, was du gewürfelt hast.",
+      "en": "Roll {dice} and enter what you rolled."
+   },
+   "Enter a number from 1 to {sides}.": {
+      "de": "Gib eine Zahl von 1 bis {sides} ein.",
+      "en": "Enter a number from 1 to {sides}."
+   },
+   "Let the app roll": {
+      "de": "Die App würfeln lassen",
+      "en": "Let the app roll"
+   },
+   "Confirm": {
+      "de": "Bestätigen",
+      "en": "Confirm"
+   },
+   "Blood": {
+      "de": "Blut",
+      "en": "Blood"
+   },
+   "Power": {
+      "de": "Kraft",
+      "en": "Power"
+   },
+   "Addiction check": {
+      "de": "Suchtprobe",
+      "en": "Addiction check"
    }
 }

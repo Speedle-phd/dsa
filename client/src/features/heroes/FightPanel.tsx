@@ -12,7 +12,10 @@ import { t } from '@/locales/translation'
 import { getErrorMessage } from '@/utils/errorHandling'
 import { CheckModifierButton } from './CheckValue'
 import { applyTargetRule, useCheckState } from './checkState'
-import { adjustHealth, spendAmmunition, updateCombatSettings } from './combatApi'
+import { adjustHealth, spendAmmunition, throwItem, updateCombatSettings } from './combatApi'
+import { improvisedThrowItems, improvisedThrowOption, isThrow } from './thrownItems'
+import { ImprovisedThrowSetup } from './ImprovisedThrowSetup'
+import { GroundItems } from './GroundItems'
 import { armorProtection } from './combatGear'
 import { gearOptions, type AttackOption, type DefenseOption } from './combatOptions'
 import { activeEffectsKey, updateActiveEffect, useActiveEffects } from './activeEffectsApi'
@@ -141,6 +144,7 @@ function useAttack(stats: Stats, fight: Fight, option: AttackOption, { passing =
    const oneHanded = option.oneHanded && !manualOneHanded
    if (oneHanded) sources.push({ label: 'Einhändiger Kampf', value: 1, page: 247 })
    if (option.bigShield) sources.push({ label: 'Großschild', value: -1, page: 367 })
+   if (option.improvised?.modifier) sources.push({ label: 'GM modifier', value: option.improvised.modifier, page: 0 })
    const blocked = [...check.blocked, ...check.unresolved, ...mods.blocked,
       ...(option.cramped === null ? ['Eingeengt: weapon reach or shield size unknown; enter the modifier by hand.'] : []),
       ...(option.condition === 'broken' ? ['This weapon is broken: repair it in the equipment tab.'] : []),
@@ -182,9 +186,10 @@ function OptionChip({ stats, fight, option, choice, passing, active, onSelect }:
    </button>
 }
 
-function AttackCard({ stats, heroId, fight, option, offHand = false, dual = false, speed, applyDamage, pending, forcePassing = false, choice, onChoice }: {
+function AttackCard({ stats, heroId, fight, option, offHand = false, dual = false, speed, applyDamage, pending, forcePassing = false, choice, onChoice, onThrown }: {
    stats: Stats; heroId: string; fight: Fight; option: AttackOption; offHand?: boolean; dual?: boolean; speed: number | null
    applyDamage: ApplyDamage; pending: boolean; forcePassing?: boolean; choice: TargetChoice; onChoice: (choice: TargetChoice) => void
+   onThrown?: (option: AttackOption) => void
 }) {
    const language = useLanguageStore((state) => state.language)
    const queryClient = useQueryClient()
@@ -220,6 +225,10 @@ function AttackCard({ stats, heroId, fight, option, offHand = false, dual = fals
    const ammo = option.ammunition ? stats.equipment.filter((entry) => entry.item === option.ammunition && resolvePlacement(entry.carriedOn, stats.equipment) === 'carried')
       .reduce((sum, entry) => sum + entry.amount, 0) : null
    const needsLoad = ranged && typeof option.reload === 'number' && !weapon?.loaded
+   // Every throw puts the item on the ground (S. 246, user decision Dec 2026); the card stays open after the last one
+   const throws = isThrow(option)
+   const thrownSlot = option.slot && stats.equipment[option.slot.index]
+   const nothingToThrow = throws && !(thrownSlot && thrownSlot.item === option.slot?.item && thrownSlot.carriedOn === 'Equipped' && thrownSlot.amount > 0)
    // source: DSA5 Regelwerk, S. 228 (an attack is the action; both attacks of a two-weapon attack share it, S. 238; a Passierschlag needs none, S. 237)
    const use = actionUse(fight.turn, fight.round)
    const usesAction = !passing && !offHand
@@ -232,6 +241,9 @@ function AttackCard({ stats, heroId, fight, option, offHand = false, dual = fals
       ...(unconfirmed ? ['Confirm the roll first.'] : []),
       ...(target <= 0 ? ['Effective target ≤ 0: no check possible.'] : []),
       ...(ammo === 0 ? ['No ammunition carried.'] : []),
+      ...(nothingToThrow ? ['Nothing left to throw: it lies on the ground.'] : []),
+      ...(option.improvised && !option.damage ? ['Enter the TP the GM decided (e.g. 1W6).'] : []),
+      ...(option.improvised && !option.range ? ['Enter the range the GM decided (near/medium/far, e.g. 2/10/15).'] : []),
       ...(needsLoad ? ['Load the weapon first.'] : []),
       ...(offHand && fight.dualBotchRound === fight.round ? ['A botch on the first attack ends the two-weapon attack.'] : [])]
    // source: DSA5 Regelwerk, S. 245 (Fernkampf TP by distance), S. 247–250 (maneuver TP)
@@ -244,6 +256,10 @@ function AttackCard({ stats, heroId, fight, option, offHand = false, dual = fals
       mutationFn: () => spendAmmunition(stats._id, option.ammunition!),
       onSuccess: (next) => queryClient.setQueryData(['stats', stats.charId], next),
    })
+   const throwMutation = useMutation({
+      mutationFn: (slot: { index: number; item: string }) => throwItem(stats._id, slot.index, slot.item),
+      onSuccess: (next) => queryClient.setQueryData(['stats', stats.charId], next),
+   })
 
    async function rollAttack() {
       if (option.ammunition) {
@@ -254,6 +270,16 @@ function AttackCard({ stats, heroId, fight, option, offHand = false, dual = fals
             return
          }
       }
+      if (throws && option.slot) {
+         try {
+            await throwMutation.mutateAsync(option.slot)
+         } catch (error) {
+            toast.error(getErrorMessage(error))
+            return
+         }
+         onThrown?.(option)
+         log(heroId, '{weapon} thrown: it lies on the ground', { weapon: option.label })
+      }
       if (usesAction) spend(heroId, 'action')
       setRolling(true)
       setDamage(null)
@@ -261,7 +287,7 @@ function AttackCard({ stats, heroId, fight, option, offHand = false, dual = fals
       setDamageRerolled(false)
       setSent(false)
       // source: DSA5 Regelwerk, S. 235 (Kettenwaffen botch from 19), S. 237 (Passierschlag: no crit or botch)
-      const next = await rollD20(attackColor, target, { botchFrom: option.technique === 'Kettenwaffen' ? 19 : 20, noCritical: passing })
+      const next = await rollD20(attackColor, target, { botchFrom: option.technique === 'Kettenwaffen' ? 19 : 20, noCritical: passing }, { title: `${t(option.label, language)} · ${passing ? `${label} (Passierschlag)` : label}` })
       setRolling(false)
       setResult(next)
       setRollCount((count) => count + 1)
@@ -296,7 +322,7 @@ function AttackCard({ stats, heroId, fight, option, offHand = false, dual = fals
          return
       }
       setRolling(true)
-      const next = await rollD20(attackColor, result.target, { botchFrom: option.technique === 'Kettenwaffen' ? 19 : 20, noCritical: passing })
+      const next = await rollD20(attackColor, result.target, { botchFrom: option.technique === 'Kettenwaffen' ? 19 : 20, noCritical: passing }, { title: `${t(option.label, language)} · ${passing ? `${label} (Passierschlag)` : label}` })
       setRolling(false)
       setResult(next)
       setRollCount((count) => count + 1)
@@ -308,7 +334,7 @@ function AttackCard({ stats, heroId, fight, option, offHand = false, dual = fals
    async function rerollDamageDie(index: number) {
       if (!damage || !result) return
       setRolling(true)
-      const [value] = await rollDamage({ ...damage.dice, count: 1 })
+      const [value] = await rollDamage({ ...damage.dice, count: 1 }, undefined, { title: `${t(option.label, language)} · ${t('Damage', language)}`, detail: formatDamage({ ...damage.dice, count: 1 }) })
       setRolling(false)
       const rolls = damage.rolls.map((roll, slot) => slot === index ? value : roll)
       const tp = hitPoints(rolls, damage.dice, result.outcome === 'critical')
@@ -320,7 +346,8 @@ function AttackCard({ stats, heroId, fight, option, offHand = false, dual = fals
    async function roll(hit = result) {
       if (!dice || !hit) return null
       setRolling(true)
-      const rolls = await rollDamage(dice, damageColor)
+      const rolls = await rollDamage(dice, damageColor, { title: `${t(option.label, language)} · ${t('Damage', language)}`,
+         detail: `${formatDamage(dice)}${hit.outcome === 'critical' ? ' ×2' : ''} ${t('TP', language)}` })
       setRolling(false)
       const critical = hit.outcome === 'critical'
       const tp = hitPoints(rolls, dice, critical)
@@ -384,9 +411,10 @@ function AttackCard({ stats, heroId, fight, option, offHand = false, dual = fals
          </select> : <small>{t(link.targets.length ? 'No opponent in reach.' : 'No opponent on the field.', language)}</small>}
       </label>}
       {blocked.length > 0 && <ul className='field-error probe-blocked'>{blocked.map((reason) => <li key={reason}>{t(reason, language)}</li>)}</ul>}
-      <button className='primary-button' type='button' disabled={rolling || ammoMutation.isPending || blocked.length > 0} onClick={() => void rollAttack()}>
-         <Crosshair size={16} />{t(ranged ? 'Roll ranged attack' : passing ? 'Roll Passierschlag' : 'Roll attack', language)}
+      <button className='primary-button' type='button' disabled={rolling || ammoMutation.isPending || throwMutation.isPending || blocked.length > 0} onClick={() => void rollAttack()}>
+         <Crosshair size={16} />{t(throws ? 'Throw' : ranged ? 'Roll ranged attack' : passing ? 'Roll Passierschlag' : 'Roll attack', language)}
       </button>
+      {throws && !result && <p className='fight-note'>{t('The thrown item lands on the ground; pick it up after the fight.', language)}</p>}
       {rolling && <p className='probe-rolling'>{t('Rolling…', language)}</p>}
       {result && !rolling && <RollResult result={result} label={label} />}
       {result && !rolling && !passing && <FateD20Actions stats={stats} result={result} used={fateUsed} onUse={useFate}
@@ -500,7 +528,7 @@ function DefenseCard({ stats, heroId, fight, option, incoming, crossBlock, apply
    async function defend() {
       setRolling(true)
       setFateUsed(null)
-      const next = await rollD20(defenseColor, target)
+      const next = await rollD20(defenseColor, target, {}, { title: `${t(option.label, language)} · ${label}` })
       setRolling(false)
       setResult(next)
       setRollCount((count) => count + 1)
@@ -533,7 +561,7 @@ function DefenseCard({ stats, heroId, fight, option, incoming, crossBlock, apply
          return
       }
       setRolling(true)
-      const next = await rollD20(defenseColor, result.target)
+      const next = await rollD20(defenseColor, result.target, {}, { title: `${t(option.label, language)} · ${label}` })
       setRolling(false)
       setResult(next)
       setRollCount((count) => count + 1)
@@ -677,6 +705,10 @@ export function FightPanel({ stats, heroId, speed, onRollInitiative, view = 'ful
    const effects = useActiveEffects(stats)
    const woodReference = useArtefactWoods(stats).reference
    const { attack, defense, crossBlock } = gearOptions(stats, effects, woodReference)
+   // The last piece of a thrown stack leaves the options; its card stays until another weapon is picked (roll, damage, send)
+   const [thrownOption, setThrownOption] = useState<AttackOption | null>(null)
+   const throwables = improvisedThrowItems(stats.equipment)
+   const canThrowImprovised = stats.combatValues.some((value) => value.key === 'Wurfwaffen')
    // Effective GS (S. 29, 32–36): status overrides, else base + modifiers, scaled by Paralyse.
    const effectiveSpeed = fightSpeed(stats, speed)
    const clearSurprise = useClearSurprise(stats)
@@ -727,8 +759,11 @@ export function FightPanel({ stats, heroId, speed, onRollInitiative, view = 'ful
       </div>
    </section>
 
-   const attackOption = attack.find((option) => option.key === fight.attackWeapon) ?? attack[0]
-   const partners = attack.filter((option) => canPair(attackOption, option))
+   const improvisedChosen = fight.attackWeapon === improvisedChoice && view !== 'passing' && canThrowImprovised
+   const improvisedOption = improvisedChosen && fight.improvised ? improvisedThrowOption(stats, fight.improvised) : null
+   const attackOption = attack.find((option) => option.key === fight.attackWeapon)
+      ?? (thrownOption?.key === fight.attackWeapon ? thrownOption : null) ?? attack[0]
+   const partners = improvisedChosen ? [] : attack.filter((option) => canPair(attackOption, option))
    const offHandOption = partners.find((option) => option.key === fight.offHand) ?? null
    const defenseOption = defense.find((option) => option.key === fight.defense) ?? defense[0]
    const iniTotal = fight.initiative.base + fight.initiative.modifier + fight.initiative.roll
@@ -738,7 +773,15 @@ export function FightPanel({ stats, heroId, speed, onRollInitiative, view = 'ful
       <legend>{t('Weapon', language)}</legend>
       <div className='fight-options'>
          {attack.map((option) => <OptionChip key={option.key} stats={stats} fight={fight} option={option} choice={choiceOf(option.key)} passing={view === 'passing'}
-            active={option.key === attackOption.key} onSelect={() => update(heroId, { attackWeapon: option.key, offHand: null })} />)}
+            active={!improvisedChosen && option.key === attackOption.key} onSelect={() => update(heroId, { attackWeapon: option.key, offHand: null })} />)}
+         {/* Any other equipped item, thrown on the Wurfwaffen FK with the GM's values (user decision, Dec 2026) */}
+         {view !== 'passing' && canThrowImprovised && (throwables.length > 0 || fight.improvised) &&
+            <button type='button' aria-pressed={improvisedChosen} className={`probe-chip fight-option${improvisedChosen ? ' is-active' : ''}`}
+               onClick={() => update(heroId, { attackWeapon: improvisedChoice, offHand: null,
+                  ...(fight.improvised ? {} : { improvised: { ...throwables[0], damage: '', range: '', modifier: 0 } }) })}>
+               <strong>{t('FK', language)}</strong>
+               <small>{t('Improvised throw', language)}</small>
+            </button>}
       </div>
       {partners.length > 0 && view !== 'passing' && <label className='field-group fight-situation-field'>
          <span>{t('Two-weapon attack (S. 238)', language)}</span>
@@ -748,10 +791,15 @@ export function FightPanel({ stats, heroId, speed, onRollInitiative, view = 'ful
          </select>
       </label>}
    </fieldset>
-   const dualOption = view === 'passing' ? null : offHandOption
-   const attackCards = <>
+   const dualOption = view === 'passing' || improvisedChosen ? null : offHandOption
+   const attackCards = improvisedChosen ? <>
+      <ImprovisedThrowSetup heroId={heroId} fight={fight} items={throwables} />
+      {improvisedOption && <AttackCard key={improvisedOption.key} stats={stats} heroId={heroId} fight={fight} option={improvisedOption}
+         choice={choiceOf(improvisedOption.key)} onChoice={choose(improvisedOption.key)}
+         speed={effectiveSpeed} applyDamage={applyDamage} pending={pending} />}
+   </> : <>
       <AttackCard key={`${attackOption.key}-${dualOption?.key ?? ''}`} stats={stats} heroId={heroId} fight={fight} option={attackOption}
-         choice={choiceOf(attackOption.key)} onChoice={choose(attackOption.key)}
+         choice={choiceOf(attackOption.key)} onChoice={choose(attackOption.key)} onThrown={setThrownOption}
          dual={dualOption !== null} speed={effectiveSpeed} applyDamage={applyDamage} pending={pending} />
       {dualOption && <AttackCard key={`off-${dualOption.key}`} stats={stats} heroId={heroId} fight={fight} option={dualOption}
          choice={choiceOf(dualOption.key)} onChoice={choose(dualOption.key)}
@@ -821,6 +869,7 @@ export function FightPanel({ stats, heroId, speed, onRollInitiative, view = 'ful
       {confirmEnd && <div className='fight-confirm' role='alertdialog' aria-label={t('End fight', language)}>
          <p>{t('End this fight? Round, INI and log are cleared; LeP stay as they are.', language)}
             {painSuppression && ` ${t('Schmerzen unterdrücken ends too (Betäubung I).', language)}`}</p>
+         <GroundItems stats={stats} mode='fightEnd' />
          <button className='quiet-button' type='button' onClick={() => setConfirmEnd(false)}>{t('Cancel', language)}</button>
          <button className='primary-button' type='button' onClick={() => {
             const summonIds = (fight.allies ?? []).flatMap((ally) => ally.source.kind === 'summon' ? [ally.source.id] : [])
@@ -865,6 +914,8 @@ export function FightPanel({ stats, heroId, speed, onRollInitiative, view = 'ful
       </details>}
    </section>
 }
+
+const improvisedChoice = 'improvised'
 
 const incomingOf = (option: AttackOption): Incoming => option.kind !== 'ranged' ? 'melee' : option.technique === 'Wurfwaffen' ? 'thrown' : 'shot'
 

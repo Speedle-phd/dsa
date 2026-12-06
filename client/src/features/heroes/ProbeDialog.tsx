@@ -143,6 +143,13 @@ export function ProbeDialog({ stats, eyebrow, title, probe, value, check, attrib
       { success: result.success || groupQuality > 0, quality: (quality ?? 0) + groupQuality, critical, botch: isPatzer(result) },
       { success: opponent.outcome !== 'failure' && opponent.outcome !== 'botch', quality: opponent.quality,
          critical: opponent.outcome === 'critical', botch: opponent.outcome === 'botch' }, role) : null
+   // Own dice (Settings → Dice): the prompt names the check, its effective targets and FW, and each die's attribute
+   const abbreviations = probe.map((attribute) => getAttributeAbbreviation(attribute, language))
+   const rollLabel = (slots: readonly boolean[] = [true, true, true]) => ({
+      title,
+      detail: [...targets.map((target, index) => `${abbreviations[index]} ${target}`), `${t('FW', language)} ${skillValue}`].join(' · '),
+      dice: abbreviations.filter((_, index) => slots[index]),
+   })
    const otherSources = [...checkState.sources.map((source) => ({ label: translateRuleLabel(source.label, language), value: source.value })),
       ...extraSources.map((source) => ({ label: t(source.label, language), value: source.value }))]
 
@@ -154,7 +161,7 @@ export function ProbeDialog({ stats, eyebrow, title, probe, value, check, attrib
 
    async function roll(slots: boolean[]) {
       setRollingSlots(slots)
-      const thrown = await throwD20s(dieColors.filter((_, index) => slots[index]))
+      const thrown = await throwD20s(dieColors.filter((_, index) => slots[index]), rollLabel(slots))
       setRolls((current) => {
          let next = 0
          return slots.map((reroll, index) => reroll ? thrown[next++] : current![index])
@@ -180,7 +187,7 @@ export function ProbeDialog({ stats, eyebrow, title, probe, value, check, attrib
    async function rerollDie(index: number): Promise<DieReroll> {
       const before = rolls![index]
       setRollingSlots(rolls!.map((_, slot) => slot === index))
-      const [after] = await throwD20s([dieColors[index]])
+      const [after] = await throwD20s([dieColors[index]], rollLabel(rolls!.map((_, slot) => slot === index)))
       setRollingSlots(null)
       return { index, before, after }
    }
@@ -213,7 +220,7 @@ export function ProbeDialog({ stats, eyebrow, title, probe, value, check, attrib
    async function rollTwice() {
       const before = rolls!
       setRollingSlots([true, true, true])
-      const thrown = await throwD20s([...dieColors])
+      const thrown = await throwD20s([...dieColors], rollLabel())
       setRollingSlots(null)
       const kept = betterResult(evaluateSkillCheck(before, targets, skillValue, botchFrom), evaluateSkillCheck(thrown, targets, skillValue, botchFrom))
       const second = kept.rolls === thrown
@@ -239,7 +246,7 @@ export function ProbeDialog({ stats, eyebrow, title, probe, value, check, attrib
 
    async function rollBonus() {
       setBonusRoll('rolling')
-      const [rolled] = await throwColoredDice(6, [bonusDieColor])
+      const [rolled] = await throwColoredDice(6, [bonusDieColor], { title: `${title} · ${t('Roll 1W6 FP', language)}` })
       setBonusRoll(rolled)
    }
 

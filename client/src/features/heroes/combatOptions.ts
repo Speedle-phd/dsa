@@ -19,6 +19,8 @@ export type AttackOption = {
    notes: string[]
    // May be held in both hands (S. 366); a Großschild in the other hand costs the main weapon AT −1 (S. 367).
    gripAllowed: boolean; bigShield: boolean
+   // Improvised throw with the GM's values (thrownItems.ts)
+   improvised?: { modifier: number }
 }
 export type DefenseOption = {
    key: string; label: string; checkKey: string; technique: string; base: number; cramped: number | null; parryModifier: number

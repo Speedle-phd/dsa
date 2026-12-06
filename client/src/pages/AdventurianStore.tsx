@@ -5,6 +5,7 @@ import { carriedEquipmentWeight } from '@/features/heroes/equipmentOptions'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { getStatsForHero, type Stats } from '@/features/heroes/statsApi'
 import { StorePurchaseDialog, type StoreSelection } from '@/features/store/StorePurchaseDialog'
+import { ElixirInfoDialog } from '@/features/heroes/ElixirInfoDialog'
 import { MarketRatePanel } from '@/features/store/MarketRatePanel'
 import { aventurianStore, type AventurianStoreItem } from '@/utils/aventurian_store'
 import { useBookContext } from '@/features/books/bookApi'
@@ -102,6 +103,7 @@ export const AdventurianStore = () => {
       useHeroStore()
    const [searchParams, setSearchParams] = useSearchParams()
    const [selectedItem, setSelectedItem] = useState<StoreSelection | null>(null)
+   const [elixirInfo, setElixirInfo] = useState<AventurianStoreItem | null>(null)
    const catalogRef = useRef<HTMLDivElement>(null)
 
    const selectedCategory =
@@ -286,8 +288,8 @@ export const AdventurianStore = () => {
 
                      <div className='store-grid'>
                         {section.items.map((item, index) => (
+                           <div key={`${section.name}-${item.name}-${index}`} className='store-card-shell'>
                            <button
-                              key={`${section.name}-${item.name}-${index}`}
                               type='button'
                               className='store-card'
                               onClick={() =>
@@ -349,6 +351,20 @@ export const AdventurianStore = () => {
                                  <span>{priceLabel(item, language, item.priceVaries ? 0 : marketRate)}</span>
                               </div>
                            </button>
+                           {/* A sibling of the card button (no nested buttons): what the elixir does at each QS */}
+                           {item.kind === 'elixir' && item.alchemy && (
+                              <button
+                                 type='button'
+                                 className='icon-button store-card-info'
+                                 aria-haspopup='dialog'
+                                 title={t('Effects', language)}
+                                 aria-label={`${t('Effects', language)}: ${t(item.name, language)}`}
+                                 onClick={() => setElixirInfo(item)}
+                              >
+                                 <FlaskConical size={15} />
+                              </button>
+                           )}
+                           </div>
                         ))}
                      </div>
                   </section>
@@ -363,6 +379,9 @@ export const AdventurianStore = () => {
                   heroId={hero._id}
                   onClose={() => setSelectedItem(null)}
                />
+            )}
+            {elixirInfo && (
+               <ElixirInfoDialog elixir={elixirInfo} recipes={herbReference.data?.recipes ?? []} onClose={() => setElixirInfo(null)} />
             )}
          </section>
       </main>

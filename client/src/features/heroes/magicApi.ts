@@ -61,7 +61,7 @@ type ManaSpend = { stats: Stats; spend: { total: number; extra: number; minorSpi
 const spiritDieColor = '#7c3aed'
 // source: DSA5 Regelwerk, S. 173 (Lästige Mindergeister: W20 on every AsP spend), S. 177 (Schwacher Astralkörper: +1 AsP; added by the server)
 async function spendMana(stats: Stats, amount: number) {
-   const spiritRoll = stats.disadvantages.includes('Lästige Mindergeister') ? (await throwD20s([spiritDieColor]))[0] : undefined
+   const spiritRoll = stats.disadvantages.includes('Lästige Mindergeister') ? (await throwD20s([spiritDieColor], { title: 'Lästige Mindergeister', detail: `${amount} AsP` }))[0] : undefined
    const { data } = await axiosInstance.put<ManaSpend>(`/api/stats/adjust-mana/${stats._id}`,
       { direction: 'spend', amount, ...(spiritRoll === undefined ? {} : { spiritRoll }) })
    return { ...data, spiritRoll }

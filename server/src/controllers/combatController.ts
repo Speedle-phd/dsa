@@ -17,7 +17,8 @@ import { consumeAmmunition } from '@/utils/ammunition'
 import { carriedEquipmentWeight } from '@/utils/equipmentPurchase'
 import { stowPlacement } from '@/utils/containers'
 import { calcBurden } from '@/utils/baseAttributes'
-import { repairWeaponSchema, useAmmunitionSchema, weaponConditionSchema } from '@/validations/combatValidation'
+import { groundItemsSchema, repairWeaponSchema, throwItemSchema, useAmmunitionSchema, weaponConditionSchema } from '@/validations/combatValidation'
+import { settleGroundItems, throwItem } from '@/utils/thrownItems'
 import { repairWeapon, setWeaponCondition } from '@/utils/weaponCondition'
 import { adjustPurse } from '@/utils/purseAdjustment'
 import { advancementCost, assertAffordable } from '@/utils/advancement'
@@ -184,6 +185,31 @@ export async function useAmmunitionController(req: Request, res: Response) {
    if (!result.ok) throw new BadRequestError(`No ${item} carried. Move some out of the stash or buy more.`)
    stat.equipment = result.equipment
    stat.burden = calcBurden(stat.carryingCapacity, carriedEquipmentWeight(result.equipment))
+   await saveStats(stat)
+   res.json(buildStatResponse(stat))
+}
+
+// source: DSA5 Regelwerk, S. 246 (thrown items can be picked up again): one equipped item lands on the ground
+export async function throwItemController(req: Request, res: Response) {
+   if (!req.user) throw new UnauthorizedError('User not authenticated')
+   const stat = await findStatsForUser(req.params.id, req.user._id)
+   const { index, item } = throwItemSchema.parse(req.body)
+   const equipment = throwItem(stat.toObject().equipment, index, item)
+   if (!equipment) throw new BadRequestError('Only an equipped item can be thrown (no containers or armor).')
+   stat.equipment = equipment
+   stat.burden = calcBurden(stat.carryingCapacity, carriedEquipmentWeight(equipment))
+   await saveStats(stat)
+   res.json(buildStatResponse(stat))
+}
+
+export async function settleGroundItemsController(req: Request, res: Response) {
+   if (!req.user) throw new UnauthorizedError('User not authenticated')
+   const stat = await findStatsForUser(req.params.id, req.user._id)
+   const { items } = groundItemsSchema.parse(req.body)
+   const equipment = settleGroundItems(stat.toObject().equipment, items)
+   if (!equipment) throw new BadRequestError('This item is no longer on the ground.')
+   stat.equipment = equipment
+   stat.burden = calcBurden(stat.carryingCapacity, carriedEquipmentWeight(equipment))
    await saveStats(stat)
    res.json(buildStatResponse(stat))
 }

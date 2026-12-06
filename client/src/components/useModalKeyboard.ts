@@ -9,6 +9,18 @@ const focusableSelector = [
    '[tabindex]:not([tabindex="-1"])',
 ].join(', ')
 
+// Focus after a dialog closes when its opener could not take it: the opener was disabled while an async step ran (e.g. a
+// roll button during an own-dice prompt) or was replaced. One frame later, the opener if it is back, else the topmost dialog.
+function restoreFocusTo(opener: Element | null) {
+   if (document.activeElement && document.activeElement !== document.body) return
+   if (opener instanceof HTMLElement && opener.isConnected && !opener.matches(':disabled')) {
+      opener.focus()
+      return
+   }
+   const dialog = Array.from(document.querySelectorAll<HTMLElement>('[aria-modal="true"]')).at(-1)
+   dialog?.querySelector<HTMLElement>(focusableSelector)?.focus()
+}
+
 export function useModalKeyboard(onClose: () => void) {
    const dialogRef = useRef<HTMLElement>(null)
    const closeRef = useRef(onClose)
@@ -23,6 +35,7 @@ export function useModalKeyboard(onClose: () => void) {
    useEffect(() => {
       const dialog = dialogRef.current
       if (!dialog) return
+      const restoreFocus = () => restoreFocusTo(opener)
 
       const elements = () =>
          Array.from(dialog.querySelectorAll<HTMLElement>(focusableSelector))
@@ -63,6 +76,7 @@ export function useModalKeyboard(onClose: () => void) {
       return () => {
          document.removeEventListener('keydown', handleKeyDown)
          if (opener instanceof HTMLElement && opener.isConnected) opener.focus()
+         if (document.activeElement !== opener) requestAnimationFrame(restoreFocus)
       }
    }, [opener])
 

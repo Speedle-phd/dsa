@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Settings as SettingsIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { DashboardHeader } from '@/components/DashboardHeader'
-import { useDiceSettings } from '@/components/diceSettings'
+import { prefersReducedMotion, useDiceSettings, type DiceMode } from '@/components/diceSettings'
 import { useMotionSettings } from '@/components/motionSettings'
 import { useThemeStore, type ThemePreference } from '@/theme/themeStore'
 import { themes } from '@/theme/themes'
@@ -17,6 +17,13 @@ const options: Array<[Visibility, string, string]> = [
    ['private', 'Name only', 'Other players see only the hero\'s name.'],
    ['summary', 'Summary (LeP, statuses)', 'Name, species, profession, energy bars, pain, statuses and conditions.'],
    ['full', 'Full sheet', 'Everything above plus the read-only character sheet.'],
+]
+
+// Dice (user decision, Dec 2026): one choice of three; "reduce motion" only rules out the 3D dice
+const diceChoices: Array<[DiceMode, string, string]> = [
+   ['3d', '3D dice', 'The app throws animated dice.'],
+   ['instant', 'Quick rolls', 'The app rolls instantly without the 3D dice animation.'],
+   ['manual', 'Own dice', 'Roll your own dice at the table and enter the results; the app evaluates them.'],
 ]
 
 // Theme choices (user decision, Nov 2026); saved in this browser like the header menu
@@ -34,9 +41,10 @@ export function Settings() {
    const query = useQuery({ queryKey: ['settings'], queryFn: getSettings })
    const theme = useThemeStore((state) => state.theme)
    const setTheme = useThemeStore((state) => state.setTheme)
-   const quick = useDiceSettings((state) => state.quick)
-   const setQuick = useDiceSettings((state) => state.setQuick)
-   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+   const reducedMotion = prefersReducedMotion()
+   const storedDiceMode = useDiceSettings((state) => state.mode)
+   const diceMode = reducedMotion && storedDiceMode === '3d' ? 'instant' : storedDiceMode
+   const setDiceMode = useDiceSettings((state) => state.setMode)
    const animations = useMotionSettings((state) => state.animations)
    const setAnimations = useMotionSettings((state) => state.setAnimations)
    const mutation = useMutation({
@@ -88,11 +96,16 @@ export function Settings() {
          </section>
          <section className='overview-section'>
             <header className='section-heading'><h2>{t('Dice', language)}</h2></header>
-            <label className='settings-option'>
-               <input type='checkbox' checked={quick || reducedMotion} disabled={reducedMotion} onChange={(event) => setQuick(event.target.checked)} />
-               <span><strong>{t('Quick rolls', language)}</strong>
-                  <small>{t(reducedMotion ? 'Your system asks for reduced motion, so dice roll without animation.' : 'Roll instantly without the 3D dice animation. Saved in this browser.', language)}</small></span>
-            </label>
+            <fieldset className='settings-options'>
+               <legend className='sr-only'>{t('Dice', language)}</legend>
+               {diceChoices.map(([mode, label, hint]) => <label key={mode} className='settings-option'>
+                  <input type='radio' name='dice-mode' value={mode} checked={diceMode === mode} disabled={mode === '3d' && reducedMotion}
+                     onChange={() => setDiceMode(mode)} />
+                  <span><strong>{t(label, language)}</strong>
+                     <small>{t(mode === '3d' && reducedMotion ? 'Your system asks for reduced motion, so dice roll without animation.' : hint, language)}</small></span>
+               </label>)}
+            </fieldset>
+            <p className='party-muted'>{t('Saved in this browser.', language)}</p>
          </section>
          <HeroBookSettingsPicker />
       </section>

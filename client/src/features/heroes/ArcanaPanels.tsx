@@ -308,7 +308,7 @@ export function ArcanoviPanel({ stats, reference }: { stats: Stats; reference: M
       {arcanoviResult && quality <= 1 && step !== 'setup' && <div className='probe-asp'>
          <p>{t('ARCANOVI with QS 1: the GM rolls for side effects (1W20 + FP, S. 268).', language)}</p>
          {sideEffect ? <p lang='de'>{sideEffect}</p> : <button className='quiet-button' type='button'
-            onClick={() => void throwColoredDice(20, ['#7c3aed']).then(([roll]) => setSideEffect(`${roll + arcanoviResult.skillPoints}: ${sideEffectFor(roll + arcanoviResult.skillPoints).de}`))}>
+            onClick={() => void throwColoredDice(20, ['#7c3aed'], { title: `ARCANOVI · ${t('Roll side effects', language)}`, detail: `W20 + ${arcanoviResult.skillPoints} FP` }).then(([roll]) => setSideEffect(`${roll + arcanoviResult.skillPoints}: ${sideEffectFor(roll + arcanoviResult.skillPoints).de}`))}>
             <Dices size={16} />{t('Roll side effects', language)}</button>}
       </div>}
       {step === 'arcanovi' && <SpellProbeDialog stats={stats} spell={arcanovi} reference={reference} value={arcanoviValue} costMode='failure'

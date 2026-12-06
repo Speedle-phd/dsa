@@ -141,6 +141,7 @@ export type Equipments = {
    quality?: number
    herb?: HerbItemState
    wood?: string
+   thrownFrom?: string
 }
 
 export type TalentEntry = {

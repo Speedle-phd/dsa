@@ -11,15 +11,18 @@ export const externalContainers = [
 ]
 // Placements that are always available.
 export const basePlacements = ['Equipped', 'Stash', 'Other'] as const
+// Thrown items lie on the ground until picked up: not carried, not usable in fights (user decision, Dec 2026; S. 246).
+export const groundPlacement = 'Thrown'
 
 type Entry = { item: string; amount: number; carriedOn: string }
-export type PlacementKind = 'carried' | 'stash' | 'external'
+export type PlacementKind = 'carried' | 'stash' | 'external' | 'ground'
 
 export const isContainer = (name: string) => wornContainers.includes(name) || externalContainers.includes(name)
 
 // Follows nested containers (a Tuchbeutel in a Lederrucksack) to where the item really is.
 export function resolvePlacement(carriedOn: string, equipment: readonly Entry[], depth = 0): PlacementKind {
    if (carriedOn === 'Stash') return 'stash'
+   if (carriedOn === groundPlacement) return 'ground'
    if (externalContainers.includes(carriedOn)) return 'external'
    if (!wornContainers.includes(carriedOn) || depth > 6) return 'carried'
    const holder = equipment.find((entry) => entry.item === carriedOn && entry.amount > 0)

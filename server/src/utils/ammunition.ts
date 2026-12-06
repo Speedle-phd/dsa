@@ -1,7 +1,7 @@
 import { resolvePlacement } from './containers'
 
 // Ammunition sold per projectile (S. 373). Shot arrows, bolts and bullets are unusable afterwards (S. 246),
-// so each shot uses one carried projectile. Thrown weapons are picked up again and are not consumed.
+// so each shot uses one carried projectile. Thrown weapons land on the ground and can be picked up again (thrownItems.ts).
 // source: DSA5 Regelwerk, S. 246, 373
 export const ammunitionItems = ['Pfeile', 'Bolzen', 'Kugeln'] as const
 export type AmmunitionItem = typeof ammunitionItems[number]

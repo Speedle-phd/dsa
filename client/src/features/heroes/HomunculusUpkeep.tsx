@@ -20,7 +20,7 @@ export function HomunculusUpkeep({ stats, companion }: { stats: Stats; companion
    const today = useBookContext(stats._id).data?.calendarDay ?? null
    const weeks = weeksWithoutBath(companion.homunculus.lastBathDay, today)
    const bath = useMutation({
-      mutationFn: async () => homunculusBath(stats._id, companion.id, (await throwColoredDice(6, [bloodColor]))[0]),
+      mutationFn: async () => homunculusBath(stats._id, companion.id, (await throwColoredDice(6, [bloodColor], { title: `${companion.name} · ${t('Blood and decay', language)}`, detail: `1W6 ${t('LeP', language)}` }))[0]),
       onSuccess: (result) => {
          queryClient.setQueryData(['stats', stats.charId], result.stats)
          queryClient.setQueryData(companionsKey(stats._id), result.companions)
@@ -29,7 +29,8 @@ export function HomunculusUpkeep({ stats, companion }: { stats: Stats; companion
       onError: (error) => toast.error(getErrorMessage(error)),
    })
    const decay = useMutation({
-      mutationFn: async (count: number) => homunculusDecay(stats._id, companion.id, await throwColoredDice(3, Array.from({ length: count }, () => bloodColor))),
+      mutationFn: async (count: number) => homunculusDecay(stats._id, companion.id, await throwColoredDice(3, Array.from({ length: count }, () => bloodColor),
+         { title: `${companion.name} · ${t('Blood and decay', language)}`, detail: `−${count}W3 ${t('LeP', language)}` })),
       onSuccess: (result) => {
          queryClient.setQueryData(companionsKey(stats._id), result.companions)
          toast.warning(t('Decay: the homunculus loses {n} LeP.', language).replace('{n}', String(result.loss)))

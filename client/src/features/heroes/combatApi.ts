@@ -56,6 +56,12 @@ export const adjustHealth = (id: string, direction: 'heal' | 'damage', amount: n
 // source: DSA5 Regelwerk, S. 246 (each shot uses one arrow, bolt or bullet)
 export const spendAmmunition = (id: string, item: string) =>
    updateCombat(`/api/stats/use-ammunition/${id}`, { item })
+// source: DSA5 Regelwerk, S. 246 (thrown items lie on the ground and can be picked up again)
+export const throwItem = (id: string, index: number, item: string) =>
+   updateCombat(`/api/stats/throw-item/${id}`, { index, item })
+export type GroundAction = { index: number; item: string; action: 'pickUp' | 'lost' }
+export const settleGroundItems = (id: string, items: GroundAction[]) =>
+   updateCombat(`/api/stats/ground-items/${id}`, { items })
 // source: DSA5 Regelwerk, S. 231, 234, 243–244 (Patzer table: weapon damaged, badly damaged or destroyed)
 export const setWeaponCondition = (id: string, index: number, item: string, condition: 'damaged' | 'broken' | 'destroyed') =>
    updateCombat(`/api/stats/weapon-condition/${id}`, { index, item, condition })

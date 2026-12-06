@@ -244,8 +244,10 @@ export function FinishStep({ data, ledger, update, startAge, onGoTo, onFinish, f
    const language = useLanguageStore((state) => state.language)
    async function rollAge() {
       if (!startAge) return
-      const rolls = await throwColoredDice(startAge.sides === 3 ? 6 : startAge.sides, Array.from({ length: startAge.count }, () => '#2f855a'))
-      update({ age: startAge.base + rolls.reduce((sum, roll) => sum + (startAge.sides === 3 ? Math.ceil(roll / 2) : roll), 0) })
+      // A W3 is thrown as a W6 by the engine (or entered directly with own dice)
+      const rolls = await throwColoredDice(startAge.sides, Array.from({ length: startAge.count }, () => '#2f855a'),
+         { title: t('Age', language), detail: `${startAge.base} + ${startAge.count}W${startAge.sides}` })
+      update({ age: startAge.base + rolls.reduce((sum, roll) => sum + roll, 0) })
    }
    const derived = ledger.derived
    const rows: Array<[keyof typeof derived, string]> = [['health', 'LeP'], ['mana', 'AsP'], ['karma', 'KaP'], ['soulPower', 'SK'], ['toughness', 'ZK'],

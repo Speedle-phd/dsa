@@ -3,7 +3,7 @@ import { Ban, Crosshair, Dices, Shield, X } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { QuantityStepper } from '@/components/QuantityStepper'
-import { hitPoints, parseDamage, type D20Roll } from '@/features/heroes/combatRoll'
+import { formatDamage, hitPoints, parseDamage, type D20Roll } from '@/features/heroes/combatRoll'
 import { rollD20 } from '@/features/heroes/d20'
 import { rollDamage } from '@/features/heroes/fightHelpers'
 import { useLanguageStore } from '@/locales/languageStore'
@@ -91,7 +91,7 @@ export function NpcAttackForm({ encounter, partyId, npc, passing = false }: { en
    async function attack() {
       setRolling(true)
       setResult(null)
-      const roll = await rollD20(attackColor, target, { noCritical: passing })
+      const roll = await rollD20(attackColor, target, { noCritical: passing }, { title: recordLabel })
       setRolling(false)
       setResult(roll)
    }
@@ -179,7 +179,7 @@ export function OpenAttackPanel({ attack, encounter, partyId }: { attack: Encoun
    async function defend(kind: 'parry' | 'dodge' | 'defense', label: string, value: number) {
       const goal = goalOf(kind, value)
       setRolling(true)
-      const roll = await rollD20(defenseColor, goal)
+      const roll = await rollD20(defenseColor, goal, {}, { title: [npc?.name, label].filter(Boolean).join(' · ') })
       setRolling(false)
       setShown({ roll, label })
    }
@@ -226,10 +226,11 @@ export function DamageRollPanel({ encounter, partyId, attack }: { encounter: Enc
    const dice = attack.dice
    const send = (total: number) => mutation.mutate(() => rollAttackDamage(partyId, attack.id, total))
    const schipChoice = (rerolled: boolean) => Boolean(stats && dice?.sides === 6 && !rerolled && stats.fatePoints.current >= 1)
+   const damageLabel = (detail: string) => ({ title: [attacker?.name, t('Damage', language)].filter(Boolean).join(' · '), detail })
    async function roll() {
       if (!dice) return
       setRolling(true)
-      const rolls = await rollDamage(dice)
+      const rolls = await rollDamage(dice, undefined, damageLabel(`${formatDamage(dice)}${attack.doubled ? ' ×2' : ''} ${t('TP', language)}`))
       const total = hitPoints(rolls, dice, attack.doubled)
       setRolling(false)
       setDamage({ rolls, tp: total, rerolled: false })
@@ -237,7 +238,7 @@ export function DamageRollPanel({ encounter, partyId, attack }: { encounter: Enc
    async function reroll(index: number) {
       if (!dice || !damage) return
       setRolling(true)
-      const [value] = await rollDamage({ ...dice, count: 1 })
+      const [value] = await rollDamage({ ...dice, count: 1 }, undefined, damageLabel(formatDamage({ ...dice, count: 1 })))
       setRolling(false)
       const rolls = damage.rolls.map((entry, slot) => slot === index ? value : entry)
       const total = hitPoints(rolls, dice, attack.doubled)

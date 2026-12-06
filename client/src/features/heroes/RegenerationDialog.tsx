@@ -107,7 +107,7 @@ export function RegenerationDialog({ stats, onClose, campsite }: {
       const rolled = energies.filter(({ key }) => selected.includes(key))
       setRolling(true)
       setBefore(Object.fromEntries(rolled.map(({ key }) => [key, stats[key].current])))
-      const values = await throwColoredDice(6, rolled.map(({ color }) => color))
+      const values = await throwColoredDice(6, rolled.map(({ color }) => color), { title: t('Regeneration', language), dice: rolled.map(({ short }) => t(short, language)) })
       setRolling(false)
       mutation.mutate(Object.fromEntries(rolled.map(({ key }, index) => [key, values[index]])))
    }

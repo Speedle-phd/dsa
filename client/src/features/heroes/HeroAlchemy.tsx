@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { BookOpen, Check, Dices, FlaskConical, FlaskRound, Leaf, Plus, Search, Timer, Trash2, TreeDeciduous, X, Map as MapIcon } from 'lucide-react'
+import { BookOpen, Check, Dices, FlaskConical, FlaskRound, Info, Leaf, Plus, Search, Timer, Trash2, TreeDeciduous, X, Map as MapIcon } from 'lucide-react'
 import { useDeferredValue, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -34,6 +34,8 @@ import {
 } from './alchemyRules'
 import { AddCharacterEntryDialog } from './CharacterEntryList'
 import { ItemUseDialog } from './ConsumeDialog'
+import { ElixirInfoDialog } from './ElixirInfoDialog'
+import { elixirForItem } from './elixirInfo'
 import type { Hero } from './heroApi'
 import { PlacementSelect } from './PlacementSelect'
 import { ProbeStepper } from './ProbeDialog'
@@ -81,6 +83,8 @@ export function HeroAlchemy({ hero }: { hero: Hero }) {
    const [analysing, setAnalysing] = useState<Elixir | null>(null)
    const [learning, setLearning] = useState<string | null>(null)
    const [preserving, setPreserving] = useState<EquipmentEntry | null>(null)
+   // What an elixir does (info dialog); `quality` marks the hero's own bottle
+   const [info, setInfo] = useState<{ elixir: Elixir; quality?: number } | null>(null)
    // The section lives in the URL (?tab=alchemy&section=recipes): reload, links and the back button keep it
    const [searchParams, setSearchParams] = useSearchParams()
    const requested = searchParams.get('section')
@@ -158,6 +162,7 @@ export function HeroAlchemy({ hero }: { hero: Hero }) {
             // Plants (Archiv der Kräuter): form, day and shelf life by the calendar (AdK S. 284–286)
             const shelf = entry.herb && shelfTables ? herbShelf(entry, bookRules?.shelfLife ?? false, shelfTables, today, language) : null
             const canPreserve = Boolean(entry.herb?.form === 'raw' && bookRules?.shelfLife && today !== null && shelf && !shelf.spoiled)
+            const elixirInfo = entry.herb ? null : elixirForItem(entry.item, entry.quality, brewable)
             return <li key={`${entry.item}-${entry.carriedOn}-${entry.quality ?? ''}-${entry.herb?.form ?? ''}-${entry.herb?.obtainedDay ?? ''}-${entry.herb?.keepsUntilDay ?? ''}`}
                className={shelf?.spoiled ? 'is-spoiled' : undefined}>
                {entry.herb ? <Leaf size={16} aria-hidden='true' /> : <FlaskRound size={16} aria-hidden='true' />}
@@ -168,6 +173,8 @@ export function HeroAlchemy({ hero }: { hero: Hero }) {
                   : <>
                      {canPreserve && <button className='quiet-button' type='button' onClick={() => setPreserving(entry)}
                         aria-label={`${t('Preserve', language)}: ${entry.item}`}><Timer size={15} aria-hidden='true' />{t('Preserve', language)}</button>}
+                     {elixirInfo && <button className='quiet-button' type='button' aria-haspopup='dialog' onClick={() => setInfo(elixirInfo)}
+                        aria-label={`${t('Effects', language)}: ${equipmentDisplayName(entry.item, language)}`}><Info size={15} aria-hidden='true' />{t('Effects', language)}</button>}
                      <button className='quiet-button' type='button' onClick={() => setConsume(entry)}>{t('Use', language)}</button>
                   </>}
             </li>
@@ -213,7 +220,11 @@ export function HeroAlchemy({ hero }: { hero: Hero }) {
                   const blocker = brewBlocker(known(elixir.name), lab, needed)
                   const ownedCount = ownedIngredients(stats.equipment, elixir.alchemy!.typicalIngredients ?? []).length
                   return <tr key={elixir.name} className={known(elixir.name) ? 'is-known' : undefined}>
-                     <td lang='de' className='alchemy-name'>{elixir.name}{elixir.sourceBook === 'AdK' && <small> AdK {t('S.', language)} {elixir.sourcePage}</small>}</td>
+                     <td className='alchemy-name'><span className='alchemy-name-cell'>
+                        <span lang='de'>{elixir.name}{elixir.sourceBook === 'AdK' && <small> AdK {t('S.', language)} {elixir.sourcePage}</small>}</span>
+                        <button className='icon-button' type='button' aria-haspopup='dialog' title={t('Effects', language)}
+                           aria-label={`${t('Effects', language)}: ${elixir.name}`} onClick={() => setInfo({ elixir })}><Info size={16} aria-hidden='true' /></button>
+                     </span></td>
                      <td data-label={t('Laboratory', language)}>{needed}{lab && <small> ({labModifier === null ? t('impossible', language) : labModifier > 0 ? `+${labModifier}` : labModifier})</small>}</td>
                      <td data-label={t('Brauschwierigkeit', language)}>{elixir.alchemy!.brewingDifficulty}</td>
                      <td data-label={t('Ingredients', language)}>{elixir.alchemy!.ingredientCostPerLevel} S / {t('level', language)}
@@ -253,6 +264,7 @@ export function HeroAlchemy({ hero }: { hero: Hero }) {
          renderResult={({ result, quality }) => result.success ? <p className='probe-asp-spent'><Check size={16} />
             {t(quality && quality >= 2 ? 'Identified: {name}, and its quality is known (S. 272).' : 'Identified: {name}; the quality stays unknown (needs QS 2).', language)
                .replace('{name}', analysing.name)}</p> : <p className='field-error'>{t('The analysis gives no result. The elixir is not used up.', language)}</p>} />}
+      {info && <ElixirInfoDialog elixir={info.elixir} quality={info.quality} recipes={herbReference?.recipes ?? []} onClose={() => setInfo(null)} />}
       {learning && <AddCharacterEntryDialog stats={stats} category='generalSpecialAbilities' catalogKey={learning} detail='' onClose={() => setLearning(null)} />}
    </div>
 }
@@ -330,7 +342,7 @@ function BrewDialog({ stats, elixir, lab, canSubstitute, onClose }: { stats: Sta
       ...(substitution ? [{ label: 'Äquivalenzlehre (AdK S. 297)', value: -substitution }] : []),
    ]
    async function rollFailure(botch: boolean) {
-      const [roll] = await throwColoredDice(20, ['#b7791f'])
+      const [roll] = await throwColoredDice(20, ['#b7791f'], { title: `${elixir.name} · ${t('Failed', language)}`, detail: botch ? 'W20 + 5' : undefined })
       const total = roll + (botch ? 5 : 0)
       setFailure({ total, text: brewFailureFor(total)[language] })
    }

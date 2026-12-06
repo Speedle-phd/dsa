@@ -58,9 +58,10 @@ export function CompanionAttackDialog({ fighter, attack, onLog, onAttack, blocke
       onAttack?.()
       setRolling(true)
       setDamage(null)
-      const [roll] = await throwColoredDice(20, [attackColor])
+      const label = { title: `${fighter.name} · ${attack.name} · AT`, detail: `≤ ${target}` }
+      const [roll] = await throwColoredDice(20, [attackColor], label)
       // source: DSA5 Regelwerk, S. 231–233 (Bestätigungswurf with the same modifiers)
-      const confirmation = needsConfirmation(roll) ? (await throwColoredDice(20, [attackColor]))[0] : undefined
+      const confirmation = needsConfirmation(roll) ? (await throwColoredDice(20, [attackColor], { ...label, confirmation: true }))[0] : undefined
       const next = evaluateCombatRoll(roll, target, confirmation)
       const rolled = { roll, confirmation, target, ...next }
       setResult(rolled)
@@ -74,7 +75,8 @@ export function CompanionAttackDialog({ fighter, attack, onLog, onAttack, blocke
    async function rollDamage(nextDice = dice, doubled = critical) {
       if (!nextDice) return
       setRolling(true)
-      const rolls = await throwColoredDice(nextDice.sides, Array.from({ length: nextDice.count }, () => damageColor))
+      const rolls = await throwColoredDice(nextDice.sides, Array.from({ length: nextDice.count }, () => damageColor),
+         { title: `${fighter.name} · ${attack.name}`, detail: `${formatDamage(nextDice)}${doubled ? ' ×2' : ''} ${t('TP', language)}` })
       // source: DSA5 Regelwerk, S. 231 (confirmed critical: TP doubled)
       const tp = hitPoints(rolls, nextDice, doubled)
       setDamage({ rolls, tp })

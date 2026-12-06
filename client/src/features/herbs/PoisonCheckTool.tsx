@@ -13,7 +13,8 @@ export function PoisonCheckTool({ level, resistance, full, weak }: { level: numb
    const [value, setValue] = useState(0)
    const [result, setResult] = useState<{ rolls: number[]; success: boolean; target: number } | null>(null)
    async function roll() {
-      const rolls = await throwColoredDice(20, ['#2f6f4f', '#2f6f4f', '#2f6f4f'])
+      const rolls = await throwColoredDice(20, ['#2f6f4f', '#2f6f4f', '#2f6f4f'], { title: t('Poison check against a target (RW S. 341)', language),
+         detail: t('Level {level}: three checks on {target}, FW {level}.', language).replaceAll('{level}', String(level)).replace('{target}', String(10 + level - value)) })
       const check = poisonCheck(level, value, rolls)
       if (check) setResult({ rolls, ...check })
    }

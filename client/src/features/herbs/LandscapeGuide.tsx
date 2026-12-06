@@ -79,7 +79,7 @@ function MushroomTable({ mushrooms }: { mushrooms: PoisonMushroom[] }) {
       <summary>{t('Everyday poisonous mushrooms (AdK S. 214)', language)}</summary>
       <p className='herb-note'>{t('Roll 2W6 for an effect, or pick effects for a mushroom: (poison level / 2) × 2W6.', language)}</p>
       <div className='probe-asp-actions'>
-         <button className='quiet-button' type='button' onClick={() => void throwColoredDice(6, ['#7c3aed', '#7c3aed']).then(([a, b]) => setRolled(a + b))}>
+         <button className='quiet-button' type='button' onClick={() => void throwColoredDice(6, ['#7c3aed', '#7c3aed'], { title: t('Everyday poisonous mushrooms (AdK S. 214)', language) }).then(([a, b]) => setRolled(a + b))}>
             <Dices size={16} aria-hidden='true' />{t('Roll 2W6', language)}</button>
          {hit && <p role='status'><strong>{rolled}</strong>: <span lang='de'>{hit.name}</span> – {hit.effect[language]}</p>}
       </div>

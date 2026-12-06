@@ -97,12 +97,13 @@ export function AllyDefensePanel({ encounter, partyId, ally, attack }: { encount
    const penalty = defense ? allyDefensePenalty(defense, local.defenses) : 0
    const target = defense ? defenseTarget(defense.value - fighter.pain, penalty, attack.critical) : 0
    const health = fighter.health
+   const fighterName = fighter.name
 
    // The player confirms the defense (user decision, Nov 2026); on a failure the attacker rolls the damage, the server applies TP − RS
    async function defend() {
       if (!defense) return
       setRolling(true)
-      const roll = await rollD20(defenseColor, target)
+      const roll = await rollD20(defenseColor, target, {}, { title: `${fighterName} · ${defense.label}` })
       setRolling(false)
       setShown(roll)
       useFightStore.getState().updateAlly(charId, local!.id, { defenses: local!.defenses + 1 })

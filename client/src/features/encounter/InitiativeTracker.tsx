@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { throwColoredDice } from '@/components/diceEngine'
 import { QuantityStepper } from '@/components/QuantityStepper'
-import { heroInitiative } from '@/features/heroes/fightHelpers'
+import { heroInitiative, iniDetail } from '@/features/heroes/fightHelpers'
 import { useFightStore } from '@/features/heroes/fightStore'
 import { getStatsForHero } from '@/features/heroes/statsApi'
 import { OnlineDot } from '@/features/parties/OnlineDot'
@@ -72,7 +72,7 @@ function OwnInitiative({ combatant, partyId }: { combatant: HeroCombatant; party
 
    async function roll() {
       if (!ini) return
-      const [die] = await throwColoredDice(6, ['#b7791f'])
+      const [die] = await throwColoredDice(6, ['#b7791f'], { title: `${combatant.name} · ${t('Initiative', language)}`, detail: iniDetail(ini) })
       send(ini.base + ini.modifier + die, ini.base)
       toast.success(`${t('INI', language)} ${ini.base + ini.modifier + die} (${ini.base}${ini.modifier ? ` ${ini.modifier > 0 ? '+' : ''}${ini.modifier}` : ''} + W6 ${die})`)
    }

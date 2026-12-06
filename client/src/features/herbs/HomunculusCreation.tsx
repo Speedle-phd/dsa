@@ -91,12 +91,12 @@ function CreationDialog({ stats, labModifier, onClose }: { stats: Stats; labModi
       onError: (error) => toast.error(getErrorMessage(error)),
    })
    async function rollDice() {
-      const blood = await throwColoredDice(6, Array.from({ length: portions.blood * 2 }, () => bloodColor))
-      const powerRolls = await throwColoredDice(6, Array.from({ length: portions.power * 2 }, () => powerColor))
+      const blood = await throwColoredDice(6, Array.from({ length: portions.blood * 2 }, () => bloodColor), { title: 'Alrauniger Homunculus', detail: t('Blood', language) })
+      const powerRolls = await throwColoredDice(6, Array.from({ length: portions.power * 2 }, () => powerColor), { title: 'Alrauniger Homunculus', detail: t('Power', language) })
       setDice({ blood, power: powerRolls })
    }
    async function rollFailure(botch: boolean) {
-      const [roll] = await throwColoredDice(20, ['#b7791f'])
+      const [roll] = await throwColoredDice(20, ['#b7791f'], { title: `Alrauniger Homunculus · ${t('Failed', language)}`, detail: botch ? 'W20 + 5' : undefined })
       setFailure(`1W20 = ${roll + (botch ? 5 : 0)}: ${brewFailureFor(roll + (botch ? 5 : 0))[language]}`)
    }
    const sources = [{ label: 'Brauschwierigkeit', value: homunculusRecipe.difficulty }, ...(labModifier ? [{ label: 'Laboratory', value: labModifier }] : [])]

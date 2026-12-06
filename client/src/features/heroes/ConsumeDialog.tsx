@@ -18,7 +18,7 @@ import { drugName } from '@/features/herbs/drugApi'
 import { TakeDrugDialog } from '@/features/herbs/TakeDrugDialog'
 import { PoisonCheckTool } from '@/features/herbs/PoisonCheckTool'
 import { diseasesKey } from '@/features/diseases/diseaseApi'
-import { parseDamage } from './combatRoll'
+import { formatDamage, parseDamage } from './combatRoll'
 import { rollDamage } from './fightHelpers'
 import type { EquipmentEntry, Stats } from './statsApi'
 
@@ -70,7 +70,7 @@ function ConsumeDialog({ stats, entry, index, onClose }: { stats: Stats; entry: 
 
    const mutation = useMutation({
       mutationFn: async () => {
-         const rolled = dice ? await rollDamage(dice, potionColor) : []
+         const rolled = dice ? await rollDamage(dice, potionColor, { title: t(name, language), detail: formatDamage(dice) }) : []
          if (dice) setRolls(rolled)
          return consumeItem(stats._id, { index, item: entry.item, rolls: rolled, ...(needsWeapon ? { weapon } : {}), cure, confirmWeaker })
       },

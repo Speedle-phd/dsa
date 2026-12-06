@@ -48,6 +48,8 @@ export type EquipmentEntry = {
    herb?: HerbItemState
    // Magic wood of a tradition artefact (Archiv der Kräuter S. 307–310)
    wood?: string
+   // Placement before it was thrown (carriedOn 'Thrown'); picking it up puts it back there
+   thrownFrom?: string
 }
 
 export type EquipmentPurchaseInput = {

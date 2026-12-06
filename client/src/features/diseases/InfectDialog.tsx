@@ -45,11 +45,12 @@ export function InfectDialog({ stats, reference, rules, initial, onClose }: {
       onError: (error) => toast.error(getErrorMessage(error)),
    })
    async function rollCheck() {
-      const rolls = await throwColoredDice(20, checkColors)
+      const rolls = await throwColoredDice(20, checkColors, disease && { title: `${disease.name} · ${t('Disease check', language)}`,
+         detail: `${t('Level', language)} ${disease.level} · ${resistanceLabel}` })
       mutation.mutate({ input: { mode: 'check', disease: key, rolls }, rolls })
    }
    async function rollCause(cause: number) {
-      const [roll] = await throwColoredDice(20, ['#9b2c2c'])
+      const [roll] = await throwColoredDice(20, ['#9b2c2c'], disease && { title: `${disease.name} · ${disease.causes[cause]?.text[language] ?? ''}` })
       mutation.mutate({ input: { mode: 'cause', disease: key, cause, roll }, rolls: [roll] })
    }
 

@@ -153,6 +153,7 @@ export interface IStatsDocument extends Document {
       quality?: number
       herb?: HerbItemState
       wood?: string
+      thrownFrom?: string
    }>
 
    // A hero without a party keeps its own book rules and in-game date (bookRules.ts); a party's win while it plays in one
@@ -491,6 +492,8 @@ const statsSchema = new Schema<IStatsDocument>(
                },
                // Magic wood of a tradition artefact (AdK S. 307–310)
                wood: { type: String, enum: woodKeys },
+               // Placement before it was thrown (carriedOn 'Thrown', S. 246): picking it up puts it back there
+               thrownFrom: { type: String },
             },
          ],
          required: true,

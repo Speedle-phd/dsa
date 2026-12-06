@@ -94,6 +94,7 @@ const equipmentSchema = z.object({
    quality: z.number().int().min(1).max(6).optional(),
    herb: herbItemSchema.optional(),
    wood: z.enum(woodKeys).optional(),
+   thrownFrom: z.string().trim().min(1).max(200).optional(),
 })
 const equipmentArraySchema = z.array(equipmentSchema)
 

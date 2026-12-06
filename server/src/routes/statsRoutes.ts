@@ -10,11 +10,12 @@ import {
 import { addCharacterEntrySchema, entryPreviewSchema, removeCharacterEntrySchema } from '@/validations/characterEntryValidation'
 import {
    addCombatAbility, adjustHealthController, getCombatReference, useAmmunitionController, setWeaponConditionController, repairWeaponController,
-   levelUpCombatTechnique, removeCombatAbility, updateCombatSettings,
+   levelUpCombatTechnique, removeCombatAbility, updateCombatSettings, throwItemController, settleGroundItemsController,
 } from '@/controllers/combatController'
 import {
    addCombatAbilitySchema, combatSettingsSchema,
    healthAdjustmentSchema, levelUpCombatTechniqueSchema, removeCombatAbilitySchema, useAmmunitionSchema, weaponConditionSchema, repairWeaponSchema,
+   throwItemSchema, groundItemsSchema,
 } from '@/validations/combatValidation'
 import {
    deleteStats,
@@ -155,6 +156,8 @@ router.put('/remove-combat-ability/:id', validateRequest(removeCombatAbilitySche
 router.put('/combat-settings/:id', validateRequest(combatSettingsSchema), updateCombatSettings)
 router.put('/adjust-health/:id', validateRequest(healthAdjustmentSchema), adjustHealthController)
 router.put('/use-ammunition/:id', validateRequest(useAmmunitionSchema), useAmmunitionController)
+router.put('/throw-item/:id', validateRequest(throwItemSchema), throwItemController)
+router.put('/ground-items/:id', validateRequest(groundItemsSchema), settleGroundItemsController)
 router.put('/weapon-condition/:id', validateRequest(weaponConditionSchema), setWeaponConditionController)
 router.put('/repair-weapon/:id', validateRequest(repairWeaponSchema), repairWeaponController)
 router.put(

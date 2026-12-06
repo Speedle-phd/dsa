@@ -173,7 +173,7 @@ function AllyCard({ heroId, ally, fighter, subtitle, healthPending = false, onHe
    async function rollDefense() {
       if (!defense) return
       setRolling(true)
-      const next = await rollD20(defenseColor, target)
+      const next = await rollD20(defenseColor, target, {}, { title: `${name} · ${defense.label}` })
       setRolling(false)
       setResult(next)
       updateAlly(heroId, ally.id, { defenses: ally.defenses + 1 })

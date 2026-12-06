@@ -30,7 +30,7 @@ import { DieIcon } from '@/components/DieIcon'
 import { throwColoredDice } from '@/components/diceEngine'
 import { HiddenRowsHint, RowVisibilityButton } from './HiddenRowControls'
 import { useHiddenRows } from './hiddenRows'
-import { heroInitiative } from './fightHelpers'
+import { heroInitiative, iniDetail } from './fightHelpers'
 
 const initialCombatSchema = z.object({
    modifiers: z.object({
@@ -252,7 +252,7 @@ export function HeroCombat({ hero }: { hero: Hero }) {
    const soulPowerTotal = soulPowerBonus.reduce((sum, source) => sum + source.value, 0)
    // source: DSA5 Regelwerk, S. 226 (INI = Basiswert + 1W6 ± modifiers, rolled once per fight)
    async function rollInitiative() {
-      const [roll] = await throwColoredDice(6, ['#b7791f'])
+      const [roll] = await throwColoredDice(6, ['#b7791f'], { title: `${hero.name} · ${t('Initiative', language)}`, detail: iniDetail({ base: initiative, modifier: iniModifier }) })
       startFight(hero._id, { base: initiative, modifier: iniModifier, roll })
    }
    const speciesBase = stats.combatModifiers.speedBase ?? speciesSpeed(hero.species)
@@ -470,7 +470,7 @@ export function HeroCombat({ hero }: { hero: Hero }) {
             <section className='overview-section'>
                <header className='section-heading'><Shield size={19} /><h2>{t('Status', language)}</h2><RuleSource pages='34–36' language={language} /></header>
                <StatusList stats={stats} save={(values) => settingsMutation.mutate(values)} pending={busy} language={language} />
-               <p className='combat-note'>{t('A status is on or off. Rule numbers apply automatically to checks and the fight panel; GM-only effects are reminders in the ⓘ.', language)}</p>
+               <p className='combat-note mt-4'>{t('A status is on or off. Rule numbers apply automatically to checks and the fight panel; GM-only effects are reminders in the ⓘ.', language)}</p>
                {stats.statuses.includes('Blutrausch') && <p className='combat-note'>{t('Removing Blutrausch adds 2 levels of Betäubung (S. 35).', language)}</p>}
                {/* source: DSA5 Regelwerk, S. 170, 173, 177 (condition levels only while the trigger is present) */}
                {stats.triggerOptions.length > 0 && <>

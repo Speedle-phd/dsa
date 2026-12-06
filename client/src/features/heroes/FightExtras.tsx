@@ -6,7 +6,7 @@ import { useLanguageStore } from '@/locales/languageStore'
 import { t } from '@/locales/translation'
 import { armorProtection } from './combatGear'
 import { useEncounterLink } from './encounterLink'
-import { botchDamage, hitPoints, type DamageDice } from './combatRoll'
+import { botchDamage, formatDamage, hitPoints, type DamageDice } from './combatRoll'
 import { useOptionalRules } from '@/features/books/bookApi'
 import { roundStarted, rollDamage, useSettings, useWeaponCondition } from './fightHelpers'
 import { useFightStore, type Fight, type Stance } from './fightStore'
@@ -155,14 +155,14 @@ export function PatzerResolver({ stats, heroId, fight, table, unarmed, dodge, we
 
    async function takeDefault() {
       setRolling(true)
-      const rolls = await rollDamage(botchDamage)
+      const rolls = await rollDamage(botchDamage, undefined, { title: t('Take 1W6+2 SP', language) })
       setRolling(false)
       setDone(true)
       applyDamage(hitPoints(rolls, botchDamage, false), 'Botch: {sp} SP to self (W6 {roll} + 2)', { sp: hitPoints(rolls, botchDamage, false), roll: rolls[0] })
    }
    async function rollTable() {
       setRolling(true)
-      const [a, b] = await throwColoredDice(6, [damageColor, damageColor])
+      const [a, b] = await throwColoredDice(6, [damageColor, damageColor], { title: t('Roll Patzer table (2W6)', language) })
       setRolling(false)
       const next = patzerResult(table, a + b, { unarmed, dodge })
       setEntry(next)
@@ -173,7 +173,7 @@ export function PatzerResolver({ stats, heroId, fight, table, unarmed, dodge, we
       // App choice: self-damage from the table is weapon TP, reduced by RS like any hit (S. 234). Unarmed: 1W6 TP.
       const dice = unarmed || !weaponDamage ? { count: 1, sides: 6, bonus: 0 } : weaponDamage
       setRolling(true)
-      const rolls = await rollDamage(dice)
+      const rolls = await rollDamage(dice, undefined, { title: t(double ? 'Roll damage ×2 to self' : 'Roll damage to self', language), detail: `${formatDamage(dice)} ${t('TP', language)}` })
       setRolling(false)
       const tp = hitPoints(rolls, dice, double)
       const rs = armorProtection(stats)
@@ -216,7 +216,7 @@ export function PatzerResolver({ stats, heroId, fight, table, unarmed, dodge, we
          {action.kind === 'ally' && <button className='quiet-button' type='button' disabled={rolling} onClick={() => void (async () => {
             const dice = weaponDamage ?? { count: 1, sides: 6, bonus: 0 }
             setRolling(true)
-            const rolls = await rollDamage(dice)
+            const rolls = await rollDamage(dice, undefined, { title: t('Roll damage for the GM', language), detail: `${formatDamage(dice)} ${t('TP', language)}` })
             setRolling(false)
             log(heroId, 'Patzer: stray hit for {tp} TP', { tp: hitPoints(rolls, dice, false) })
             finish()

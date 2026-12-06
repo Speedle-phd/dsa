@@ -5,11 +5,13 @@ import { throwColoredDice } from '@/components/diceEngine'
 import { heroSpeed } from '@/features/heroes/energy'
 import { EncounterLinkContext, type EncounterLink } from '@/features/heroes/encounterLink'
 import { FightPanel } from '@/features/heroes/FightPanel'
-import { heroInitiative } from '@/features/heroes/fightHelpers'
+import { heroInitiative, iniDetail } from '@/features/heroes/fightHelpers'
 import { useFightStore } from '@/features/heroes/fightStore'
 import { getHero } from '@/features/heroes/heroApi'
 import { getStatsForHero } from '@/features/heroes/statsApi'
 import { getErrorMessage } from '@/utils/errorHandling'
+import { useLanguageStore } from '@/locales/languageStore'
+import { t } from '@/locales/translation'
 import { boardDistance, isAdjacent } from './boardGeometry'
 import { encounterKey, partyOf, resolveDefense, rollRecord, spendAction, submitAttack, updateCombatant, type Encounter, type HeroCombatant } from './encounterApi'
 
@@ -19,6 +21,7 @@ export function HeroFightSection({ encounter, partyId, combatant, view }: {
    encounter: Encounter; partyId: string; combatant: HeroCombatant; view: 'attack' | 'defense' | 'extras' | 'passing'
 }) {
    const queryClient = useQueryClient()
+   const language = useLanguageStore((state) => state.language)
    const heroId = combatant.charId
    const stats = useQuery({ queryKey: ['stats', heroId], queryFn: () => getStatsForHero(heroId) })
    const hero = useQuery({ queryKey: ['heroes', heroId], queryFn: () => getHero(heroId) })
@@ -115,7 +118,7 @@ export function HeroFightSection({ encounter, partyId, combatant, view }: {
          return
       }
       const ini = heroInitiative(stats.data)
-      const [roll] = await throwColoredDice(6, ['#b7791f'])
+      const [roll] = await throwColoredDice(6, ['#b7791f'], { title: `${combatant.name} · ${t('Initiative', language)}`, detail: iniDetail(ini) })
       start(heroId, { base: ini.base, modifier: ini.modifier, roll })
       useFightStore.getState().update(heroId, { party: partyTag })
       mutation.mutate(() => updateCombatant(partyId, combatant.id, { initiative: ini.base + ini.modifier + roll, initiativeBase: ini.base }))

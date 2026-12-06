@@ -31,14 +31,17 @@ export const containerRules: Record<string, ContainerRule> = {
 // Always selectable; the old fixed placements stay valid for items that already use them.
 export const basePlacements = ['Equipped', 'Stash', 'Other'] as const
 export const legacyPlacements = ['Backpack', 'Belt', 'Pouch', 'Saddlebag']
+// Thrown items lie on the ground until picked up (server thrownItems.ts; S. 246): not carried, not in fights, never offered as a target
+export const groundPlacement = 'Thrown'
 const backpacks = ['Lederrucksack', 'Lederranzen', 'Kiepe', 'Umhängetasche']
 
 type Entry = { item: string; amount: number; carriedOn: string; weight?: number }
 
 const owned = (equipment: readonly Entry[], name: string) => equipment.filter((entry) => entry.item === name && entry.amount > 0)
 
-export function resolvePlacement(carriedOn: string, equipment: readonly Entry[], depth = 0): 'carried' | 'stash' | 'external' {
+export function resolvePlacement(carriedOn: string, equipment: readonly Entry[], depth = 0): 'carried' | 'stash' | 'external' | 'ground' {
    if (carriedOn === 'Stash') return 'stash'
+   if (carriedOn === groundPlacement) return 'ground'
    const rule = containerRules[carriedOn]
    if (!rule) return 'carried'
    if (rule.external) return 'external'

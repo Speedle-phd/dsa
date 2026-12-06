@@ -57,7 +57,7 @@ Load times (S. 245, 249): after the last load action the weapon is ready. 0 acti
 - Crossbow Schnellladen halves round half up (S. 17). User decision, Nov 2026.
 - App choice, not a user decision: reload values that are not a single number (Eisenwalder `2/10`) are tracked by hand.
 
-## Wurfwaffen and improvised throws (researched and decided Dec 2026, **not built yet**)
+## Wurfwaffen and improvised throws (researched and decided Dec 2026, built Dec 2026)
 
 Rulebook facts (checked in the PDF, Dec 2026):
 - Kampftechnik Wurfwaffen: FF, StF B; "Neben Steinen fallen vor allem alle Arten von Speeren, Wurfdolchen und -beilen unter diese Kampftechnik" (S. 245).
@@ -74,4 +74,9 @@ User decisions (grilling, Dec 2026):
 5. Only **equipped** items can be thrown (as all fight equipment); stones too.
 6. **Party fights**: same flow; the player enters the GM's values; no board markers for items on the ground (version 1).
 
-Today (before the build): thrown weapons are not consumed and stay in the hand (`server/src/utils/ammunition.ts`).
+Implementation (Dec 2026):
+- Placement `Thrown` (`groundPlacement` in `server/src/utils/containers.ts` and `client/src/features/heroes/containers.ts`, kept in sync): `resolvePlacement` returns `ground`, so the item weighs nothing, is not carried ammunition and is not a fight option. The entry keeps `thrownFrom` (its placement before the throw).
+- Server rules `server/src/utils/thrownItems.ts` (+ test): `throwItem` (only `Equipped`; app choice: no containers, no armor; a larger stack shrinks in place and the piece joins a ground pile at the end, the last piece moves in place, so the fight panel's index-based weapon keys stay valid), `settleGroundItems` (`pickUp` back to `thrownFrom`, else Sonstiges when that container is gone, merged into an identical stack; `lost` removes it). Endpoints `PUT /api/stats/throw-item/:id { index, item }` and `PUT /api/stats/ground-items/:id { items: [{ index, item, action }] }`, owner only, Belastung recomputed.
+- Fight panel: every throw with a Wurfwaffe calls `throw-item` before the roll (like ammunition). The card of the last piece stays open (snapshot in `FightPanel`) with "Nothing left to throw: it lies on the ground." The chip "Improvised throw" opens `ImprovisedThrowSetup.tsx`: item (`improvisedThrowItems` in `client/src/features/heroes/thrownItems.ts`), TP, range, GM modifier (a source without page), suggestion "Like a Stein" from the catalog (S. 372); the attack card notes "GM decision, no book values" and the AdK (i) rule. Values in `fight.improvised`.
+- `GroundItems.tsx`: inventory group "On the ground (thrown)" (Pick up, Lost with a second click), the solo End-fight box and, for party fights, the player's "No fight is running" state on the fight page (Pick everything up, per item Pick up / Leave it / Lost). Identical piles show as one row.
+- Book Wurfwaffen keep their Ladezeit 1 ("Load"/"Already loaded" before each throw), as before.

@@ -123,7 +123,7 @@ export function LiturgyProbeDialog({ stats, liturgy, value, onClose }: { stats: 
          {isBotch && <section className='probe-asp' aria-label={t('Liturgy botch table', language)}>
             <p className='probe-spell-hint'>{t('Optional rule: your group may play without botches on liturgies (S. 311).', language)}</p>
             {botch !== null ? <><p className='probe-fate-balance'><Dices size={16} />2W6 = {botch}</p><p lang='de'>{liturgyBotchTable[botch][language]}</p></>
-               : <button className='quiet-button' type='button' onClick={() => void throwColoredDice(6, botchColors).then(([a, b]) => setBotch(a + b))}>
+               : <button className='quiet-button' type='button' onClick={() => void throwColoredDice(6, botchColors, { title: t('Roll the liturgy botch table (2W6)', language) }).then(([a, b]) => setBotch(a + b))}>
                   <Dices size={16} />{t('Roll the liturgy botch table (2W6)', language)}</button>}
          </section>}
       </>

@@ -53,6 +53,8 @@ export const pairs: Array<{ fg: string; bg: string; min: number; note: string }>
    { fg: '--accent-800', bg: '--accent-100', min: 4.5, note: 'gold badges' },
    { fg: '--primary-50', bg: '--primary-700', min: 4.5, note: 'filled primary button' },
    { fg: '--background-50', bg: '--primary-700', min: 4.5, note: 'text on filled surfaces' },
+   { fg: '--primary-100', bg: '--primary-700', min: 4.5, note: 'secondary text and icons on an active status pill' },
+   { fg: '--primary-50', bg: '--primary-800', min: 4.5, note: 'active status pill on hover' },
    ...['--danger', '--success', '--warning'].flatMap((fg) => ['--background-50', '--background-100'].map((bg) => ({ fg, bg, min: 4.5, note: 'status text' }))),
    { fg: '--primary-500', bg: '--background-50', min: 3, note: 'focus ring and outlines' },
    { fg: '--accent-500', bg: '--background-50', min: 3, note: 'summary marker (sword icon)' },

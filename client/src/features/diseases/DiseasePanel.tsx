@@ -3,6 +3,7 @@ import { CalendarClock, Dices, HeartPulse, Plus, Sparkles, Thermometer } from 'l
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { throwColoredDice } from '@/components/diceEngine'
+import type { RollLabel } from '@/components/manualRolls'
 import { Tooltip } from '@/components/Tooltip'
 import { formatAventurianDate } from '@/features/books/aventurianCalendar'
 import { useBookContext } from '@/features/books/bookApi'
@@ -46,11 +47,15 @@ export function DiseasePanel({ stats }: { stats: Stats }) {
    })
    const busy = mutation.isPending
    const run = (record: DiseaseRecord, input: DiseaseActionInput | 'remove') => mutation.mutate({ record, input })
-   async function rollCheck(record: DiseaseRecord, input: (rolls: number[]) => DiseaseActionInput) {
-      run(record, input(await throwColoredDice(20, checkColors)))
+   // Own dice (Settings → Dice): what the prompt shows for the disease check (S. 343) and the damage dice
+   const checkLabel = (disease: DiseaseInfo) => ({ title: `${disease.name} · ${t('Disease check', language)}`,
+      detail: `${t('Level', language)} ${disease.level} · ${disease.resistance === 'lower' ? t('lower of SK/ZK', language) : disease.resistance}` })
+   async function rollCheck(record: DiseaseRecord, input: (rolls: number[]) => DiseaseActionInput, label: RollLabel) {
+      run(record, input(await throwColoredDice(20, checkColors, label)))
    }
-   async function rollDamage(record: DiseaseRecord, action: 'day' | 'hour', dice: ReturnType<typeof diceToThrow>) {
-      const rolls = dice ? await throwColoredDice(dice.sides, Array.from({ length: dice.count }, () => damageColor)) : []
+   async function rollDamage(record: DiseaseRecord, action: 'day' | 'hour', dice: ReturnType<typeof diceToThrow>, disease: DiseaseInfo) {
+      const rolls = dice ? await throwColoredDice(dice.sides, Array.from({ length: dice.count }, () => damageColor),
+         { title: disease.name, detail: `${dice.count}W${dice.sides} SP` }) : []
       run(record, { action, rolls })
    }
 
@@ -70,12 +75,12 @@ export function DiseasePanel({ stats }: { stats: Stats }) {
             const disease = reference.data?.diseases.find((entry) => entry.key === record.disease)
             if (!disease) return null
             return <DiseaseCard key={record._id} record={record} disease={disease} today={today} busy={busy}
-               onCheck={() => void rollCheck(record, (rolls) => ({ action: 'check', rolls }))}
+               onCheck={() => void rollCheck(record, (rolls) => ({ action: 'check', rolls }), checkLabel(disease))}
                onCourse={(course) => run(record, { action: 'course', course })}
                onOutbreak={() => run(record, { action: 'outbreak' })}
-               onDay={() => void rollDamage(record, 'day', diceToThrow(record.nextDice))}
-               onHour={(dice) => void rollDamage(record, 'hour', dice)}
-               onTreat={(cure, roll) => roll ? void rollCheck(record, (rolls) => ({ action: 'treat', cure, rolls })) : run(record, { action: 'treat', cure })}
+               onDay={() => void rollDamage(record, 'day', diceToThrow(record.nextDice), disease)}
+               onHour={(dice) => void rollDamage(record, 'hour', dice, disease)}
+               onTreat={(cure, roll) => roll ? void rollCheck(record, (rolls) => ({ action: 'treat', cure, rolls }), checkLabel(disease)) : run(record, { action: 'treat', cure })}
                onRemove={() => run(record, 'remove')} />
          })}</ul>}
       {today === null && list.some((record) => record.brokeOut) && <p className='combat-note'>{t('No in-game date is set: each “day” click counts as one day of the disease.', language)}</p>}

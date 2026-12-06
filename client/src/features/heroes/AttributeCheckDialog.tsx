@@ -51,7 +51,7 @@ export function AttributeCheckDialog({ stats, attribute, extraSources = [], rend
       setRolling(true)
       setFateUsed(null)
       setPrevious(null)
-      setResult(await rollD20(dieColor, target))
+      setResult(await rollD20(dieColor, target, {}, { title: `${name} (${abbreviation})` }))
       setRolling(false)
    }
 
@@ -64,7 +64,7 @@ export function AttributeCheckDialog({ stats, attribute, extraSources = [], rend
       }
       setPrevious(result.roll)
       setRolling(true)
-      setResult(await rollD20(dieColor, result.target))
+      setResult(await rollD20(dieColor, result.target, {}, { title: `${name} (${abbreviation})` }))
       setRolling(false)
    }
 

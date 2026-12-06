@@ -118,7 +118,7 @@ export function ConfirmationReroll({ check, result, color, rules, onReroll }: {
    if (!aptitude || result.confirmation === undefined) return null
    async function reroll() {
       setBusy(true)
-      onReroll(await rerollConfirmation(result, color, rules))
+      onReroll(await rerollConfirmation(result, color, rules, { title: t('Roll the confirmation again', language) }))
       setBusy(false)
    }
    return <div className='fate-actions'>

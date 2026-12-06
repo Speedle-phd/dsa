@@ -1,6 +1,7 @@
 import type DiceBox from '@3d-dice/dice-box'
 import type { DiceNotation } from '@3d-dice/dice-box'
-import { quickRolls } from './diceSettings'
+import { diceMode, quickRolls } from './diceSettings'
+import { requestManualRoll, type RollLabel } from './manualRolls'
 
 const hiddenCanvasClass = 'dice-box-canvas--hide'
 const visibleAfterRollMs = 2500
@@ -78,6 +79,8 @@ export async function throwDice(notation: DiceNotation[]): Promise<RolledDie[]> 
 const randomDie = (sides: number) => (crypto.getRandomValues(new Uint32Array(1))[0] % sides) + 1
 
 // One die per colour; falls back to random numbers when the 3D dice cannot load.
+// Own dice (manual mode): the player enters each result, any number of sides; "Let the app roll" rolls at random.
+// `label` says in the prompt what the roll is for.
 // The 3D dice exist as W4, W6, W8, W10, W12, W20 and W100. A W2 or W3 is thrown as a W6 and halved or thirded
 // (W3: 1–2 → 1, 3–4 → 2, 5–6 → 3), so these rolls are visible too.
 const physicalDice = new Set([4, 6, 8, 10, 12, 20, 100])
@@ -87,7 +90,9 @@ export function physicalDie(sides: number) {
    return null
 }
 
-export async function throwColoredDice(sides: number, colors: readonly string[]) {
+export async function throwColoredDice(sides: number, colors: readonly string[], label?: RollLabel) {
+   if (!colors.length) return []
+   if (diceMode() === 'manual') return (await requestManualRoll(sides, colors, label)) ?? colors.map(() => randomDie(sides))
    const die = physicalDie(sides)
    if (!die) return colors.map(() => randomDie(sides))
    try {
@@ -101,4 +106,4 @@ export async function throwColoredDice(sides: number, colors: readonly string[])
    }
 }
 
-export const throwD20s = (colors: readonly string[]) => throwColoredDice(20, colors)
+export const throwD20s = (colors: readonly string[], label?: RollLabel) => throwColoredDice(20, colors, label)

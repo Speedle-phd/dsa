@@ -221,7 +221,7 @@ export function SpellProbeDialog({ stats, spell, reference, value, extraSources:
                {entry.action === 'stupor' && <button className='quiet-button' type='button' disabled={settings.isPending}
                   onClick={() => settings.mutate({ conditions: { ...stats.combatConditions, Betäubung: Math.min(4, (stats.combatConditions.Betäubung ?? 0) + 1) } })}>
                   {t('Betäubung +1', language)}</button>}
-            </> : <button className='quiet-button' type='button' onClick={() => void throwColoredDice(6, patzerColors).then(([a, b]) => setPatzer(a + b))}>
+            </> : <button className='quiet-button' type='button' onClick={() => void throwColoredDice(6, patzerColors, { title: t('Roll the spell botch table (2W6)', language) }).then(([a, b]) => setPatzer(a + b))}>
                <Dices size={16} />{t('Roll the spell botch table (2W6)', language)}
             </button>}
          </section>}

@@ -7,6 +7,7 @@ import {
    ArrowUpAZ,
    Backpack,
    Coins,
+   FlaskConical,
    HandCoins,
    HandPlatter,
    Info,
@@ -23,6 +24,8 @@ import type { Hero } from './heroApi'
 import { carriedEquipmentWeight } from './equipmentOptions'
 import { releaseContents } from './containers'
 import { PickUpDialog } from './PickUpDialog'
+import { GroundItems } from './GroundItems'
+import { isOnGround } from './thrownItems'
 import { ArtifactsSection } from './ArtifactsSection'
 import { PlacementSelect } from './PlacementSelect'
 import { useLanguageStore } from '@/locales/languageStore'
@@ -36,6 +39,10 @@ import { UseItemDialog } from './UseItemDialog'
 import { isUsedUpItem } from '@/utils/storeConsumables'
 import { useHerbReference } from '@/features/herbs/herbApi'
 import { adkStoreCategory, adkStoreItems } from '@/features/herbs/herbStore'
+import { adkElixirItems } from '@/features/herbs/recipeRules'
+import type { AventurianStoreItem } from '@/utils/aventurian_store'
+import { ElixirInfoDialog } from './ElixirInfoDialog'
+import { elixirForItem } from './elixirInfo'
 import {
    adjustPurseForHero,
    getStatsForHero,
@@ -103,6 +110,7 @@ export default function HeroEquipment({ hero }: { hero: Hero }) {
    const [dropTarget, setDropTarget] = useState<EquipmentEntry | null>(null)
    const [consumeTarget, setConsumeTarget] = useState<EquipmentEntry | null>(null)
    const [useTarget, setUseTarget] = useState<EquipmentEntry | null>(null)
+   const [elixirInfo, setElixirInfo] = useState<{ elixir: AventurianStoreItem; quality?: number } | null>(null)
    const [dropAmount, setDropAmount] = useState(1)
    const [isPickUpOpen, setIsPickUpOpen] = useState(false)
    const [purseMode, setPurseMode] = useState<'receive' | 'lose' | null>(null)
@@ -117,10 +125,13 @@ export default function HeroEquipment({ hero }: { hero: Hero }) {
       [statsQuery.data?.equipment],
    )
    // Archiv der Kräuter plants are not in the client store catalog; their store items come from the herb reference
-   const herbReference = useHerbReference(equipment.some((entry) => entry.herb || entry.category === adkStoreCategory)).data
+   const herbReference = useHerbReference(equipment.some((entry) => entry.herb || entry.category === adkStoreCategory || entry.category === 'Alchimica')).data
    const herbStoreItems = useMemo(() => herbReference ? adkStoreItems(herbReference.herbs) : [], [herbReference])
+   // Elixirs (store or brewed, core and Archiv der Kräuter) get an effects dialog
+   const elixirs = useMemo(() => [...(aventurianStore.Alchimica ?? []), ...(herbReference ? adkElixirItems(herbReference.recipes) : [])], [herbReference])
+   // Items on the ground (thrown) have their own group above the table
    const sortedEquipment = useMemo(
-      () => sortEquipment(equipment, sortKey, sortDirection),
+      () => sortEquipment(equipment.filter((entry) => !isOnGround(entry)), sortKey, sortDirection),
       [equipment, sortDirection, sortKey],
    )
    const totalWeight = carriedEquipmentWeight(equipment)
@@ -400,6 +411,7 @@ export default function HeroEquipment({ hero }: { hero: Hero }) {
                onAdd={pickUp} onClose={() => setIsPickUpOpen(false)} />
          )}
 
+         {statsQuery.data && <GroundItems stats={statsQuery.data} mode='inventory' />}
          <p className='combat-note'>{t('Set armor to Equipped to wear it. The previously worn armor is taken off and moved to Other.', language)}</p>
          <div className='equipment-table-wrap'>
             <table className='equipment-table'>
@@ -478,6 +490,19 @@ export default function HeroEquipment({ hero }: { hero: Hero }) {
                         <td>{entry.amount}</td>
                         <td>
                            <div className='equipment-row-actions'>
+                              {(() => {
+                                 const info = entry.category === 'Alchimica' ? elixirForItem(entry.item, entry.quality, elixirs) : null
+                                 return info && <button
+                                    className='icon-button'
+                                    type='button'
+                                    aria-haspopup='dialog'
+                                    title={t('Effects', language)}
+                                    aria-label={`${t('Effects', language)}: ${equipmentDisplayName(entry.item, language)}`}
+                                    onClick={() => setElixirInfo(info)}
+                                 >
+                                    <FlaskConical size={15} />
+                                 </button>
+                              })()}
                               {statsQuery.data && <WeaponRepairButton stats={statsQuery.data} entry={entry} index={equipment.indexOf(entry)} />}
                               {/* Only consumables can be used up: effect items open their dialog, the others ask how many */}
                               {(isConsumableItem(entry.item, entry.herb, entry.category) || isUsedUpItem(entry.item)) && <button
@@ -525,6 +550,10 @@ export default function HeroEquipment({ hero }: { hero: Hero }) {
          {useTarget && (
             <UseItemDialog entry={useTarget} pending={saveEquipmentMutation.isPending}
                onConfirm={(amount) => consumeItem(useTarget, amount)} onClose={() => setUseTarget(null)} />
+         )}
+         {elixirInfo && (
+            <ElixirInfoDialog elixir={elixirInfo.elixir} quality={elixirInfo.quality} recipes={herbReference?.recipes ?? []}
+               onClose={() => setElixirInfo(null)} />
          )}
          {dropTarget && (
             <div className='modal-backdrop'>

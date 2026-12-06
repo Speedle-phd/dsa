@@ -1,4 +1,6 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { GroundItems } from '@/features/heroes/GroundItems'
+import { getStatsForHero } from '@/features/heroes/statsApi'
 import { ArrowLeft, Swords } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -50,7 +52,8 @@ export function FightPage() {
          </div>
          {(query.isPending || party.isPending) && <div className='state-panel'>{t('Loading the fight...', language)}</div>}
          {(query.isError || party.isError) && <div className='state-panel'>{t('This fight is not available.', language)}</div>}
-         {query.isSuccess && !encounter && <NoFight partyId={partyId} isGm={isGm} />}
+         {query.isSuccess && !encounter && <NoFight partyId={partyId} isGm={isGm}
+            ownCharId={party.data?.members.find((member) => member.isSelf && member.state === 'accepted')?.charId ?? null} />}
          {encounter && <div className='fight-layout'>
             <section className='fight-board-section' aria-label={t('Battle board', language)}>
                <BattleBoard encounter={encounter} partyId={partyId} selectedId={selectedId} onSelect={setSelectedId} moveRange={moveRange}
@@ -71,7 +74,13 @@ export function FightPage() {
    </main>
 }
 
-function NoFight({ partyId, isGm }: { partyId: string; isGm: boolean }) {
+// After a party fight the player decides about the own hero's thrown items here, as at the end of a solo fight
+function OwnGroundItems({ charId }: { charId: string }) {
+   const stats = useQuery({ queryKey: ['stats', charId], queryFn: () => getStatsForHero(charId) })
+   return stats.data ? <GroundItems stats={stats.data} mode='fightEnd' /> : null
+}
+
+function NoFight({ partyId, isGm, ownCharId }: { partyId: string; isGm: boolean; ownCharId: string | null }) {
    const language = useLanguageStore((state) => state.language)
    const queryClient = useQueryClient()
    const start = useMutation({
@@ -84,5 +93,6 @@ function NoFight({ partyId, isGm }: { partyId: string; isGm: boolean }) {
       {isGm && <button className='primary-button' type='button' disabled={start.isPending} onClick={() => start.mutate()}>
          <Swords size={16} aria-hidden='true' />{t('Start fight', language)}</button>}
       {isGm && <PreparedFights partyId={partyId} />}
+      {!isGm && ownCharId && <OwnGroundItems charId={ownCharId} />}
    </div>
 }

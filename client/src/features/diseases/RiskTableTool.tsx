@@ -20,7 +20,7 @@ export function RiskTableTool({ tables, onDisease }: { tables: RiskTable[]; onDi
       if (!table) return
       setRolling(true)
       try {
-         const [first, second] = await throwColoredDice(20, ['#2f6f4f', '#7b3f6e'])
+         const [first, second] = await throwColoredDice(20, ['#2f6f4f', '#7b3f6e'], { title: t('Side effects of a plant (2 × 1W20)', language), detail: t(routeLabels[route], language) })
          setResult({ rolls: [first, second], rows: [riskRow(table.first, first), riskRow(table.second, second)] })
       } finally {
          setRolling(false)

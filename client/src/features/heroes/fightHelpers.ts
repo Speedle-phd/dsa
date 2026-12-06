@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { throwColoredDice } from '@/components/diceEngine'
+import type { RollLabel } from '@/components/manualRolls'
 import { getErrorMessage } from '@/utils/errorHandling'
 import { summonsKey, updateSummon } from './bestiaryApi'
 import { setWeaponCondition, updateCombatSettings } from './combatApi'
@@ -22,11 +23,14 @@ export function heroInitiative(stats: Pick<Stats, 'courage' | 'dexterity' | 'com
    }
 }
 
-// W3 dice are read from a W6: 1–2 → 1, 3–4 → 2, 5–6 → 3 (S. 16).
-export async function rollDamage(dice: DamageDice, color = damageColor) {
-   const rolls = await throwColoredDice(dice.sides === 3 ? 6 : dice.sides, Array.from({ length: dice.count }, () => color))
-   return dice.sides === 3 ? rolls.map((roll) => Math.ceil(roll / 2)) : rolls
+// The engine throws a W3 as a W6 (1–2 → 1, 3–4 → 2, 5–6 → 3, S. 16); with own dice the player enters the W3 itself.
+export async function rollDamage(dice: DamageDice, color = damageColor, label?: RollLabel) {
+   return throwColoredDice(dice.sides, Array.from({ length: dice.count }, () => color), label)
 }
+
+// What an INI roll adds up to, for the own-dice prompt (S. 226)
+export const iniDetail = ({ base, modifier }: { base: number; modifier: number }) =>
+   `${base}${modifier ? ` ${modifier > 0 ? '+' : '−'} ${Math.abs(modifier)}` : ''} + W6`
 
 export function useSettings(stats: Stats) {
    const queryClient = useQueryClient()
@@ -58,7 +62,7 @@ export function useWeaponCondition(stats: Stats) {
 export async function joinFightAs(heroId: string, source: AllySource, name: string, base: number, speed: number | null = null) {
    const fight = useFightStore.getState().fights[heroId]
    if (!fight) return
-   const [roll] = await throwColoredDice(6, ['#2f855a'])
+   const [roll] = await throwColoredDice(6, ['#2f855a'], { title: name, detail: iniDetail({ base, modifier: 0 }) })
    const ally = { id: `${source.kind}-${Date.now()}`, source, initiative: { base, roll }, joinedRound: fight.round, defenses: 0, name, speed,
       ...(source.kind === 'radau' ? { paidRound: fight.round } : {}) }
    const { update, log } = useFightStore.getState()

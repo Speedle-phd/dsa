@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware'
 import { defaultRanged, defaultSituation, type RangedSituation, type Situation } from './combatSituation'
 import { actionUse, spendAction, type ActionCost, type ActionUse, type Casting } from './fightActions'
 import type { FightAlly } from './fightAllies'
+import type { ImprovisedThrow } from './thrownItems'
 
 export type FightLogEntry = { id: number; round: number; key: string; values: Record<string, string | number> }
 export type WeaponState = 'destroyed' | 'broken' | 'damaged' | 'lost' | 'stuck' | 'jammed'
@@ -54,6 +55,8 @@ export type Fight = {
    panelSynced?: string
    // A party-fight hit raised the Schmerz: Blutrausch is offered (S. 171), never set automatically
    rageOffer?: string | null
+   // The item and GM values of an improvised throw (thrownItems.ts)
+   improvised?: ImprovisedThrow | null
 }
 
 type FightStore = {

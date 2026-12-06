@@ -171,7 +171,7 @@ function SummonResult({ stats, creature, reference, state }: {
          </li>)}</ul>
          <div className='probe-fate-actions'>
             <button className='quiet-button' type='button' disabled={failureRoll !== null}
-               onClick={() => void throwD20s(['#7f1d1d']).then(([roll]) => setFailureRoll(roll + (botch ? 15 : 0)))}>
+               onClick={() => void throwD20s(['#7f1d1d'], { title: t('Failed demon summoning', language), detail: botch ? 'W20 + 15' : undefined }).then(([roll]) => setFailureRoll(roll + (botch ? 15 : 0)))}>
                <Dices size={16} />{t('Roll W20 for the GM', language)}</button>
             {failureRoll !== null && <small>{t('Result', language)}: {failureRoll}</small>}
          </div>
