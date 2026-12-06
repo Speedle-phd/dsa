@@ -22,12 +22,14 @@ import { combatStoreItems, damageBonus } from './combatGear'
 import { FightPanel } from './FightPanel'
 import { passiveParryBonus } from './combatSituation'
 import { ConditionBadge } from './WeaponRepair'
-import { conditionTooltip, statusInfo, statusTooltip } from './conditionInfo'
+import { ConditionList, StatusList } from './ConditionControls'
 import { useFightStore } from './fightStore'
 import { soulPowerSources, useActiveEffects } from './activeEffectsApi'
 import { speciesSpeed, speedBaseBreakdown, speedBaseValue } from './energy'
 import { DieIcon } from '@/components/DieIcon'
 import { throwColoredDice } from '@/components/diceEngine'
+import { HiddenRowsHint, RowVisibilityButton } from './HiddenRowControls'
+import { useHiddenRows } from './hiddenRows'
 import { heroInitiative } from './fightHelpers'
 
 const initialCombatSchema = z.object({
@@ -72,9 +74,18 @@ function AbilityHint({ ability, language }: {
    )
 }
 
+// "2 → 1 (Belastungsgewöhnung I, S. 246) + 1 without Unterkleidung (S. 374) = " before the total; empty when nothing changes the table BE
+function armorBreakdown(parts: Stats['checkModifiers']['armorParts'], language: 'de' | 'en') {
+   if (!parts.familiarity && !parts.missingPadding) return ''
+   const shift = parts.familiarity ? ` → ${parts.shifted} (${t('Belastungsgewöhnung', language)} ${parts.familiarity === 2 ? 'II' : 'I'}, ${t('S.', language)} 246)` : ''
+   const padding = parts.missingPadding ? ` + 1 ${t('without Unterkleidung', language)} (${t('S.', language)} 374)` : ''
+   return `${parts.table}${shift}${padding} = `
+}
+
 function SheetTable({ columns, rows, empty, language }: {
    columns: string[]
-   rows: Array<{ key: string; cells: ReactNode[] }>
+   // className: e.g. a folded-away row (is-hidden-row) or one being folded away (is-leaving)
+   rows: Array<{ key: string; cells: ReactNode[]; className?: string }>
    empty: string
    language: 'de' | 'en'
 }) {
@@ -84,7 +95,7 @@ function SheetTable({ columns, rows, empty, language }: {
       <table className='talent-table combat-table' lang={language}>
          <thead><tr>{columns.map((column) => <th key={column} scope='col'>{t(column, language)}</th>)}</tr></thead>
          <tbody>{rows.map((row) => (
-            <tr key={row.key}>{row.cells.map((cell, index) => (
+            <tr key={row.key} className={row.className}>{row.cells.map((cell, index) => (
                <td key={columns[index]} data-label={t(columns[index], language)}>
                   {['Weapon', 'Combat technique', 'Armor', 'Shield', 'Condition', 'Ammunition'].includes(columns[index]) && typeof cell === 'string'
                      ? t(cell, language) : cell}
@@ -165,6 +176,8 @@ export function HeroCombat({ hero }: { hero: Hero }) {
    const abilityMode = spendAP ? 'purchase' : 'record'
    const [abilityKey, setAbilityKey] = useState('')
    const [removingAbility, setRemovingAbility] = useState<string | null>(null)
+   const hiddenTechniques = useHiddenRows(hero, 'techniques')
+   const [showingHiddenTechniques, setShowingHiddenTechniques] = useState(false)
    const fight = useFightStore((state) => state.fights[hero._id])
    const startFight = useFightStore((state) => state.start)
 
@@ -313,16 +326,20 @@ export function HeroCombat({ hero }: { hero: Hero }) {
             <header className='section-heading'><Swords size={19} /><div><h2>{t('Combat techniques', language)}</h2><p>{availableAP} {t('AP available', language)}</p></div><RuleSource pages='39, 50–51, 234–236' language={language} /></header>
             <SheetTable columns={['Combat technique', 'Leading attribute', 'StF', 'KtW', 'AT / FK', 'PA']}
                language={language} empty='Nothing recorded yet.'
-               rows={reference.techniques.map((technique) => {
+               rows={reference.techniques.filter((technique) => !hiddenTechniques.isHidden(technique.key) || showingHiddenTechniques).map((technique) => {
                   const value = stats.combatTechniques.find((entry) => entry.key === technique.key)?.value ?? 6
                   const calculated = stats.combatValues.find((entry) => entry.key === technique.key)
                   // source: DSA5 Regelwerk, S. 39, 166 (Leiteigenschaft + 2, Herausragende Kampftechnik; derived on the server)
                   const maximum = stats.skillMaxima.combatTechniques[technique.key] ?? 25
                   const cost = nextStepCost(value, technique.stfClass)
+                  const hidden = hiddenTechniques.isHidden(technique.key)
                   return {
                      key: technique.key,
+                     className: `${hidden ? 'is-hidden-row' : ''}${hiddenTechniques.isLeaving(technique.key) ? ' is-leaving' : ''}`.trim() || undefined,
                      cells: [
-                        technique.key, technique.attributes.map((key) => getAttributeAbbreviation(key, language)).join('/'), technique.stfClass.toUpperCase(),
+                        <span className='combat-technique-name'>{t(technique.key, language)}
+                           <RowVisibilityButton hidden={hidden} label={t(technique.key, language)} onToggle={() => hiddenTechniques.toggle(technique.key)} language={language} /></span>,
+                        technique.attributes.map((key) => getAttributeAbbreviation(key, language)).join('/'), technique.stfClass.toUpperCase(),
                         <div className='combat-technique-value'>
                            <strong>{value}</strong>
                            <AdvancementValue label={t(technique.key, language)} value={value} minimum={6}
@@ -336,6 +353,8 @@ export function HeroCombat({ hero }: { hero: Hero }) {
                      ],
                   }
                })} />
+            <HiddenRowsHint count={hiddenTechniques.hiddenCount(reference.techniques.map((technique) => technique.key))}
+               open={showingHiddenTechniques} language={language} onToggle={() => setShowingHiddenTechniques((open) => !open)} />
          </section>
 
          <section className='overview-section'>
@@ -427,7 +446,7 @@ export function HeroCombat({ hero }: { hero: Hero }) {
                   rows={armor.map(({ entry, item, key }) => ({ key, cells: [<>{entry.item} <ConditionBadge condition={entry.condition} /></>, item.armor!.protection, item.armor!.burden,
                      `GS −${item.armor!.movementPenalty ?? 0}, INI −${item.armor!.initiativePenalty ?? 0}`, `${entry.weight} s`] }))} />
                <p className='combat-note'>{t('Worn armor', language)}: {stats.checkModifiers.armor ? t(stats.checkModifiers.armor, language) : t('None', language)}
-                  {` · BE ${stats.checkModifiers.armorBurden}`}</p>
+                  {stats.checkModifiers.armor && <> · BE {armorBreakdown(stats.checkModifiers.armorParts, language)}{stats.checkModifiers.armorBurden}</>}</p>
             </section>
             <section className='overview-section'>
                <header className='section-heading'><Shield size={19} /><h2>{t('Shields / parrying weapons', language)}</h2><RuleSource pages='233, 236, 367' language={language} /></header>
@@ -450,23 +469,7 @@ export function HeroCombat({ hero }: { hero: Hero }) {
          <div className='combat-two-column'>
             <section className='overview-section'>
                <header className='section-heading'><Shield size={19} /><h2>{t('Status', language)}</h2><RuleSource pages='34–36' language={language} /></header>
-               <ul className='combat-status-list'>
-                  {Object.keys(statusInfo).map((key) => {
-                     const permanent = stats.permanentStatuses.includes(key)
-                     const active = permanent || stats.statuses.includes(key)
-                     return <li key={key} className={active ? 'is-active' : ''}>
-                        <label title={permanent ? `${t('From the disadvantage', language)} ${key}` : undefined}>
-                           <input type='checkbox' checked={active} disabled={busy || permanent} onChange={() => settingsMutation.mutate({
-                              statuses: active ? stats.statuses.filter((status) => status !== key) : [...stats.statuses, key],
-                           })} />
-                           <span lang='de'>{key}</span>
-                        </label>
-                        <Tooltip content={statusTooltip(key, language)} className='tooltip-icon-wrapper condition-tooltip' clickToToggle lang={language}>
-                           <Info size={15} aria-label={`${key}: ${t('Rule details', language)}`} />
-                        </Tooltip>
-                     </li>
-                  })}
-               </ul>
+               <StatusList stats={stats} save={(values) => settingsMutation.mutate(values)} pending={busy} language={language} />
                <p className='combat-note'>{t('A status is on or off. Rule numbers apply automatically to checks and the fight panel; GM-only effects are reminders in the ⓘ.', language)}</p>
                {stats.statuses.includes('Blutrausch') && <p className='combat-note'>{t('Removing Blutrausch adds 2 levels of Betäubung (S. 35).', language)}</p>}
                {/* source: DSA5 Regelwerk, S. 170, 173, 177 (condition levels only while the trigger is present) */}
@@ -491,25 +494,8 @@ export function HeroCombat({ hero }: { hero: Hero }) {
             </section>
             <section className='overview-section'>
                <header className='section-heading'><Shield size={19} /><h2>{t('Conditions', language)}</h2><RuleSource pages='31–34, 411' language={language} /></header>
-               <SheetTable language={language} empty='Nothing recorded yet.' columns={['Condition', 'Level']}
-                  rows={['Belastung', ...reference.conditions.slice(0, 5), 'Schmerz', ...reference.conditions.slice(5)].map((key) => ({
-                     key,
-                     cells: [<span className='condition-name'>
-                        {t(key, language)}
-                        <Tooltip content={conditionTooltip(key, key === 'Schmerz' ? stats.pain
-                           : key === 'Belastung' ? stats.checkModifiers.burden : stats.combatConditions[key] ?? 0, language)}
-                           className='tooltip-icon-wrapper condition-tooltip' clickToToggle lang={language}>
-                           <Info size={15} aria-label={`${t(key, language)}: ${t('Rule details', language)}`} />
-                        </Tooltip>
-                     </span>, key === 'Schmerz' ? <strong>{stats.pain} / IV</strong> : (
-                        <select className='combat-condition-select' aria-label={`${t(key, language)} ${t('Level', language)}`} disabled={busy}
-                           value={stats.combatConditions[key] ?? 0} onChange={(event) => settingsMutation.mutate({
-                              conditions: { ...stats.combatConditions, [key]: Number(event.target.value) },
-                           })}>
-                           {['—', 'I', 'II', 'III', 'IV'].map((label, value) => <option value={value} key={value}>{label}</option>)}
-                        </select>
-                     )],
-                  }))} />
+               <ConditionList stats={stats} conditions={['Belastung', ...reference.conditions.slice(0, 5), 'Schmerz', ...reference.conditions.slice(5)]}
+                  save={(values) => settingsMutation.mutate(values)} pending={busy} language={language} />
                <p className='combat-note'>{t('Belastung here is non-armor load only. Worn armor is added once, with Belastungsgewöhnung applied.', language)}
                   {` · ${t('Effective Belastung', language)}: ${stats.checkModifiers.burden}`}</p>
             </section>

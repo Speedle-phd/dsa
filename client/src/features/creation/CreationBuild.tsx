@@ -101,6 +101,8 @@ export function EntriesStep({ data, ledger, update, categories }: StepProps & { 
    </section>
 }
 
+const roman = (level: number) => ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][level - 1] ?? String(level)
+
 const categoryLabels: Record<EntryCategory, string> = {
    advantages: 'Advantages', disadvantages: 'Disadvantages', generalSpecialAbilities: 'Special abilities', languages: 'Languages', scripts: 'Scripts',
 }
@@ -271,7 +273,11 @@ export function FinishStep({ data, ledger, update, startAge, onGoTo, onFinish, f
             <div key={key}><dt>{t(label, language)}</dt><dd>{derived[key].value}</dd>
                <small>{derived[key].parts.filter((part) => part.value !== 0).map((part) => `${part.value} (${t(part.label, language)})`).join(' + ') || '—'}</small></div>)}
       </dl>
-      <p className='fight-note'>{t('Start money: 750 Silbertaler (S. 58).', language)}</p>
+      <p className='fight-note'>{t('Start money', language)}: {[`${ledger.money.base} S (${t('S.', language)} 58)`,
+         ...(ledger.money.rich ? [`+ ${ledger.money.rich * 250} S Reich ${roman(ledger.money.rich)} (${t('S.', language)} 168)`] : []),
+         ...(ledger.money.poor ? [`− ${ledger.money.poor * 250} S Arm ${roman(ledger.money.poor)} (${t('S.', language)} 170)`] : [])].join(' ')}
+         {(ledger.money.rich > 0 || ledger.money.poor > 0) && <> = <strong>{ledger.money.silver} S</strong></>}
+         {ledger.money.clothing && <> · {t('only an unfree clothing package', language)}</>}</p>
       <h3 className='creation-subheading'>{t('Open points', language)} · {ledger.blocking.length}</h3>
       {ledger.violations.length === 0 ? <p className='creation-ready'>{t('Everything is in order. Finish to create the hero.', language)}</p> : <>
          {ledger.blocking.length > 0 && <IssueList issues={ledger.blocking} onGoTo={onGoTo} />}

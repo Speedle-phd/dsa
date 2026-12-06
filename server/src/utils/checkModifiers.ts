@@ -18,6 +18,10 @@ export type CheckProfile = {
 }
 type ModifierStats = Partial<RollEffectState> & {
    pain: number
+   // Manual Schmerz levels on top of the LeP rule (user decision, Dec 2026), kept until reset
+   painModifier?: { delta: number; note: string }
+   // Uncapped pain sum when Selbstbeherrschung kept the hero capable of acting at Schmerz IV (S. 34)
+   painResisted?: number | null
    combatConditions: Record<string, number>
    statuses?: string[]
    // Switched-on disadvantage triggers (Angst vor, Lichtempfindlich, Sensibler Geruchssinn; S. 170, 173, 177)
@@ -28,6 +32,15 @@ type ModifierStats = Partial<RollEffectState> & {
 }
 
 const metalArmor = ['Kettenrüstung', 'Schuppenrüstung', 'Plattenrüstung']
+
+// source: DSA5 Regelwerk, S. 34 (Schmerz from LeP), S. 29 (levels 0–IV); triggers and the manual change add up.
+// `raw` is the uncapped sum: a change of any part ends a Selbstbeherrschung success at Schmerz IV.
+export function painLevels(stats: Pick<ModifierStats, 'pain' | 'painModifier'> & Parameters<typeof triggerLevels>[0]) {
+   const triggered = triggerLevels(stats).Schmerz
+   const manual = stats.painModifier?.delta ?? 0
+   const raw = stats.pain + triggered + manual
+   return { triggered, manual, raw, total: Math.min(4, Math.max(0, raw)) }
+}
 
 export function checkModifiers(stats: ModifierStats) {
    const armor = equippedArmor(stats.equipment, stats.wornArmor)
@@ -44,10 +57,14 @@ export function checkModifiers(stats: ModifierStats) {
    const burden = Math.min(4, armorBurden + otherBurden)
    // Trigger levels add to the recorded conditions while the trigger is present (max IV each)
    const triggered = triggerLevels(stats)
-   const pain = Math.min(4, stats.pain + triggered.Schmerz)
+   const { manual: manualPain, raw: rawPain, total: pain } = painLevels(stats)
    // source: DSA5 Regelwerk, S. 169, 179 (Zäher Hund does not prevent incapacitation at IV)
    const effectivePain = pain === 0 ? 0 : Math.min(4, Math.max(0, pain +
       (stats.disadvantages?.includes('Zerbrechlich') ? 1 : stats.advantages?.includes('Zäher Hund') ? -1 : 0)))
+   // source: DSA5 Regelwerk, S. 34 (Schmerz IV: a Selbstbeherrschung check keeps the hero capable of acting, all checks −4).
+   // It lasts while the pain stays as it was (user decision, Dec 2026)
+   const painIv = pain >= 4 || effectivePain >= 4
+   const painResisted = painIv && stats.painResisted != null && stats.painResisted === rawPain
    const statuses = stats.statuses ?? []
    // source: DSA5 Regelwerk, S. 35 (Blutrausch ignores all penalties from Schmerz)
    const bloodRage = statuses.includes('Blutrausch')
@@ -79,7 +96,7 @@ export function checkModifiers(stats: ModifierStats) {
       for (const key of ['Belastung', 'Betäubung', 'Furcht', 'Verwirrung']) {
          if ((levels[key] ?? 0) >= 4) blocked.push(`${key} IV: incapacitated.`)
       }
-      if (pain >= 4 || effectivePain >= 4) blocked.push('Schmerz IV: Selbstbeherrschung required to remain capable of acting.')
+      if (painIv && !painResisted) blocked.push('Schmerz IV: Selbstbeherrschung required to remain capable of acting.')
       if (movement && (levels.Paralyse ?? 0) >= 4) blocked.push('Paralyse IV: movement and speech unavailable.')
       if (complex && (levels.Verwirrung ?? 0) >= 3) blocked.push('Verwirrung III: knowledge, spells and liturgies unavailable.')
       profiles.push({ kind, burden: affectedByBurden, movement, pleasing, complex, total: Math.max(-5, sum), sources, blocked })
@@ -100,6 +117,10 @@ export function checkModifiers(stats: ModifierStats) {
    const speedStatus = statusSpeed(statuses)
    return {
       profiles, armor, burden, otherBurden, armorBurden, effectivePain,
+      // How the worn armor's BE is made up: table row (S. 374), shifted two rows per Belastungsgewöhnung level (S. 246),
+      // +1 without equipped Unterkleidung under metal armor (S. 374)
+      armorParts: { table: index >= 0 ? armorTable[index].burden : 0, familiarity, shifted: effectiveArmor?.burden ?? 0, missingPadding },
+      pain: { total: pain, lep: stats.pain, triggered: triggered.Schmerz, manual: manualPain, note: stats.painModifier?.note ?? '', resisted: painResisted },
       entryEffects: [...ownedRollEffects(stats), ...statusRollEffects(statuses)],
       unverifiedConditions: Object.keys(stats.combatConditions).filter((key) => (stats.combatConditions[key] ?? 0) > 0 &&
          !['Belastung', 'Betäubung', 'Entrückung', 'Furcht', 'Paralyse', 'Verwirrung'].includes(key)),
@@ -109,6 +130,6 @@ export function checkModifiers(stats: ModifierStats) {
       speed: { total: speedSources.reduce((sum, entry) => sum + entry.value, 0), sources: speedSources,
          override: speedStatus.override, overrideLabel: speedStatus.label,
          factor: Math.max(0, 1 - (levels.Paralyse ?? 0) / 4), blocked: totalLevels >= 8 || burden >= 4 ||
-            ['Betäubung', 'Furcht', 'Verwirrung'].some((key) => (levels[key] ?? 0) >= 4) || pain >= 4 || effectivePain >= 4 },
+            ['Betäubung', 'Furcht', 'Verwirrung'].some((key) => (levels[key] ?? 0) >= 4) || (painIv && !painResisted) },
    }
 }

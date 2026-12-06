@@ -67,7 +67,7 @@ export function Services() {
             <div className='state-panel'>
                <div className='resource-label'><span>{t('Health', language)}</span>
                   <strong>{stats ? `${stats.health.current} / ${stats.health.max}` : '—'}</strong></div>
-               <small>{t('LeP', language)}{stats?.pain ? ` · ${t('Pain', language)} ${stats.pain}` : ''}</small>
+               <small>{t('LeP', language)}{stats?.checkModifiers.pain.total ? ` · ${t('Pain', language)} ${stats.checkModifiers.pain.total}` : ''}</small>
             </div>
          </div>
 

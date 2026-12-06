@@ -898,8 +898,10 @@
       top: 50%;
       transform: translateY(-50%) translateX(-0.25rem);
    }
+   /* Above every overlay (dialogs 40, gameplay panel 40, dice and full fight window 60): a tooltip is always on top */
    .tooltip-bubble--portal {
       position: fixed;
+      z-index: 70;
       right: auto;
       bottom: auto;
       left: 50%;
@@ -3076,12 +3078,172 @@
    /* Talent name cell: dice on the left, name above its effective targets. */
    .talent-name-cell {
       display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-columns: auto minmax(0, 1fr) auto;
       align-items: center;
       gap: 0.1rem 0.75rem;
    }
    .talent-name-cell > .talent-probe-button {
       grid-row: 1 / span 2;
+   }
+   /* Folding rows away (user decision, Dec 2026): eye per row, muted look for hidden rows while shown, hint per group */
+   .talent-name-cell > .row-visibility-button {
+      grid-row: 1 / span 2;
+      grid-column: 3;
+   }
+   .combat-technique-name {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+   }
+   .row-visibility-button {
+      position: relative;
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      padding: 0;
+      color: hsl(var(--text-600));
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      cursor: pointer;
+      transition: color 160ms ease, background-color 160ms ease;
+   }
+   .row-visibility-button svg {
+      grid-area: 1 / 1;
+      transition: opacity 200ms var(--ease-out), transform 240ms var(--ease-out);
+   }
+   .row-visibility-closed {
+      opacity: 0;
+      transform: scaleY(0.4);
+   }
+   .row-visibility-button.is-hidden .row-visibility-open {
+      opacity: 0;
+      transform: scaleY(0.4);
+   }
+   .row-visibility-button.is-hidden .row-visibility-closed {
+      opacity: 1;
+      transform: none;
+   }
+   .row-visibility-button:focus-visible {
+      outline: 2px solid hsl(var(--primary-500));
+      outline-offset: 1px;
+   }
+   @media (hover: hover) and (pointer: fine) {
+      /* Quiet until the row is pointed at */
+      tr:not(.is-hidden-row) .row-visibility-button:not(:focus-visible) {
+         opacity: 0.35;
+         transition: opacity 160ms ease, color 160ms ease, background-color 160ms ease;
+      }
+      tr:hover .row-visibility-button {
+         opacity: 1 !important;
+      }
+      .row-visibility-button:hover {
+         color: hsl(var(--text-900));
+         background: hsl(var(--background-200));
+      }
+      /* The eye closes on hover before the click, so the action is clear */
+      tr:not(.is-hidden-row) .row-visibility-button:hover .row-visibility-open {
+         transform: scaleY(0.4);
+         opacity: 0;
+      }
+      tr:not(.is-hidden-row) .row-visibility-button:hover .row-visibility-closed {
+         transform: none;
+         opacity: 1;
+      }
+   }
+   tr.is-leaving {
+      opacity: 0;
+      transform: translateX(0.75rem);
+      transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+   }
+   tr.is-hidden-row {
+      background: hsl(var(--background-100));
+      transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+   }
+   @starting-style {
+      tr.is-hidden-row {
+         opacity: 0;
+         transform: translateY(-0.25rem);
+      }
+   }
+   tr.is-hidden-row .talent-name,
+   tr.is-hidden-row .combat-technique-name {
+      color: hsl(var(--text-600));
+      font-style: italic;
+   }
+   tr.is-hidden-row .row-visibility-button {
+      color: hsl(var(--primary-700));
+   }
+   .hidden-rows-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 2.25rem;
+      margin-top: 0.5rem;
+      padding: 0 0.85rem;
+      color: hsl(var(--text-700));
+      border: 1px dashed hsl(var(--background-300));
+      border-radius: 999px;
+      background: transparent;
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+   }
+   @media (hover: hover) and (pointer: fine) {
+      .hidden-rows-hint:hover {
+         color: hsl(var(--text-900));
+         border-color: hsl(var(--primary-400));
+      }
+   }
+   .hidden-rows-hint:focus-visible {
+      outline: 2px solid hsl(var(--primary-500));
+      outline-offset: 2px;
+   }
+   .hidden-rows-count {
+      display: inline-block;
+      font-variant-numeric: tabular-nums;
+      transition: transform 240ms var(--ease-out);
+   }
+   /* The count pops briefly when it changes (the span is re-keyed) */
+   @starting-style {
+      .hidden-rows-count {
+         transform: scale(1.35);
+      }
+   }
+   .hidden-rows-action {
+      color: hsl(var(--primary-700));
+   }
+   .hidden-rows-chevron {
+      transition: transform 200ms var(--ease-out);
+   }
+   .hidden-rows-hint[aria-expanded='true'] .hidden-rows-chevron {
+      transform: rotate(180deg);
+   }
+   @media (max-width: 520px) {
+      .row-visibility-button {
+         width: 2.5rem;
+         height: 2.5rem;
+      }
+   }
+   @media (prefers-reduced-motion: reduce) {
+      tr.is-leaving {
+         transform: none;
+      }
+      @starting-style {
+         tr.is-hidden-row {
+            transform: none;
+         }
+         .hidden-rows-count {
+            transform: none;
+         }
+      }
+      .row-visibility-button svg {
+         transform: none !important;
+      }
    }
    .talent-name {
       color: hsl(var(--text-900));
@@ -3344,16 +3506,6 @@
       flex-wrap: wrap;
       justify-content: flex-end;
       gap: 0.75rem;
-   }
-   .combat-condition-select {
-      width: 100%;
-      min-height: 2.5rem;
-      padding: 0.4rem 0.6rem;
-      color: hsl(var(--text-800));
-      background: hsl(var(--background-50));
-      border: 1px solid hsl(var(--primary-300));
-      border-radius: var(--radius-sm);
-      font: inherit;
    }
    .combat-health-thresholds {
       display: grid;
@@ -3920,6 +4072,405 @@
    body:has(.fight-quicklink) .scroll-top-button {
       bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 7.5rem);
    }
+   /* Gameplay panel button (user decision, Dec 2026): directly above the dice; fight link and back-to-top move up */
+   .gameplay-launcher {
+      position: fixed;
+      right: calc(max(1rem, env(safe-area-inset-right)) + 0.375rem);
+      bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 4.25rem);
+      z-index: 30;
+      display: grid;
+      place-items: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      color: hsl(var(--primary-700));
+      border: 1px solid hsl(var(--primary-300));
+      border-radius: 999px;
+      background: hsl(var(--background-50));
+      box-shadow: 0 8px 22px hsl(var(--shadow-color) / 0.2);
+      cursor: pointer;
+      transition: transform 160ms ease, background-color 160ms ease, opacity 200ms ease;
+   }
+   @media (hover: hover) and (pointer: fine) {
+      .gameplay-launcher:hover {
+         background: hsl(var(--primary-100));
+         transform: translateY(-2px);
+      }
+   }
+   .gameplay-launcher:focus-visible {
+      outline: 3px solid hsl(var(--primary-300));
+      outline-offset: 3px;
+   }
+   .gameplay-badge {
+      position: absolute;
+      top: -0.3rem;
+      right: -0.3rem;
+      display: grid;
+      place-items: center;
+      min-width: 1.25rem;
+      height: 1.25rem;
+      padding: 0 0.3rem;
+      color: hsl(var(--background-50));
+      border: 2px solid hsl(var(--background-50));
+      border-radius: 999px;
+      background: hsl(var(--warning));
+      font-size: var(--fs-2xs);
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      line-height: 1;
+   }
+   .gameplay-badge.is-danger {
+      background: hsl(var(--danger));
+   }
+   body:has(.gameplay-launcher) .fight-quicklink {
+      bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 7.5rem);
+   }
+   body:has(.gameplay-launcher) .scroll-top-button {
+      bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 7.5rem);
+   }
+   body:has(.gameplay-launcher):has(.fight-quicklink) .scroll-top-button {
+      bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 10.75rem);
+   }
+   /* The panel: from the right on wide screens, a bottom sheet on phones; the page stays visible behind it */
+   .gameplay-backdrop {
+      position: fixed;
+      z-index: 40;
+      inset: 0;
+      display: flex;
+      justify-content: flex-end;
+      background: hsl(var(--shadow-color) / 0.18);
+      transition: opacity 200ms ease;
+   }
+   @starting-style {
+      .gameplay-backdrop {
+         opacity: 0;
+      }
+   }
+   .gameplay-panel {
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr);
+      width: min(30rem, 100%);
+      height: 100%;
+      color: hsl(var(--text-900));
+      border-left: 1px solid hsl(var(--background-300));
+      background: hsl(var(--background-50));
+      box-shadow: var(--shadow-raised);
+      transition: transform 280ms var(--ease-out);
+   }
+   @starting-style {
+      .gameplay-panel {
+         transform: translateX(100%);
+      }
+   }
+   .gameplay-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1rem 0.6rem;
+   }
+   .gameplay-header h2 {
+      margin: 0;
+      font-size: var(--fs-xl);
+   }
+   .gameplay-header .eyebrow {
+      margin: 0;
+   }
+   .gameplay-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.2rem;
+      margin: 0 1rem;
+      padding: 0.25rem;
+      border: 1px solid hsl(var(--background-300) / 0.7);
+      border-radius: var(--radius-md);
+      background: hsl(var(--background-200) / 0.7);
+   }
+   .gameplay-tabs button {
+      min-height: 2.5rem;
+      color: hsl(var(--text-600));
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      font-weight: 600;
+      transition: color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+   }
+   .gameplay-tabs button.is-active {
+      color: hsl(var(--text-900));
+      background: hsl(var(--background-50));
+      box-shadow: 0 1px 2px hsl(var(--shadow-color) / 0.1), 0 0 0 1px hsl(var(--background-300) / 0.8);
+   }
+   .gameplay-tabs button:focus-visible {
+      outline: 2px solid hsl(var(--primary-500));
+      outline-offset: 2px;
+   }
+   .gameplay-body {
+      min-height: 0;
+      padding: 0.9rem 1rem 1.25rem;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+   }
+   @media (max-width: 640px) {
+      .gameplay-backdrop {
+         align-items: flex-end;
+      }
+      .gameplay-panel {
+         width: 100%;
+         height: auto;
+         max-height: min(85dvh, 100%);
+         padding-bottom: env(safe-area-inset-bottom);
+         border-top: 1px solid hsl(var(--background-300));
+         border-left: 0;
+         border-radius: var(--radius-md) var(--radius-md) 0 0;
+      }
+      @starting-style {
+         .gameplay-panel {
+            transform: translateY(100%);
+         }
+      }
+   }
+   /* Level choice 0–IV (LevelGroup.tsx): hidden radios, buttons with four bars */
+   .level-group {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.25rem;
+      min-width: 0;
+      margin: 0;
+      padding: 0.2rem;
+      border: 1px solid hsl(var(--background-300) / 0.7);
+      border-radius: var(--radius-sm);
+      background: hsl(var(--background-200) / 0.6);
+   }
+   .level-option {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      gap: 0.15rem;
+      min-height: 2.75rem;
+      padding: 0.25rem 0.2rem;
+      color: hsl(var(--text-600));
+      border-radius: calc(var(--radius-sm) - 0.15rem);
+      cursor: pointer;
+      transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+   }
+   .level-group:disabled .level-option {
+      cursor: default;
+   }
+   @media (hover: hover) and (pointer: fine) {
+      .level-group:not(:disabled) .level-option:not(.is-checked):hover {
+         color: hsl(var(--text-900));
+         background: hsl(var(--background-50) / 0.6);
+      }
+   }
+   .level-option:has(input:focus-visible) {
+      outline: 2px solid hsl(var(--primary-500));
+      outline-offset: 1px;
+   }
+   .level-option.is-checked {
+      color: hsl(var(--text-900));
+      background: hsl(var(--background-50));
+      box-shadow: 0 1px 2px hsl(var(--shadow-color) / 0.1), 0 0 0 1px hsl(var(--background-300) / 0.8);
+   }
+   .level-numeral {
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      line-height: 1;
+   }
+   .level-marker {
+      position: absolute;
+      top: -0.55rem;
+      left: 50%;
+      padding: 0 0.3rem;
+      color: hsl(var(--primary-700));
+      border: 1px solid hsl(var(--primary-300));
+      border-radius: 999px;
+      background: hsl(var(--background-50));
+      font-size: 0.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      translate: -50% 0;
+   }
+   .level-bars rect {
+      fill: currentColor;
+      opacity: 0.22;
+      transition: opacity 160ms ease, fill 160ms ease;
+   }
+   .level-bars rect.is-filled {
+      opacity: 0.85;
+   }
+   .level-group[data-severity='warning'] .is-checked .level-bars rect.is-filled {
+      fill: hsl(var(--warning));
+      opacity: 1;
+   }
+   .level-group[data-severity='danger'] .is-checked .level-bars rect.is-filled {
+      fill: hsl(var(--danger));
+      opacity: 1;
+   }
+   /* Zustände as rows: name with ⓘ, then the level group; Schmerz shows its breakdown */
+   /* One column set for the whole list (subgrid): every level group starts at the same place, the name column is as
+      wide as the longest name (Überanstrengung + ⓘ) */
+   .condition-list {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      gap: 0.85rem 0.8rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+   .condition-row {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      align-items: center;
+      row-gap: 0.4rem;
+   }
+   .condition-row.is-pain {
+      padding: 0.75rem;
+      border: 1px solid hsl(var(--background-300));
+      border-radius: var(--radius-md);
+      background: hsl(var(--background-100));
+   }
+   .condition-breakdown,
+   .condition-pain-tools {
+      grid-column: 1 / -1;
+      margin: 0;
+   }
+   .condition-breakdown {
+      color: hsl(var(--text-700));
+      font-size: var(--fs-xs);
+      font-variant-numeric: tabular-nums;
+   }
+   .condition-pain-iv {
+      grid-column: 1 / -1;
+   }
+   .condition-pain-iv:empty {
+      display: none;
+   }
+   /* Schmerz IV (S. 34): incapacitated until Selbstbeherrschung succeeds, then a calm success note */
+   .pain-iv {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+      margin: 0.5rem 0;
+      padding: 0.65rem 0.8rem;
+      color: hsl(var(--text-900));
+      border: 1px solid hsl(var(--danger) / 0.45);
+      border-radius: var(--radius-md);
+      background: color-mix(in srgb, hsl(var(--danger)) 8%, hsl(var(--background-50)));
+      font-size: var(--fs-sm);
+   }
+   .pain-iv > svg {
+      flex: none;
+      color: hsl(var(--danger));
+   }
+   .pain-iv p {
+      flex: 1 1 14rem;
+      margin: 0;
+   }
+   .pain-iv .primary-button,
+   .pain-iv .quiet-button {
+      white-space: nowrap;
+   }
+   .pain-iv.is-resisted {
+      border-color: hsl(var(--success) / 0.45);
+      background: color-mix(in srgb, hsl(var(--success)) 8%, hsl(var(--background-50)));
+   }
+   .pain-iv.is-resisted > svg {
+      color: hsl(var(--success));
+   }
+   .condition-pain-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 0.5rem;
+   }
+   .condition-pain-tools .field-group {
+      flex: 1 1 12rem;
+   }
+   .gameplay-panel .condition-list,
+   .gm-actions-group .condition-list {
+      grid-template-columns: minmax(0, 1fr);
+   }
+   @media (max-width: 520px) {
+      .condition-list {
+         grid-template-columns: minmax(0, 1fr);
+      }
+   }
+   /* Energy tab: value, bar, steps and a free amount */
+   .energy-list {
+      display: grid;
+      gap: 1rem;
+   }
+   .energy-row {
+      display: grid;
+      gap: 0.4rem;
+   }
+   .energy-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-variant-numeric: tabular-nums;
+   }
+   .energy-track {
+      height: 0.4rem;
+      overflow: hidden;
+      border-radius: 999px;
+      background: hsl(var(--background-300));
+   }
+   .energy-track span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: hsl(var(--primary-600));
+      transform-origin: left;
+      transition: transform 300ms var(--ease-out);
+   }
+   /* Columns = number of steps (set inline); the free amount takes its own row */
+   .energy-steps {
+      display: grid;
+      gap: 0.35rem;
+   }
+   .gameplay-panel .energy-steps > .quiet-button {
+      width: auto;
+      min-width: 0;
+      min-height: 2.5rem;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+   }
+   .energy-custom {
+      display: flex;
+      grid-column: 1 / -1;
+      align-items: center;
+      gap: 0.35rem;
+   }
+   .gameplay-panel .energy-custom input {
+      flex: 1;
+      width: auto;
+      min-width: 0;
+      min-height: 2.5rem;
+      padding: 0 0.7rem;
+      color: hsl(var(--text-900));
+      border: 1px solid hsl(var(--background-300));
+      border-radius: var(--radius-sm);
+      background: hsl(var(--background-50));
+      font: inherit;
+   }
+   .gameplay-panel .energy-custom input:focus-visible {
+      border-color: hsl(var(--primary-500));
+      outline: 2px solid hsl(var(--primary-500) / 0.4);
+   }
+   .energy-custom .icon-button {
+      min-width: 2.5rem;
+      min-height: 2.5rem;
+   }
+   @media (prefers-reduced-motion: reduce) {
+      @starting-style {
+         .gameplay-panel {
+            transform: none;
+         }
+      }
+   }
    @keyframes scroll-top-in {
       from { opacity: 0; transform: translateY(0.5rem); }
    }
@@ -4056,6 +4607,42 @@
    .dice-count-control input:focus-visible {
       outline: 2px solid hsl(var(--primary-400));
       outline-offset: -2px;
+   }
+   /* Quick choices under a QuantityStepper (store: 1 · 5 · 10 · 20) */
+   .quantity-field {
+      display: grid;
+      gap: 0.4rem;
+   }
+   .quantity-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+   }
+   .quantity-presets button {
+      min-width: 2.75rem;
+      min-height: 2.25rem;
+      padding: 0 0.7rem;
+      color: hsl(var(--text-800));
+      border: 1px solid hsl(var(--background-300));
+      border-radius: 999px;
+      background: hsl(var(--background-50));
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+   }
+   @media (hover: hover) and (pointer: fine) {
+      .quantity-presets button:hover:not(.is-active) {
+         border-color: hsl(var(--primary-400));
+      }
+   }
+   .quantity-presets button.is-active {
+      color: hsl(var(--background-50));
+      border-color: hsl(var(--primary-600));
+      background: hsl(var(--primary-600));
+   }
+   .quantity-presets button:focus-visible {
+      outline: 2px solid hsl(var(--primary-500));
+      outline-offset: 2px;
    }
    .dice-count-control input::-webkit-inner-spin-button,
    .dice-count-control input::-webkit-outer-spin-button {
@@ -6847,55 +7434,143 @@
       color: inherit;
       font-size: var(--fs-2xs);
    }
-   /* Quick date control under the hero name and in the party heading */
+   /* Quick date control under the hero name and in the party heading. Moving the date plays a day-night cycle
+      (DateChip.tsx): data-phase='night' swaps to the theme's own colours inverted, then back. */
    .date-chip {
+      --chip-bg: var(--background-50);
+      --chip-fg: var(--text-900);
+      --chip-tile: var(--primary-100);
+      --chip-tile-fg: var(--primary-700);
       display: inline-flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.4rem;
+      gap: 0.5rem 0.6rem;
       width: max-content;
       max-width: 100%;
       margin: 0 0 1rem;
-      padding: 0.3rem 0.4rem 0.3rem 0.75rem;
+      padding: 0.3rem 0.3rem 0.3rem 0.3rem;
+      color: hsl(var(--chip-fg));
       border: 1px solid hsl(var(--background-300));
       border-radius: 999px;
-      background: hsl(var(--background-50));
-      box-shadow: var(--shadow-card);
+      background-color: hsl(var(--chip-bg));
+      box-shadow: var(--shadow-card), 0 0 0 0 hsl(var(--accent-400) / 0);
       font-size: var(--fs-sm);
+      transition:
+         background-color 360ms var(--ease-in-out),
+         color 360ms var(--ease-in-out),
+         border-color 360ms var(--ease-in-out),
+         box-shadow 360ms var(--ease-in-out);
+   }
+   /* While the app passes through the night, the tile glows in the accent colour */
+   .date-chip[data-phase='night'] {
+      --chip-tile: var(--accent-200);
+      --chip-tile-fg: var(--accent-800);
+      box-shadow: var(--shadow-card), 0 0 0 4px hsl(var(--accent-400) / 0.22);
+   }
+   .date-chip-icon {
+      position: relative;
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      color: hsl(var(--chip-tile-fg));
+      border-radius: 999px;
+      background-color: hsl(var(--chip-tile));
+      transition: background-color 360ms var(--ease-in-out), color 360ms var(--ease-in-out);
+   }
+   .date-chip-icon svg {
+      grid-area: 1 / 1;
+      transition: opacity 300ms var(--ease-out), transform 360ms var(--ease-in-out);
+   }
+   .date-chip-icon-night {
+      opacity: 0;
+      transform: rotate(-90deg) scale(0.6);
+   }
+   .date-chip[data-phase='night'] .date-chip-icon-day {
+      opacity: 0;
+      transform: rotate(90deg) scale(0.6);
+   }
+   .date-chip[data-phase='night'] .date-chip-icon-night {
+      opacity: 1;
+      transform: none;
    }
    .date-chip-value {
+      padding-right: 0.2rem;
+      font-variant-numeric: tabular-nums;
       font-weight: 600;
+      transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out);
+   }
+   /* The new date fades up when it arrives */
+   @starting-style {
+      .date-chip-value {
+         opacity: 0;
+         transform: translateY(4px);
+      }
+   }
+   /* +1 day | +1 week | more: one joined group, coloured from the chip so it follows the cycle */
+   .date-chip-actions {
+      display: inline-flex;
+      align-items: stretch;
+      border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+      border-radius: 999px;
    }
    .date-chip-step,
    .date-chip-more > summary {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       min-height: 2rem;
-      padding: 0 0.7rem;
-      border: 1px solid hsl(var(--primary-200));
-      border-radius: 999px;
-      background: hsl(var(--background-50));
-      color: hsl(var(--text-800));
+      padding: 0 0.75rem;
+      color: inherit;
+      border: 0;
+      background: transparent;
       font: inherit;
       font-size: var(--fs-xs);
+      font-weight: 600;
       text-decoration: none;
       cursor: pointer;
+      transition: background-color 160ms ease;
    }
-   .date-chip-step:hover,
+   .date-chip-actions > * + * {
+      border-left: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+   }
+   .date-chip-actions > :first-child {
+      border-radius: 999px 0 0 999px;
+   }
+   .date-chip-more > summary {
+      border-radius: 0 999px 999px 0;
+   }
+   .date-chip-set {
+      border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+      border-radius: 999px;
+   }
+   @media (hover: hover) and (pointer: fine) {
+      .date-chip-step:hover:not(:disabled),
+      .date-chip-more > summary:hover {
+         background-color: color-mix(in srgb, currentColor 9%, transparent);
+      }
+   }
    .date-chip-step:focus-visible,
-   .date-chip-more > summary:hover,
    .date-chip-more > summary:focus-visible {
-      border-color: hsl(var(--primary-500));
+      outline: 2px solid hsl(var(--primary-500));
+      outline-offset: -2px;
    }
    .date-chip-step:disabled {
-      cursor: progress;
+      cursor: default;
+   }
+   /* The day-night cycle is the progress feedback: no busy or blocked cursor while it runs */
+   .date-chip[data-phase] .date-chip-step:disabled,
+   .date-chip[data-phase] .date-chip-menu button:disabled {
+      cursor: default;
    }
    .date-chip-more {
       position: relative;
+      display: flex;
    }
    .date-chip-more > summary {
       list-style: none;
-      padding: 0 0.45rem;
+      padding: 0 0.6rem;
    }
    .date-chip-more > summary::-webkit-details-marker {
       display: none;
@@ -6903,6 +7578,12 @@
    /* The chevron is the marker here, not the app's sword */
    .date-chip-more > summary::before {
       content: none;
+   }
+   .date-chip-more > summary svg {
+      transition: transform 200ms var(--ease-out);
+   }
+   .date-chip-more[open] > summary svg {
+      transform: rotate(180deg);
    }
    .date-chip-menu {
       position: absolute;
@@ -6913,14 +7594,46 @@
       gap: 0.35rem;
       min-width: 11rem;
       padding: 0.5rem;
+      color: hsl(var(--text-900));
       border: 1px solid hsl(var(--background-300));
       border-radius: var(--radius-md);
       background: hsl(var(--background-50));
       box-shadow: var(--shadow-raised);
+      transform-origin: top right;
+      transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+   }
+   @starting-style {
+      .date-chip-more[open] .date-chip-menu {
+         opacity: 0;
+         transform: scale(0.96) translateY(-4px);
+      }
    }
    .date-chip-note {
+      padding-right: 0.6rem;
       color: hsl(var(--text-600));
       font-size: var(--fs-2xs);
+   }
+   @media (max-width: 520px) {
+      .date-chip-step,
+      .date-chip-more > summary {
+         min-height: 2.5rem;
+      }
+      .date-chip-icon {
+         width: 2.5rem;
+         height: 2.5rem;
+      }
+   }
+   @media (prefers-reduced-motion: reduce) {
+      .date-chip-icon svg,
+      .date-chip-more > summary svg {
+         transform: none !important;
+      }
+      @starting-style {
+         .date-chip-value,
+         .date-chip-more[open] .date-chip-menu {
+            transform: none;
+         }
+      }
    }
    @media (max-width: 640px) {
       .book-calendar-set {
@@ -9309,6 +10022,7 @@
       }
       .dice-launcher.is-tucked:not(:focus-visible),
       .scroll-top-button.is-tucked:not(:focus-visible),
+      .gameplay-launcher.is-tucked:not(:focus-visible),
       .fight-quicklink.is-tucked:not(:focus-visible) {
          opacity: 0;
          pointer-events: none;
@@ -9598,6 +10312,33 @@
       }
    }
 
+   /* Desktop windows too narrow for every label (DashboardHeader measures it): like phones, only the current page keeps
+      its name, the others are icons with a tooltip (title) and an accessible name */
+   .dashboard-header.is-compact .header-nav-link:not(.is-active) {
+      position: relative;
+      min-width: 2.5rem;
+      justify-content: center;
+      padding-inline: 0.6rem;
+   }
+   .dashboard-header.is-compact .header-nav-link:not(.is-active) span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+   }
+   /* Not even the icons fit: the bar gets its own row under brand and controls, with every label (as on phones) */
+   .dashboard-header.is-stacked {
+      flex-wrap: wrap;
+   }
+   .dashboard-header.is-stacked .header-nav {
+      order: 3;
+      flex-basis: 100%;
+      width: 100%;
+      margin-inline: 0;
+   }
+
    /* ---- Parties: roster cards, GM actions, invite, read-only sheet, settings ---- */
    .sr-only {
       position: absolute;
@@ -9803,18 +10544,6 @@
    .gm-actions-group legend {
       margin-bottom: 0.4rem;
       font-weight: 700;
-      font-size: var(--fs-sm);
-   }
-   .gm-conditions {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-      gap: 0.4rem 0.75rem;
-   }
-   .gm-condition {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
       font-size: var(--fs-sm);
    }
    .party-sheet {
@@ -11300,6 +12029,29 @@
    :is(button, select, input, textarea):disabled[aria-busy='true'] {
       cursor: wait;
    }
+}
+
+/* Day-night cycle (theme/dayCycle.ts): night falls over the current theme and lifts again, in the theme's own brand
+   hue. --primary-900 is its deepest shade in light themes (multiply: dusk) and its palest in dark ones (soft-light:
+   dawn), so every theme keeps its palette and contrast. */
+.day-cycle-layer {
+   position: fixed;
+   z-index: 9999;
+   inset: 0;
+   pointer-events: none;
+   opacity: 0;
+   background: hsl(var(--primary-900));
+   mix-blend-mode: multiply;
+   transition: opacity 420ms var(--ease-in-out);
+}
+.day-cycle-layer.is-night {
+   opacity: 0.55;
+}
+:root.dark .day-cycle-layer {
+   mix-blend-mode: soft-light;
+}
+:root.dark .day-cycle-layer.is-night {
+   opacity: 0.9;
 }
 
 /* Settings → Animations off (motionSettings.ts): every transition and animation finishes at once */

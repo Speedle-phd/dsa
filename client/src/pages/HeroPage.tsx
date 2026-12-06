@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useGameplayHero } from '@/features/heroes/gameplayStore'
 import { HeroDateChip } from '@/features/books/DateChip'
 import { ArrowLeft } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
@@ -32,6 +33,7 @@ export function HeroPage() {
          setHero(heroQuery.data)
       }
    }, [heroQuery.data, setHero])
+   useGameplayHero(heroQuery.data?._id)
 
    return (
       <main className='dashboard-shell' lang={language}>

@@ -127,6 +127,7 @@ export function toPublicStats(stats: any): PublicStats {
          max: derived.fatePoints,
       },
       pain: health.pain,
+      painModifier: { delta: stats.painModifier?.delta ?? 0, note: stats.painModifier?.note ?? '' },
       burden: stats.burden ?? 0,
       equipment,
       purse: {
@@ -158,7 +159,9 @@ export function toPublicStats(stats: any): PublicStats {
       conditionalResistances: conditionalResistances(stats),
       wornArmor,
       checkModifiers: checkModifiers({
-         pain: derivedHealth(stats).pain, combatConditions: stats.combatConditions ?? {}, statuses: activeStatuses, triggers: stats.triggers ?? [],
+         pain: derivedHealth(stats).pain, painModifier: { delta: stats.painModifier?.delta ?? 0, note: stats.painModifier?.note ?? '' },
+         painResisted: stats.painResisted ?? null,
+         combatConditions: stats.combatConditions ?? {}, statuses: activeStatuses, triggers: stats.triggers ?? [],
          combatSpecialAbilities: stats.combatSpecialAbilities ?? [],
          equipment, advantages: stats.advantages ?? [], disadvantages: stats.disadvantages ?? [],
          generalSpecialAbilities: stats.generalSpecialAbilities ?? [],

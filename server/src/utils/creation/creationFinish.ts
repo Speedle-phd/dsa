@@ -5,7 +5,7 @@ import { talentCatalog } from '../talentCatalog'
 import type { CreationDraftData, CreationLedger } from './creationLedger'
 import { capsFor } from './experienceCaps'
 import { speciesFor } from './speciesCatalog'
-import { startAge, startMoney } from './startTables'
+import { creationMoney, startAge } from './startTables'
 
 // The hero's records after "Finish". The AP ledger mirrors normal purchases so later undo and buy-off keep working:
 // disadvantage AP are a credit on the total, everything else is spent (S. 38, 46).
@@ -36,6 +36,7 @@ export function finishedHero(draft: CreationDraftData, ledger: CreationLedger) {
    const disadvantageCredit = ledger.usage.disadvantageAp
    const owned = (name: string) => lists.advantages.includes(name)
    const age = draft.age ?? startAge(species.key, draft.level).base
+   const money = creationMoney(lists.advantages, lists.disadvantages)
    return {
       char: {
          name: draft.name.trim(), sex: draft.sex, age, species: species.key, culture: draft.culture!, placeOfOrigin: draft.localKnowledge.trim() || draft.culture!,
@@ -71,7 +72,9 @@ export function finishedHero(draft: CreationDraftData, ledger: CreationLedger) {
             ...[...new Set(draft.blessings ?? [])].filter((key) => !ledger.granted.blessings.includes(key)).map((key) => ({ key, paidAP: 1 }))],
          isSorcerer: owned('Zauberer'),
          isConsecratedPerson: owned('Geweihter'),
-         purse: { dukaten: 0, silbertaler: startMoney.silver, heller: 0, kreuzer: 0 },
+         purse: { dukaten: 0, silbertaler: money.silver, heller: 0, kreuzer: 0 },
+         // Arm III: only an unfree clothing package (S. 170), worn
+         ...(money.clothing ? { equipment: [{ item: money.clothing, weight: 0, amount: 1, carriedOn: 'Equipped', category: 'Clothing' }] } : {}),
       },
    }
 }

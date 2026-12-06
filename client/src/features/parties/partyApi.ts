@@ -22,6 +22,9 @@ export type PartyHero = {
    conditions?: Record<string, number>
    statsId?: string
    storedStatuses?: string[]
+   // GM only: Schmerz from LeP and triggers, and the manual change on top
+   painAutomatic?: number
+   painModifier?: { delta: number; note: string }
    permanentStatuses?: string[]
    // GM and owner only: brewing without ingredient cost
    freeBrewing?: boolean

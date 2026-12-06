@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useGameplayHero } from '@/features/heroes/gameplayStore'
 import { ArrowLeft, Archive, Copy, RefreshCw, Swords, UsersRound } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -44,6 +45,8 @@ function PartyContent({ party }: { party: Party }) {
    const pending = party.members.filter((member) => member.state === 'pending')
    const accepted = party.members.filter((member) => member.state === 'accepted')
    const ownPending = !isGm ? pending.filter((member) => member.isSelf) : []
+   // The gameplay panel works on the own accepted hero here (user decision, Dec 2026)
+   useGameplayHero(accepted.find((member) => member.isSelf)?.charId)
    const presence = usePresence(party.role === 'pending' ? '' : party._id)
 
    return <>

@@ -41,6 +41,7 @@ import { useEncounterLink, type EncounterLink, type IncomingAttack } from './enc
 import { fightSpeed } from './energy'
 import { useTurnGate } from './turnGate'
 import { weaponStatePenalty, weaponUnusable } from './patzerTables'
+import { PainIvNotice } from './PainIvNotice'
 import type { Stats, TargetRule } from './statsApi'
 
 const attackColor = '#c0392b'
@@ -800,9 +801,10 @@ export function FightPanel({ stats, heroId, speed, onRollInitiative, view = 'ful
       <dl className='fight-status'>
          <div><dt>{t('INI', language)}</dt><dd>{iniTotal} <small>({fight.initiative.base}{fight.initiative.modifier !== 0 && ` ${signed(fight.initiative.modifier)}`} + W6 {fight.initiative.roll})</small></dd></div>
          <div><dt>{t('LeP', language)}</dt><dd>{stats.health.current} <small>/ {stats.health.max}</small></dd></div>
-         <div><dt>{t('Pain', language)}</dt><dd>{stats.pain} <small>/ IV</small></dd></div>
+         <div><dt>{t('Pain', language)}</dt><dd>{stats.checkModifiers.pain.total} <small>/ IV</small></dd></div>
          <div><dt>{t('RS', language)}</dt><dd>{armorProtection(stats)}</dd></div>
       </dl>
+      <PainIvNotice stats={stats} />
       {!extras && <TurnBar heroId={heroId} fight={fight} name={t('Hero', language)} speed={effectiveSpeed} />}
       <FateRoundActions stats={stats} heroId={heroId} fight={fight} />
       <StanceActions stats={stats} heroId={heroId} fight={fight} />

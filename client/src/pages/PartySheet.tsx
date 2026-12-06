@@ -68,7 +68,7 @@ function SheetBody({ stats }: { stats: Stats }) {
             <div className='resource-track'><span style={{ width: `${value.max ? Math.min(100, (value.current / value.max) * 100) : 0}%` }} /></div>
          </div>)}
          <dl className='party-facts'>
-            <div><dt>{t('Pain', language)}</dt><dd>{stats.pain}</dd></div>
+            <div><dt>{t('Pain', language)}</dt><dd>{stats.checkModifiers.pain.total}</dd></div>
             <div><dt>{t('Fate points', language)}</dt><dd>{stats.fatePoints.current} / {stats.fatePoints.max}</dd></div>
             <div><dt>{t('Dodge', language)}</dt><dd>{stats.dodge.max}</dd></div>
             <div><dt>{t('SK', language)} / {t('ZK', language)}</dt><dd>{stats.soulPower.max} / {stats.toughness.max}</dd></div>

@@ -3691,10 +3691,6 @@
       "de": "Kontext wählen",
       "en": "Set context"
    },
-   "This is Selbstbeherrschung (Handlungsfähigkeit bewahren)": {
-      "de": "Dies ist Selbstbeherrschung (Handlungsfähigkeit bewahren)",
-      "en": "This is Self-Control (Remain Capable of Acting)"
-   },
    "No verified automatic modifiers for these conditions; enter their effects manually": {
       "de": "Keine geprüften automatischen Modifikatoren für diese Zustände; Effekte manuell eintragen",
       "en": "No verified automatic modifiers for these conditions; enter their effects manually"
@@ -3718,10 +3714,6 @@
    "This talent is pleasing to the deity": {
       "de": "Dieses Talent ist der Gottheit gefällig",
       "en": "This talent is pleasing to the deity"
-   },
-   "Schmerz IV: capable of acting after Selbstbeherrschung": {
-      "de": "Schmerz IV: handlungsfähig nach Selbstbeherrschung",
-      "en": "Pain IV: capable of acting after Self-Control"
    },
    "Choose for this check": {
       "de": "Für diese Probe auswählen",
@@ -9767,10 +9759,6 @@
       "de": "Zauber und Zaubertricks brauchen den Vorteil Zauberer (S. 38).",
       "en": "Spells and Zaubertricks need the advantage Zauberer (p. 38)."
    },
-   "Start money: 750 Silbertaler (S. 58).": {
-      "de": "Startgeld: 750 Silbertaler (S. 58).",
-      "en": "Start money: 750 Silbertaler (p. 58)."
-   },
    "Strongly recommended (choose them or agree with the GM):": {
       "de": "Dringend empfohlen (wählen oder mit dem Meister abstimmen):",
       "en": "Strongly recommended (choose them or agree with the GM):"
@@ -15466,5 +15454,105 @@
    "Choose a specification first.": {
       "de": "Zuerst eine Spezifizierung wählen.",
       "en": "Choose a specification first."
+   },
+   "Gameplay": {
+      "de": "Spielgeschehen",
+      "en": "Gameplay"
+   },
+   "{count} active conditions": {
+      "de": "{count} aktive Zustände",
+      "en": "{count} active conditions"
+   },
+   "Energy": {
+      "de": "Energie",
+      "en": "Energy"
+   },
+   "Triggers": {
+      "de": "Auslöser",
+      "en": "Triggers"
+   },
+   "manual": {
+      "de": "manuell",
+      "en": "manual"
+   },
+   "Reason": {
+      "de": "Grund",
+      "en": "Reason"
+   },
+   "e.g. curse, wounds treated": {
+      "de": "z. B. Fluch, Wunden versorgt",
+      "en": "e.g. curse, wounds treated"
+   },
+   "Back to LeP": {
+      "de": "Zurück zu LeP",
+      "en": "Back to LeP"
+   },
+   "Subtract": {
+      "de": "Abziehen",
+      "en": "Subtract"
+   },
+   "without Unterkleidung": {
+      "de": "ohne Unterkleidung",
+      "en": "without Unterkleidung"
+   },
+   "Capable of acting despite Schmerz IV": {
+      "de": "Handlungsfähig trotz Schmerz IV",
+      "en": "Capable of acting despite Schmerz IV"
+   },
+   "all checks −4 (S. 34). Ends when the pain changes.": {
+      "de": "alle Proben −4 (S. 34). Endet, sobald sich der Schmerz ändert.",
+      "en": "all checks −4 (p. 34). Ends when the pain changes."
+   },
+   "End": {
+      "de": "Beenden",
+      "en": "End"
+   },
+   "Schmerz IV: incapacitated": {
+      "de": "Schmerz IV: handlungsunfähig",
+      "en": "Schmerz IV: incapacitated"
+   },
+   "A successful Selbstbeherrschung check (Handlungsfähigkeit bewahren) keeps the hero capable of acting (S. 34).": {
+      "de": "Eine gelungene Probe auf Selbstbeherrschung (Handlungsfähigkeit bewahren) hält den Helden handlungsfähig (S. 34).",
+      "en": "A successful Selbstbeherrschung check (Handlungsfähigkeit bewahren) keeps the hero capable of acting (p. 34)."
+   },
+   "Capable of acting despite Schmerz IV: all checks −4 until the pain changes.": {
+      "de": "Handlungsfähig trotz Schmerz IV: alle Proben −4, bis sich der Schmerz ändert.",
+      "en": "Capable of acting despite Schmerz IV: all checks −4 until the pain changes."
+   },
+   "Still incapacitated. Whether and when the hero may try again is the GM’s call.": {
+      "de": "Weiterhin handlungsunfähig. Ob und wann ein neuer Versuch erlaubt ist, entscheidet der Meister.",
+      "en": "Still incapacitated. Whether and when the hero may try again is the GM’s call."
+   },
+   "Handlungsfähigkeit bewahren: stay capable of acting despite Schmerz IV": {
+      "de": "Handlungsfähigkeit bewahren: trotz Schmerz IV handlungsfähig bleiben",
+      "en": "Handlungsfähigkeit bewahren: stay capable of acting despite Schmerz IV"
+   },
+   "Start money": {
+      "de": "Startgeld",
+      "en": "Start money"
+   },
+   "only an unfree clothing package": {
+      "de": "nur ein Kleidungspaket (Unfrei)",
+      "en": "only an unfree clothing package"
+   },
+   "Show row": {
+      "de": "Zeile einblenden",
+      "en": "Show row"
+   },
+   "Hide row": {
+      "de": "Zeile ausblenden",
+      "en": "Hide row"
+   },
+   "{count} hidden": {
+      "de": "{count} ausgeblendet",
+      "en": "{count} hidden"
+   },
+   "Hide again": {
+      "de": "Wieder ausblenden",
+      "en": "Hide again"
+   },
+   "Show": {
+      "de": "Anzeigen",
+      "en": "Show"
    }
 }

@@ -27,6 +27,9 @@ export const combatSettingsSchema = z.object({
    })).optional(),
    conditions: z.partialRecord(z.enum(['Belastung', ...manualCombatConditions]), z.number().int().min(0).max(4)).optional(),
    statuses: z.array(z.enum(statusNames)).max(statusNames.length).optional(),
+   painModifier: z.object({ delta: z.number().int().min(-4).max(4), note: z.string().trim().max(60) }).optional(),
+   // true after a successful Selbstbeherrschung (Handlungsfähigkeit bewahren) at Schmerz IV, false ends it (S. 34)
+   painResisted: z.boolean().optional(),
    triggers: z.array(z.string().trim().min(1).max(200)).max(20).optional(),
    wornArmor: z.string().trim().min(1).max(200).nullable().optional(),
    modifiers: z.object({

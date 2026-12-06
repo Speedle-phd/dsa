@@ -23,6 +23,7 @@ import { RealtimeBridge } from './realtime/RealtimeBridge'
 import { ConnectionBanner } from './realtime/ConnectionBanner'
 import { FightAlerts } from './features/encounter/FightAlerts'
 import { CheckRequestPrompts } from './features/parties/CheckRequestPrompts'
+import { GameplayLauncher } from './features/heroes/GameplayPanel'
 
 function App() {
    return (
@@ -137,6 +138,7 @@ function App() {
          <FightAlerts />
          <CheckRequestPrompts />
          <ScrollToTopButton />
+         <GameplayLauncher />
          <DiceRoller />
       </>
    )

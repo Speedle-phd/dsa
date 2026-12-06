@@ -92,7 +92,8 @@ Traditions (S. 53–54), AP: Elfen 125, Gildenmagier 155, Hexen 135; Boron 130, 
    - Fixed Nov 2026: Stoffbearbeitung was missing from five archetypes (Thallian, Elwene, Selim, Gonzalo 1; Wulfgrimm 8), so the wizard lowered it to 0 and refunded the AP.
    - Not printed and left open: the application of the Fertigkeitsspezialisierung, GM approvals. Mohisch (Orestas) is missing from the language catalog. Elwene has no choice technique at 10 (S. 159): the first option is chosen and lowered to 6.
    - Equipment and money of the archetypes are not copied; start money is the usual 750 S.
-- Not yet: looks tables, Reich/Arm money.
+- Not yet: looks tables.
+- Start money (Dec 2026, user report): 750 S (S. 58) + 250 S per Reich level (S. 168) − 250 S per Arm level (S. 170), never below 0; Arm III gets no money and a worn Kleidungspaket (Unfrei) (`startTables.ts` `creationMoney`, shown on the Finish step, tests).
 
 ## Open questions
 

@@ -34,10 +34,13 @@ export type Hero = {
    familyTree?: FamilyTree
    // Created with "GM approved": the rule points the GM waived (message templates like the creation's open points)
    creationApproval?: { approvedAt: string; points: Array<{ message: string; values?: Record<string, string | number> }> }
+   // Talent and combat technique rows the owner folded away (catalog keys; user decision, Dec 2026)
+   hiddenRows?: HiddenRows
    status: HeroStatus
 }
+export type HiddenRows = { talents: string[]; techniques: string[] }
 
-export type HeroInput = Omit<Hero, '_id' | 'creationApproval'>
+export type HeroInput = Omit<Hero, '_id' | 'creationApproval' | 'hiddenRows'>
 
 export async function getHeroes() {
    const response = await axiosInstance.get<{ chars: Hero[] }>('/api/chars')
@@ -60,6 +63,10 @@ export async function updateHero(id: string, hero: HeroInput) {
       hero,
    )
    return response.data.char
+}
+
+export async function updateHiddenRows(id: string, rows: HiddenRows) {
+   return (await axiosInstance.put<{ char: Hero }>(`/api/chars/${id}/hidden-rows`, rows)).data.char
 }
 
 export async function deleteHero(id: string) {

@@ -95,6 +95,10 @@ export interface IStatsDocument extends Document {
    }
 
    pain: number
+   // Temporary Schmerz from outside the LeP rule (curses, treatment; user decision, Dec 2026): added to the LeP level
+   painModifier?: { delta: number; note: string }
+   // Schmerz IV withstood by Selbstbeherrschung (S. 34): the uncapped pain sum at that moment; valid while it is unchanged
+   painResisted?: number | null
    burden: number
 
    purse: {
@@ -349,6 +353,11 @@ const statsSchema = new Schema<IStatsDocument>(
          required: true,
          default: 0,
       },
+      painModifier: {
+         delta: { type: Number, default: 0, min: -4, max: 4 },
+         note: { type: String, default: '', maxlength: 60 },
+      },
+      painResisted: { type: Number, default: null },
       burden: {
          type: Number,
          required: true,

@@ -14,13 +14,13 @@ type Context = CheckContext
 const contextSchema = z.object({
    modifier: z.coerce.number().int().min(-100).max(100),
    effects: z.array(z.string()),
-   burden: z.boolean().nullable(), movement: z.boolean().nullable(), pleasing: z.boolean().nullable(), preserveAction: z.boolean(), preserveActionCheck: z.boolean(),
+   burden: z.boolean().nullable(), movement: z.boolean().nullable(), pleasing: z.boolean().nullable(),
 })
 const signed = (value: number) => value > 0 ? `+${value}` : `${value}`
 
 function ContextEditor({ context, onSave, onClose, label, options, effects }: {
    context: Context; onSave: (context: Context) => void; onClose: () => void; label: string
-   options: Array<'burden' | 'movement' | 'pleasing' | 'preserveAction' | 'preserveActionCheck'>
+   options: Array<'burden' | 'movement' | 'pleasing'>
    effects: RollEffect[]
 }) {
    const language = useLanguageStore((state) => state.language)
@@ -30,8 +30,6 @@ function ContextEditor({ context, onSave, onClose, label, options, effects }: {
       burden: 'Apply Belastung to this use',
       movement: 'This check requires movement or speech',
       pleasing: 'This talent is pleasing to the deity',
-      preserveAction: 'Schmerz IV: capable of acting after Selbstbeherrschung',
-      preserveActionCheck: 'This is Selbstbeherrschung (Handlungsfähigkeit bewahren)',
    }
    function submit(event: FormEvent<HTMLFormElement>) {
       event.preventDefault()
@@ -53,8 +51,7 @@ function ContextEditor({ context, onSave, onClose, label, options, effects }: {
       const next = { ...context, modifier: form.get('modifier'), effects: selected }
       for (const key of options) {
          const raw = form.get(key)
-         if (key === 'preserveAction' || key === 'preserveActionCheck') next[key] = raw === 'true'
-         else next[key] = raw === '' ? null : raw === 'true'
+         next[key] = raw === '' ? null : raw === 'true'
       }
       const result = contextSchema.safeParse(next)
       if (!result.success) { toast.error(t('Please correct the highlighted values.', language)); return }
@@ -90,7 +87,7 @@ function ContextEditor({ context, onSave, onClose, label, options, effects }: {
                {options.map((key) => <label className='field-group' key={key}>
                   <span>{t(labels[key], language)}</span>
                   <select name={key} defaultValue={context[key] === null ? '' : String(context[key])}>
-                     {key !== 'preserveAction' && key !== 'preserveActionCheck' && <option value=''>{t('Choose for this check', language)}</option>}
+                     <option value=''>{t('Choose for this check', language)}</option>
                      <option value='false'>{t('No', language)}</option><option value='true'>{t('Yes', language)}</option>
                   </select>
                </label>)}

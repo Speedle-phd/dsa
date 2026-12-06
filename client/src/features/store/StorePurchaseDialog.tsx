@@ -3,6 +3,7 @@ import { Coins, FlaskConical, Skull, Leaf, X } from 'lucide-react'
 import { useId, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
+import { QuantityStepper } from '@/components/QuantityStepper'
 import { useModalKeyboard } from '@/components/useModalKeyboard'
 import { companionsKey, updateCompanions } from '@/features/heroes/companionApi'
 import { defaultPlacement } from '@/features/heroes/containers'
@@ -153,11 +154,11 @@ export function StorePurchaseDialog({ item, stats, heroId, onClose }: {
                      <small>{min !== undefined && max !== undefined ? `${min}–${max} S ${t(item.priceUnit ?? '', language)}`
                         : t('The rulebook lists no fixed price: agree on it with the GM.', language)}</small>
                   </label>}
-                  <label className='field-group'>
-                     <span>{t('Quantity', language)}</span>
-                     <input type='number' inputMode='numeric' min={1} max={99} value={quantity}
-                        onChange={(event) => setQuantity(Math.min(99, Math.max(1, Math.trunc(event.target.valueAsNumber) || 1)))} />
-                  </label>
+                  <div className='field-group'>
+                     <span aria-hidden='true'>{t('Quantity', language)}</span>
+                     {/* No fixed upper limit in the book; 9999 only guards against typos (user feedback, Dec 2026) */}
+                     <QuantityStepper value={quantity} min={1} max={9999} label={t('Quantity', language)} presets={[1, 5, 10, 20]} onChange={setQuantity} />
+                  </div>
                   <label className='field-group'>
                      <span>{t('Place or equip in', language)}</span>
                      <PlacementSelect equipment={stats.equipment} item={name} amount={quantity} value={effectivePlacement} onChange={setPlacement} />

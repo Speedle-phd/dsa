@@ -108,14 +108,17 @@ export type CheckContext = {
    burden: boolean | null
    movement: boolean | null
    pleasing: boolean | null
-   preserveAction: boolean
-   preserveActionCheck: boolean
    effects: string[]
 }
 export type CheckModifiers = {
    profiles: CheckProfile[]
    entryEffects: RollEffect[]
    effectivePain: number
+   // Worn armor BE: table row, Belastungsgewöhnung level, BE after the shift, +1 without Unterkleidung (S. 246, 374)
+   armorParts: { table: number; familiarity: number; shifted: number; missingPadding: number }
+   // Schmerz level (S. 29, 34): LeP rule + disadvantage triggers + the manual change, 0–IV
+   // resisted: Schmerz IV withstood with Selbstbeherrschung (S. 34) and the pain unchanged since
+   pain: { total: number; lep: number; triggered: number; manual: number; note: string; resisted: boolean }
    armor: string | null
    burden: number
    otherBurden: number
@@ -148,6 +151,8 @@ export type Stats = {
    dodge: StaticResource
    fatePoints: FatePoints
    pain: number
+   // Manual Schmerz change on top of the LeP level (user decision, Dec 2026)
+   painModifier: { delta: number; note: string }
    burden: number
    purse: {
       dukaten: number

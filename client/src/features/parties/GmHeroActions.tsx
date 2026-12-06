@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Award, HeartCrack, HeartPulse, Minus, Plus, Thermometer } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { LevelGroup } from '@/components/LevelGroup'
 import { QuantityStepper } from '@/components/QuantityStepper'
 import { adjustHealth, getCombatReference, updateCombatSettings } from '@/features/heroes/combatApi'
 import { statusInfo } from '@/features/heroes/conditionInfo'
@@ -15,7 +16,6 @@ import type { BookRules } from '@/features/books/bookRules'
 import { infectDisease, useDiseaseReference } from '@/features/diseases/diseaseApi'
 import { diseaseAllowed } from '@/features/diseases/diseaseRules'
 
-const levels = ['—', 'I', 'II', 'III', 'IV']
 
 // Game effects the party GM may apply to an accepted hero (user decision, Nov 2026). The server checks the GM role
 // on the same endpoints the owner uses; AsP/KaP losses from the GM are plain losses (no casting surcharges).
@@ -87,19 +87,23 @@ export function GmHeroActions({ hero, partyId, rules }: { hero: PartyHero; party
 
       {reference.data && <fieldset className='gm-actions-group'>
          <legend>{t('Conditions', language)}</legend>
-         <div className='gm-conditions'>
-            {reference.data.conditions.map((key) => <label key={key} className='gm-condition'>
-               <span>{t(key, language)}</span>
-               <select className='combat-condition-select' value={conditions[key] ?? 0} disabled={busy}
-                  onChange={(event) => {
-                     // Read now: the controlled select is reset before the mutation runs
-                     const level = Number(event.target.value)
-                     run(() => updateCombatSettings(statsId, { conditions: { ...conditions, [key]: level } }), 'Condition changed.')
-                  }}>
-                  {levels.map((label, value) => <option key={value} value={value}>{label}</option>)}
-               </select>
-            </label>)}
-         </div>
+         <ul className='condition-list'>
+            {reference.data.conditions.map((key) => <li key={key} className='condition-row'>
+               <span className='condition-name'>{t(key, language)}</span>
+               <LevelGroup label={`${t(key, language)} ${t('Level', language)}`} value={conditions[key] ?? 0} disabled={busy}
+                  onChange={(level) => run(() => updateCombatSettings(statsId, { conditions: { ...conditions, [key]: level } }), 'Condition changed.')} />
+            </li>)}
+            {hero.painModifier && <li className='condition-row is-pain'>
+               <span className='condition-name'>{t('Schmerz', language)}</span>
+               <LevelGroup label={`${t('Schmerz', language)} ${t('Level', language)}`} value={hero.pain ?? 0} disabled={busy}
+                  marker={Math.min(4, hero.painAutomatic ?? 0)} markerLabel={t('LeP', language)}
+                  onChange={(level) => run(() => updateCombatSettings(statsId, { painModifier: {
+                     delta: Math.max(-4, Math.min(4, level - (hero.painAutomatic ?? 0))), note: hero.painModifier?.note ?? '' } }), 'Condition changed.')} />
+               {hero.painModifier.delta !== 0 && <button type='button' className='quiet-button' disabled={busy}
+                  onClick={() => run(() => updateCombatSettings(statsId, { painModifier: { delta: 0, note: '' } }), 'Condition changed.')}>
+                  {t('Back to LeP', language)}</button>}
+            </li>}
+         </ul>
       </fieldset>}
 
       {diseases.length > 0 && <div className='gm-actions-row'>

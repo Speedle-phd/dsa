@@ -152,7 +152,7 @@ Nachteile (S. 48–49):
 - Blutrausch (S. 171): after "Take a hit" raises Schmerz, the fight panel offers the status (never automatic).
 - Dunkelsicht I/II and Nachtblind (S. 164, 173) adjust a sight level marked "caused by darkness" in the fight Situation card; complete darkness (level 4) is unchanged.
 - Conditional SK/ZK (Gift-/Krankheitsresistenz/-anfällig, Zauberanfällig, Schwer zu verzaubern, Wahrer Name; S. 165–179) are listed under the Overview resources; display only, the app has no checks against the hero.
-- Reminders only (no supporting rules in the app): Hitze-/Kälteresistenz/-empfindlich (no climate rules), Eisenaffine Aura (Bann des Eisens not implemented), Nichtschläfer/Schlafwandler (notes in the rest dialog), Reich/Arm (creation money), Mystiker/Pragmatiker and Schwacher Karmalkörper (no liturgies yet), Körpergebundene Kraft (lose 10 AsP by hand).
+- Reminders only (no supporting rules in the app): Hitze-/Kälteresistenz/-empfindlich (no climate rules), Eisenaffine Aura (Bann des Eisens not implemented), Nichtschläfer/Schlafwandler (notes in the rest dialog), Mystiker/Pragmatiker and Schwacher Karmalkörper (no liturgies yet), Körpergebundene Kraft (lose 10 AsP by hand).
 - Not yet possible: Begabung/Herausragende Fertigkeit for spells; the catalog parameter only accepts talents.
 
 ## Decisions

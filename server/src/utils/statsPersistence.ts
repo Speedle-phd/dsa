@@ -51,6 +51,8 @@ export function syncResources(stat: IStatsDocument) {
    stat.pain = calcPain(stat.health.current, stat.health.max)
    stat.mana.current = Math.min(stat.mana.current, stat.mana.max)
    if (stat.karmaEnergy.current != null) stat.karmaEnergy.current = Math.min(stat.karmaEnergy.current, stat.karmaEnergy.max)
+   // Pech lowers the Schips maximum (S. 174); a stored current above it (e.g. 3 from creation) is clamped like LeP/AsP/KaP
+   if (stat.fatePoints) stat.fatePoints.current = Math.min(stat.fatePoints.current ?? stat.fatePoints.max, stat.fatePoints.max)
 }
 
 export async function saveStats(stat: IStatsDocument) {

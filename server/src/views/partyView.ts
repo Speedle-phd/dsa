@@ -19,6 +19,9 @@ export type PartyHeroView = HeroBasics & {
    statsId?: string
    // Stored statuses (switchable) and those from disadvantages (Blind, Taub, Stumm), which cannot be switched off
    storedStatuses?: string[]
+   // GM: the Schmerz level from LeP and triggers, and the manual change on top (user decision, Dec 2026)
+   painAutomatic?: number
+   painModifier?: { delta: number; note: string }
    permanentStatuses?: string[]
    fatePoints?: Bar
    dodge?: number
@@ -37,7 +40,7 @@ export function partyHeroView(detail: RosterDetail, basics: HeroBasics, stats: P
       return detail === 'name' ? { name: basics.name, species: '', profession: '', detail, canOpenSheet: false } : view
    }
    Object.assign(view, {
-      health: bar(stats.health), mana: bar(stats.mana), karmaEnergy: bar(stats.karmaEnergy), pain: stats.pain ?? 0,
+      health: bar(stats.health), mana: bar(stats.mana), karmaEnergy: bar(stats.karmaEnergy), pain: stats.checkModifiers?.pain.total ?? stats.pain ?? 0,
       statuses: [...new Set([...(stats.statuses ?? []), ...(stats.permanentStatuses ?? [])])],
       conditions: Object.fromEntries(Object.entries(stats.combatConditions ?? {}).filter(([, level]) => level > 0)),
    })
@@ -45,6 +48,8 @@ export function partyHeroView(detail: RosterDetail, basics: HeroBasics, stats: P
       Object.assign(view, {
          statsId,
          storedStatuses: stats.statuses ?? [],
+         painAutomatic: stats.checkModifiers ? stats.checkModifiers.pain.lep + stats.checkModifiers.pain.triggered : stats.pain ?? 0,
+         painModifier: stats.painModifier ?? { delta: 0, note: '' },
          permanentStatuses: stats.permanentStatuses ?? [],
          fatePoints: bar(stats.fatePoints),
          dodge: stats.dodge?.max,

@@ -15,6 +15,7 @@ import { capsFor, creationLimits, type ExperienceLevel } from './experienceCaps'
 import { cultureFor, type CultureDefinition } from './cultureCatalog'
 import { professionFor, resolvedProfession, type ProfessionDefinition } from './professionCatalog'
 import { speciesFor, type SpeciesKey } from './speciesCatalog'
+import { creationMoney } from './startTables'
 
 export const attributeKeys: TalentAttribute[] = ['courage', 'wisdom', 'intuition', 'charisma', 'fingerDexterity', 'dexterity', 'constitution', 'strength']
 export const creationSections = ['basics', 'species', 'culture', 'attributes', 'profession', 'entries', 'skills', 'abilities', 'finish'] as const
@@ -82,6 +83,8 @@ export type CreationLedger = {
    warnings: CreationWarning[]
    // The species' strongly recommended entries (S. 91, 94): whether the hero has each, and the selection that adds it
    recommended: Array<{ name: string; chosen: boolean; selection: EntrySelection | null }>
+   // Start money with Reich/Arm (S. 58, 168, 170)
+   money: ReturnType<typeof creationMoney>
    // What still stops "Create hero": every violation, or with GM approval only the unwaivable ones; `waived` = the rest
    blocking: CreationIssue[]
    waived: CreationIssue[]
@@ -506,6 +509,7 @@ export function creationLedger(draft: CreationDraftData): CreationLedger {
       usage: { attributeSum, advantageAp, disadvantageAp, spells: spellCount, liturgies: liturgyCount },
       liturgies: liturgyRows, combatAbilities: combatRows,
       packageTalents, talents, techniques, spells, entries, granted, derived, violations, warnings, recommended,
+      money: creationMoney(owned('advantages'), owned('disadvantages')),
       blocking: draft.gmApproved ? violations.filter((issue) => !waivable(issue)) : violations,
       // An unapproved unusual choice reads "Unusual choice: …" once the GM approves the whole hero
       waived: draft.gmApproved ? violations.filter(waivable).map((issue) =>

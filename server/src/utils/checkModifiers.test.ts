@@ -97,6 +97,64 @@ describe('Condition and worn armor modifiers (S. 23, 32–34, 246)', () => {
    })
 })
 
+describe('Manual Schmerz change on top of the LeP level (S. 29, 34; user decision Dec 2026)', () => {
+   it('adds the change to the LeP level and reports each part', () => {
+      const result = checkModifiers({ ...stats, pain: 2, painModifier: { delta: 1, note: 'Fluch' } })
+      expect(result.pain).toEqual({ total: 3, lep: 2, triggered: 0, manual: 1, note: 'Fluch', resisted: false })
+      expect(getProfile(result, 'attribute').total).toBe(-3)
+      expect(result.speed.total).toBe(-3)
+   })
+   it('keeps the total between 0 and IV', () => {
+      expect(checkModifiers({ ...stats, pain: 1, painModifier: { delta: -3, note: '' } }).pain.total).toBe(0)
+      const high = checkModifiers({ ...stats, pain: 4, painModifier: { delta: 2, note: '' } })
+      expect(high.pain.total).toBe(4)
+      expect(getProfile(high, 'attribute').blocked).toContain('Schmerz IV: Selbstbeherrschung required to remain capable of acting.')
+   })
+   it('can bring Schmerz without any LeP loss, and Zäher Hund still lowers its effect (S. 169)', () => {
+      const result = checkModifiers({ ...stats, painModifier: { delta: 2, note: '' }, advantages: ['Zäher Hund'] })
+      expect(result.pain.total).toBe(2)
+      expect(result.effectivePain).toBe(1)
+   })
+})
+
+describe('Schmerz IV withstood with Selbstbeherrschung (S. 34; duration: user decision Dec 2026)', () => {
+   const blocked = (result: ReturnType<typeof checkModifiers>) => getProfile(result, 'attribute').blocked
+   const message = 'Schmerz IV: Selbstbeherrschung required to remain capable of acting.'
+   it('Schmerz IV blocks every check until the check succeeds', () => {
+      const result = checkModifiers({ ...stats, pain: 4 })
+      expect(blocked(result)).toContain(message)
+      expect(result.speed.blocked).toBe(true)
+   })
+   it('after a success the hero acts with all checks −4', () => {
+      const result = checkModifiers({ ...stats, pain: 4, painResisted: 4 })
+      expect(result.pain.resisted).toBe(true)
+      expect(blocked(result)).not.toContain(message)
+      expect(getProfile(result, 'attribute').total).toBe(-4)
+      expect(result.speed.blocked).toBe(false)
+   })
+   it('ends when the pain changes: a new manual level needs a new check', () => {
+      const result = checkModifiers({ ...stats, pain: 4, painModifier: { delta: 1, note: '' }, painResisted: 4 })
+      expect(result.pain.resisted).toBe(false)
+      expect(blocked(result)).toContain(message)
+   })
+   it('does nothing below Schmerz IV', () => {
+      expect(checkModifiers({ ...stats, pain: 3, painResisted: 3 }).pain.resisted).toBe(false)
+   })
+})
+
+describe('Worn armor BE parts (S. 246, 374)', () => {
+   it('Schuppenrüstung without Unterkleidung: table BE 2 + 1 = 3', () => {
+      const result = checkModifiers({ ...stats, wornArmor: 'Schuppenrüstung', equipment: [{ item: 'Schuppenrüstung', amount: 1 }] })
+      expect(result.armorParts).toEqual({ table: 2, familiarity: 0, shifted: 2, missingPadding: 1 })
+      expect(result.armorBurden).toBe(3)
+   })
+   it('Belastungsgewöhnung I moves Plattenrüstung two rows up: it hinders like Kettenrüstung (S. 246 example)', () => {
+      const result = checkModifiers({ ...stats, wornArmor: 'Plattenrüstung', combatSpecialAbilities: ['Belastungsgewöhnung I'] })
+      expect(result.armorParts).toEqual({ table: 3, familiarity: 1, shifted: 2, missingPadding: 0 })
+      expect(result.armorBurden).toBe(2)
+   })
+})
+
 describe('Unterkleidung für Metallrüstungen (S. 374)', () => {
    const chain = { pain: 0, combatConditions: {}, combatSpecialAbilities: [] as string[] }
    it('raises BE by 1 when metal armor is worn without equipped underclothes', () => {

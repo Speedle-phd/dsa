@@ -77,6 +77,13 @@ Implementation: `server/src/utils/statusRules.ts` (catalog, `statusRollEffects` 
 - Confirmed by the user, Nov 2026: Zustand ignorieren (Schip) ignores Zustände only, not statuses (S. 30 names Zustände).
 - Confirmed by the user, Nov 2026: Blutrausch ignores Schmerz penalties (checks and GS) but Schmerz IV still blocks; the 8-level count is unchanged.
 
+### Decisions (Schmerz changes, user decisions Dec 2026)
+
+- Schmerz stays computed from LeP (S. 34); effects the app does not model (curses, treatment, GM rulings) change it through a **manual difference** on top: `stats.painModifier { delta −4…+4, note }`. Total = LeP level + trigger levels + difference, kept between 0 and IV (`checkModifiers` → `pain { total, lep, triggered, manual, note }`); Zäher Hund/Zerbrechlich still change the effect as before. The difference stays until "Back to LeP" (no expiry); when LeP changes, it stays a difference.
+- Chosen in a 0–IV button group (`LevelGroup`, LeP level marked); a click stores level − automatic level. Owner and party GM may change it (`combat-settings`, GM allowed `statuses`, `conditions`, `painModifier`).
+- Not covered by the book text we have: whether Schmerz from several sources adds up or the highest counts. The app adds them, capped at IV (as before for triggers).
+- Schmerz IV and Selbstbeherrschung (S. 34: a check on Handlungsfähigkeit bewahren keeps the hero capable of acting, then all checks −4). The book gives no duration and no retry rule; user decisions: a success lasts **until the pain changes** (any change of LeP level, trigger or manual difference; stored as the uncapped sum in `stats.painResisted`), a new try after a failure is **offered, the GM decides**, and the state is **stored on the hero** (owner and GM may end it). Flow: `PainIvNotice` (gameplay panel, Combat tab, fight window) → Selbstbeherrschung dialog with the fixed application → success saved automatically; a Selbstbeherrschung roll from the talent list offers the same as a button. The former per-check toggle is gone.
+
 Eingeengt modifiers, AT/PA (S. 36): short weapons ±0/±0; medium −4/−4; long −8/−8; small shields −2/−2; medium shields −4/−3; large shields −6/−4.
 
 Schips: uses, 1 Schip each (S. 29–30):

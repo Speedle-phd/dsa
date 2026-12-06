@@ -114,6 +114,23 @@ describe('Kulturen (S. 41–42, 95–126)', () => {
    })
 })
 
+describe('Start money with Reich and Arm (S. 58, 168, 170)', () => {
+   const money = (entries: CreationDraftData['entries']) => creationLedger(draft({ species: 'Mensch', entries })).money
+   const entry = (category: 'advantages' | 'disadvantages', catalogKey: string, level: number) => ({ category, catalogKey, level, detail: '', application: '' })
+   it('750 Silbertaler without either', () => {
+      expect(money([])).toMatchObject({ silver: 750, clothing: null })
+   })
+   it('Reich II: +250 S per level = 1,250 S', () => {
+      expect(money([entry('advantages', 'Reich', 2)])).toMatchObject({ silver: 1250, rich: 2 })
+   })
+   it('Arm II: −250 S per level = 250 S', () => {
+      expect(money([entry('disadvantages', 'Arm', 2)])).toMatchObject({ silver: 250, poor: 2, clothing: null })
+   })
+   it('Arm III: no start money, only a Kleidungspaket (Unfrei)', () => {
+      expect(money([entry('disadvantages', 'Arm', 3)])).toMatchObject({ silver: 0, clothing: 'Kleidungspaket (Unfrei)' })
+   })
+})
+
 describe('GM approval at the finish (user decision, Nov 2026; AP account S. 38, 56)', () => {
    // A Mensch from Andergast with KL 15 (above the Erfahren maximum 14, S. 39) and an unapproved unusual species choice
    const ruleBreaker = (change: Partial<CreationDraftData> = {}) => draft({

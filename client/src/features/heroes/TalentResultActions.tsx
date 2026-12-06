@@ -8,6 +8,7 @@ import { activeEffectsKey, startAbilityEffect, useActiveEffects } from './active
 import type { ProbeResultState } from './ProbeDialog'
 import type { Stats } from './statsApi'
 import { talentDetails } from './talentDetails'
+import { useConditionSave } from './conditionSave'
 import { HerbKnowledge } from '@/features/herbs/HerbKnowledge'
 import { WildFoodHere } from '@/features/herbs/WildFood'
 
@@ -27,18 +28,26 @@ export function TalentResultActions({ stats, talentKey, state }: { stats: Stats;
       },
       onError: (error) => toast.error(getErrorMessage(error)),
    })
+   const resist = useConditionSave(stats.charId, stats._id)
    const owns = (name: string) => stats.generalSpecialAbilities.includes(name)
    const quality = state.result.success ? state.quality ?? 0 : 0
    if (!quality) return null
    const food = talentDetails[talentKey]?.food
    const foodAbility = foodAbilities[talentKey]
    const painRunning = running.some((effect) => effect.key === 'painSuppression')
+   const painIv = (stats.checkModifiers.pain.total >= 4 || stats.checkModifiers.effectivePain >= 4)
    return <>
+      {/* source: DSA5 Regelwerk, S. 34 (Schmerz IV: a successful Selbstbeherrschung check keeps the hero capable of acting) */}
+      {talentKey === 'selbstbeherrschung' && painIv && <section className='probe-asp'>
+         {stats.checkModifiers.pain.resisted ? <p className='probe-asp-spent'><Shield size={16} />{t('Capable of acting despite Schmerz IV: all checks −4 until the pain changes.', language)}</p>
+            : <button className='primary-button' type='button' disabled={resist.isPending} onClick={() => resist.mutate({ painResisted: true })}>
+               <Shield size={16} />{t('Handlungsfähigkeit bewahren: stay capable of acting despite Schmerz IV', language)}</button>}
+      </section>}
       {/* source: DSA5 Regelwerk, S. 219 (Schmerzen unterdrücken: needs at least Schmerz I; one level per QS) */}
-      {talentKey === 'selbstbeherrschung' && owns('Schmerzen unterdrücken') && stats.pain >= 1 && <section className='probe-asp'>
+      {talentKey === 'selbstbeherrschung' && owns('Schmerzen unterdrücken') && stats.checkModifiers.pain.total >= 1 && <section className='probe-asp'>
          {suppress.isSuccess || painRunning ? <p className='probe-asp-spent'><Shield size={16} />{t('Schmerz suppressed for this fight (Betäubung I when it ends).', language)}</p>
-            : <button className='primary-button' type='button' disabled={suppress.isPending} onClick={() => suppress.mutate(Math.min(quality, stats.pain))}>
-               <Shield size={16} />{t('Schmerzen unterdrücken: ignore {n} level(s) of Schmerz', language).replace('{n}', String(Math.min(quality, stats.pain)))}
+            : <button className='primary-button' type='button' disabled={suppress.isPending} onClick={() => suppress.mutate(Math.min(quality, stats.checkModifiers.pain.total))}>
+               <Shield size={16} />{t('Schmerzen unterdrücken: ignore {n} level(s) of Schmerz', language).replace('{n}', String(Math.min(quality, stats.checkModifiers.pain.total)))}
             </button>}
       </section>}
       {/* source: DSA5 Regelwerk, S. 215 (Anführer: up to QS+1 allies in sight and hearing) */}

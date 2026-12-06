@@ -9,7 +9,7 @@ import type { CheckContext, CheckProfile, Stats, TargetRule } from './statsApi'
 import { talentCatalog } from './talentCatalog'
 
 type ContextStore = { entries: Record<string, CheckContext>; set: (key: string, context: CheckContext) => void }
-export const emptyContext: CheckContext = { modifier: 0, burden: null, movement: null, pleasing: null, preserveAction: false, preserveActionCheck: false, effects: [] }
+export const emptyContext: CheckContext = { modifier: 0, burden: null, movement: null, pleasing: null, effects: [] }
 // Temporary play-session inputs, shared across tabs; never change the hero's permanent base values.
 const useCheckContext = create<ContextStore>((set) => ({
    entries: {}, set: (key, context) => set((state) => ({ entries: { ...state.entries, [key]: context } })),
@@ -57,7 +57,7 @@ export function useCheckState(stats: Stats, kind: CheckProfile['kind'], checkKey
    const artefacts = useArtefactWoods(stats)
    const effects = matchingEffects(stats, kind, checkKey)
    const activeEffects = effects.filter((effect) => effect.automatic || context.effects.includes(effect.id))
-   const options: Array<'burden' | 'movement' | 'pleasing' | 'preserveAction' | 'preserveActionCheck'> = []
+   const options: Array<'burden' | 'movement' | 'pleasing'> = []
    const unresolved: string[] = []
    const combat = kind === 'attack' || kind === 'ranged' || kind === 'defense'
    if (burden === 'maybe') {
@@ -72,8 +72,6 @@ export function useCheckState(stats: Stats, kind: CheckProfile['kind'], checkKey
       options.push('pleasing')
       if (context.pleasing === null) unresolved.push('Choose whether this talent is pleasing to the deity.')
    }
-   if (stats.pain >= 4 || stats.checkModifiers.effectivePain >= 4) options.push('preserveAction')
-   if ((stats.pain >= 4 || stats.checkModifiers.effectivePain >= 4) && kind === 'talent' && checkKey === 'selbstbeherrschung') options.push('preserveActionCheck')
    const profile = findProfile(stats, kind, {
       burden: combat ? kind !== 'ranged' : kind === 'talent' && (burden === 'maybe' ? context.burden === true : burden),
       movement: combat || context.movement === true,
@@ -83,8 +81,8 @@ export function useCheckState(stats: Stats, kind: CheckProfile['kind'], checkKey
    const painLevel = stats.checkModifiers.effectivePain
    const blocked = [...(ignoreConditions ? [] : profile?.blocked ?? ['Modifier data is unavailable.'])]
       .filter((reason) => !(suppressed && painLevel - suppressed.value < 4 && reason.startsWith('Schmerz IV:')))
-      .filter((reason) => !((context.preserveAction || (kind === 'talent' && checkKey === 'selbstbeherrschung' && context.preserveActionCheck)) &&
-         reason.startsWith('Schmerz IV:')))
+      // source: DSA5 Regelwerk, S. 34 (the Selbstbeherrschung check that keeps the hero capable of acting is itself allowed)
+      .filter((reason) => !(kind === 'talent' && checkKey === 'selbstbeherrschung' && reason.startsWith('Schmerz IV:')))
    for (const effect of activeEffects) if (effect.blocked) blocked.push(`${translateRuleLabel(effect.label, language)}: ${effect[language]}`)
    // Stance, Patzer Schmerz and Anführer of this KR (shared with the GM overview, checkProfiles.ts)
    const round = roundSources(kind, checkKey, { stance, leader, tempPain, ignoreConditions })

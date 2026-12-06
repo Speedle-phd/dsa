@@ -27,6 +27,8 @@ import { useTalentProbe } from './talentOptions'
 import { useOptionalRules } from '@/features/books/bookApi'
 import { OptionalRuleNotes } from '@/features/books/OptionalRuleNotes'
 import { ExtendedChecks } from './ExtendedChecks'
+import { HiddenRowsHint, RowVisibilityButton } from './HiddenRowControls'
+import { useHiddenRows } from './hiddenRows'
 import {
    attributeLabels,
    attributeModifierColumns,
@@ -66,6 +68,9 @@ function TalentRow({
    language,
    stats,
    spendAP,
+   hidden,
+   leaving,
+   onToggleHidden,
 }: {
    talent: TalentDefinition
    entry: TalentEntry | undefined
@@ -76,6 +81,10 @@ function TalentRow({
    language: 'de' | 'en'
    stats: Stats
    spendAP: boolean
+   // Folded away by the owner (shown dimmed while the group shows its hidden rows) / just being folded away
+   hidden: boolean
+   leaving: boolean
+   onToggleHidden: () => void
 }) {
    // Every talent is active from FW 0 (S. 25)
    const value = entry?.value ?? 0
@@ -96,7 +105,7 @@ function TalentRow({
    }
 
    return (
-      <tr className='talent-row'>
+      <tr className={`talent-row${hidden ? ' is-hidden-row' : ''}${leaving ? ' is-leaving' : ''}`}>
          <td data-label={t('Talent', language)}>
             <div className='talent-name-cell'>
                <button type='button' className='talent-probe-button'
@@ -109,6 +118,7 @@ function TalentRow({
                <CheckValue stats={stats} base={probe.map((attr) => stats[attr])} kind='talent'
                   checkKey={talent.key} label={t(talent.label, language)} complex={talent.category === 'knowledge'}
                   burden={getTalentBurdenLevel(talent.key) === 'maybe' ? 'maybe' : getTalentBurdenLevel(talent.key) === 'yes'} />
+               <RowVisibilityButton hidden={hidden} label={t(talent.label, language)} onToggle={onToggleHidden} language={language} />
             </div>
             {isRolling && <TalentProbeDialog stats={stats} talent={talent} value={value} onClose={() => setIsRolling(false)} />}
          </td>
@@ -295,6 +305,9 @@ export function TalentsTab({ hero }: { hero: Hero }) {
    })
    const stats = statsQuery.data
    const queryKey = ['stats', hero._id]
+   const hiddenRows = useHiddenRows(hero, 'talents')
+   // Talent groups whose hidden rows are shown (dimmed) right now
+   const [showingHidden, setShowingHidden] = useState<string[]>([])
 
    const talentsByKey = useMemo(
       () => new Map((stats?.talents ?? []).map((entry) => [entry.key, entry])),
@@ -380,7 +393,7 @@ export function TalentsTab({ hero }: { hero: Hero }) {
                         </tr>
                      </thead>
                      <tbody>
-                        {talentsByCategory(category).map((talent) => (
+                        {talentsByCategory(category).filter((talent) => !hiddenRows.isHidden(talent.key) || showingHidden.includes(category)).map((talent) => (
                            <TalentRow
                               key={talent.key}
                               talent={talent}
@@ -392,11 +405,17 @@ export function TalentsTab({ hero }: { hero: Hero }) {
                               language={language}
                               stats={stats}
                               spendAP={spendAP}
+                              hidden={hiddenRows.isHidden(talent.key)}
+                              leaving={hiddenRows.isLeaving(talent.key)}
+                              onToggleHidden={() => hiddenRows.toggle(talent.key)}
                            />
                         ))}
                      </tbody>
                   </table>
                   </div>
+                  <HiddenRowsHint count={hiddenRows.hiddenCount(talentsByCategory(category).map((talent) => talent.key))}
+                     open={showingHidden.includes(category)} language={language}
+                     onToggle={() => setShowingHidden((list) => list.includes(category) ? list.filter((entry) => entry !== category) : [...list, category])} />
                </div>
             ))}
          </section>

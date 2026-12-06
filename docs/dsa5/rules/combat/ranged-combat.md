@@ -56,3 +56,22 @@ Load times (S. 245, 249): after the last load action the weapon is ready. 0 acti
 - Ammunition is deducted automatically per shot from a carried (not stashed) entry; without ammunition the shot is blocked. User decision, Nov 2026.
 - Crossbow Schnellladen halves round half up (S. 17). User decision, Nov 2026.
 - App choice, not a user decision: reload values that are not a single number (Eisenwalder `2/10`) are tracked by hand.
+
+## Wurfwaffen and improvised throws (researched and decided Dec 2026, **not built yet**)
+
+Rulebook facts (checked in the PDF, Dec 2026):
+- Kampftechnik Wurfwaffen: FF, StF B; "Neben Steinen fallen vor allem alle Arten von Speeren, Wurfdolchen und -beilen unter diese Kampftechnik" (S. 245).
+- Table S. 372: Schneidzahn 1W6+4, Stein 1W6 (gratis), Wurfbeil 1W6+3, Wurfdolch 1W6+1, Wurfkeule 1W6+2, Wurfring/-scheibe/-stern 1W6+1 (all LZ 1, RW 2/10/15), Wurfspeer 2W6+2 (LZ 2, RW 5/25/40). Already in the store and fight panel.
+- The normal Speer/Holzspeer have melee values only (Stangenwaffen, S. 368); only the Wurfspeer has throwing values.
+- Defense against thrown weapons: dodge or shield −2 (S. 243–244). "Wurfgeschosse können eingesammelt und wiederverwendet werden" (S. 246).
+- No rule or values for throwing other objects in the core rulebook (whole book searched) or Archiv der Kräuter. AdK "(i)" (S. 311–312: a 19 needs a botch confirmation, defender +2) is for improvised *melee* weapons with printed values.
+
+User decisions (grilling, Dec 2026):
+1. **Improvised throw**: a fight-panel action for any equipped item that is not a Wurfwaffe (Dolch, Beil, Speer, bottle …), rolled on the Wurfwaffen FK; the **GM enters** TP, range and a modifier (default 0), with the Stein's values (1W6 · 2/10/15) as a one-click suggestion; labelled "GM decision, no book values". The (i) rules are **not** applied automatically, only shown as a note.
+2. **Speer**: no assumed throwing values; thrown only via the improvised throw. Other books' values (e.g. Aventurische Rüstkammer) are added as data once the user names a source.
+3. **Thrown items lie on the ground**: every throw (book or improvised) moves **one** item of the stack to a placement "Thrown (on the ground)": not carried weight, not available in fights, own group in the inventory with "Pick up" (back to the previous placement).
+4. **End fight** lists items on the ground: "Pick everything up", or per item "Leave it" / "Lost" (removed from the inventory).
+5. Only **equipped** items can be thrown (as all fight equipment); stones too.
+6. **Party fights**: same flow; the player enters the GM's values; no board markers for items on the ground (version 1).
+
+Today (before the build): thrown weapons are not consumed and stay in the hand (`server/src/utils/ammunition.ts`).

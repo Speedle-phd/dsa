@@ -66,6 +66,16 @@ export async function createCharacter(req: Request, res: Response) {
    res.status(201).json(buildCharResponse(char))
 }
 
+// Rows the owner folded away on the Talents and Combat tabs; its own route so an update never touches other fields
+export async function updateHiddenRows(req: Request, res: Response) {
+   if (!req.user) throw new UnauthorizedError('User not authenticated')
+   const char = await Char.findOne({ _id: req.params.id, userId: req.user._id })
+   if (!char) throw new NotFoundError('Character not found')
+   char.hiddenRows = { talents: [...new Set(req.body.talents as string[])], techniques: [...new Set(req.body.techniques as string[])] }
+   await char.save()
+   res.status(200).json(buildCharResponse(char))
+}
+
 export async function updateCharacter(req: Request, res: Response) {
    if (!req.user) {
       throw new UnauthorizedError('User not authenticated')

@@ -29,6 +29,8 @@ export type CombatSettingsInput = {
    triggers?: Stats['triggers']
    modifiers?: Stats['combatModifiers']
    wornArmor?: Stats['wornArmor']
+   painModifier?: Stats['painModifier']
+   painResisted?: boolean
 }
 
 export async function getCombatReference() {

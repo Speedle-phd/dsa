@@ -99,3 +99,9 @@ export const createCharSchema = z.object({
 })
 
 export const updateCharSchema = createCharSchema.partial()
+
+// Folded-away rows on the Talents and Combat tabs (catalog keys; display only)
+export const hiddenRowsSchema = z.object({
+   talents: z.array(z.string().trim().min(1).max(80)).max(100),
+   techniques: z.array(z.string().trim().min(1).max(80)).max(40),
+})

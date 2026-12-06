@@ -85,6 +85,8 @@ export type PublicChar = {
    }
    // Created with "GM approved": the rule points the GM waived (message templates, translated by the client)
    creationApproval?: { approvedAt: string; points: Array<{ message: string; values?: Record<string, string | number> }> }
+   // Talent and combat technique rows the owner folded away (user decision, Dec 2026)
+   hiddenRows: { talents: string[]; techniques: string[] }
    status: CharacterStatus
    createdAt: string
    updatedAt: string
@@ -269,6 +271,7 @@ export type PublicStats = {
       max: number
    }
    pain: number
+   painModifier: { delta: number; note: string }
    burden: number
    purse: {
       dukaten: number

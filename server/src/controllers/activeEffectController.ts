@@ -142,7 +142,7 @@ export async function activeEffectActionController(req: Request, res: Response) 
 export async function startAbilityEffectController(req: Request, res: Response) {
    const { stat, userId } = await owner(req)
    const { ability, quality, weapon } = abilityEffectSchema.parse(req.body)
-   const spec = abilityEffectSpec({ generalSpecialAbilities: stat.generalSpecialAbilities, pain: stat.pain ?? 0, spells: stat.spells,
+   const spec = abilityEffectSpec({ generalSpecialAbilities: stat.generalSpecialAbilities, pain: Math.min(4, Math.max(0, (stat.pain ?? 0) + (stat.painModifier?.delta ?? 0))), spells: stat.spells,
       weapons: stat.equipment.filter((item) => item.amount > 0).map((item) => item.item) }, ability, quality, weapon)
    await ActiveEffect.deleteMany({ statsId: stat._id, userId, key: spec.key })
    await createEffect(stat._id, userId, spec)

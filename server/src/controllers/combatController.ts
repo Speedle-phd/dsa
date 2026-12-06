@@ -8,7 +8,7 @@ import {
 } from '@/utils/combatRules'
 import { combatSettingsSchema, healthAdjustmentSchema } from '@/validations/combatValidation'
 import { combatAbilityEffect } from '@/utils/combatAbilityEffects'
-import { armorIndex } from '@/utils/checkModifiers'
+import { armorIndex, painLevels } from '@/utils/checkModifiers'
 import { equippedArmor, normalizeArmorEquipment } from '@/utils/armorEquipment'
 import { endBloodRage, normalizeStatuses } from '@/utils/statusRules'
 import { ActiveEffect } from '@/models/activeEffect.model'
@@ -106,8 +106,8 @@ export async function updateCombatSettings(req: Request, res: Response) {
    if (!req.user) throw new UnauthorizedError('User not authenticated')
    const { stat, actor } = await findStatsForActor(req.params.id, req.user._id)
    const payload = combatSettingsSchema.parse(req.body)
-   // The party GM may set statuses and Zustände only (user decision, Nov 2026)
-   if (actor === 'gm' && Object.keys(payload).some((key) => key !== 'statuses' && key !== 'conditions')) {
+   // The party GM may set statuses and Zustände only, including the manual Schmerz change (user decisions, Nov/Dec 2026)
+   if (actor === 'gm' && Object.keys(payload).some((key) => !['statuses', 'conditions', 'painModifier', 'painResisted'].includes(key))) {
       throw new ForbiddenError('The game master can change statuses and conditions only.')
    }
    if (payload.wornArmor !== undefined) {
@@ -137,6 +137,12 @@ export async function updateCombatSettings(req: Request, res: Response) {
       stat.combatTechniques = payload.techniques
    }
    if (payload.conditions) stat.combatConditions = payload.conditions
+   if (payload.painModifier) stat.painModifier = payload.painModifier
+   if (payload.painResisted !== undefined) {
+      const levels = painLevels({ pain: stat.pain ?? 0, painModifier: stat.painModifier, disadvantages: stat.disadvantages, triggers: stat.triggers })
+      if (payload.painResisted && levels.total < 4) throw new BadRequestError('Selbstbeherrschung only keeps the hero capable of acting at Schmerz IV (S. 34).')
+      stat.painResisted = payload.painResisted ? levels.raw : null
+   }
    if (payload.statuses) {
       const next = normalizeStatuses(payload.statuses)
       stat.combatConditions = endBloodRage(stat.statuses ?? [], next, stat.combatConditions ?? {})

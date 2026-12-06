@@ -31,6 +31,7 @@ export function toPublicChar(char: any): PublicChar {
          points: (char.creationApproval.points ?? []).map((point: { message: string; values?: Record<string, string | number> }) =>
             ({ message: point.message, ...(point.values ? { values: point.values } : {}) })),
       } : undefined,
+      hiddenRows: { talents: char.hiddenRows?.talents ?? [], techniques: char.hiddenRows?.techniques ?? [] },
       status: char.status,
       createdAt: new Date(char.createdAt).toISOString(),
       updatedAt: new Date(char.updatedAt).toISOString(),

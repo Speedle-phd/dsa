@@ -67,6 +67,8 @@ export type CreationLedger = {
    warnings: Array<CreationIssue & { approved: boolean }>
    // The species' strongly recommended entries (S. 91, 94) and the selection that adds each
    recommended: Array<{ name: string; chosen: boolean; selection: EntrySelection | null }>
+   // Start money with Reich/Arm (S. 58, 168, 170); Arm III gets only an unfree clothing package
+   money: { base: number; rich: number; poor: number; silver: number; clothing: string | null }
    // What still stops "Create hero" (with GM approval only the AP account and the essentials) and what the GM waived
    blocking: CreationIssue[]
    waived: CreationIssue[]

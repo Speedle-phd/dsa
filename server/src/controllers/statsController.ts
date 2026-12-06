@@ -282,6 +282,8 @@ export async function updateStats(req: Request, res: Response) {
    mergedStat.dodge.max = mergedStat.dodge.value
 
    applyResourceMaxima(mergedStat)
+   // Without a new current value the stored one follows a lower maximum (Pech, S. 174) instead of failing the save
+   if (payload.fatePoints?.current === undefined) mergedStat.fatePoints.current = Math.min(mergedStat.fatePoints.current, mergedStat.fatePoints.max)
 
    assertCurrentDoesNotExceedMaximum(
       'Health',
